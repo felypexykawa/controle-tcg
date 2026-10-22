@@ -248,7 +248,93 @@ let movs=get(MK,[]);
 let cats=get('tcg_cats',['ETB','Booster Box','Box da Coleção','Mini BB','Quad','Triple','Case','Sleeved','Blister','Single/Carta','Outro']);
 let cols=get('tcg_cols',[]),pess=get('tcg_pess',[]),pgs=get('tcg_pgs',['Dinheiro','Pix','Cartão']);
 let colsJ=get('tcg_colsj',null);const colsDe=j=>(colsJ&&colsJ[j])||[];const salvarColsJ=()=>gravaLocal('tcg_colsj',JSON.stringify(colsJ));
-let colsG=get('tcg_colsg',{});const grupoDe=(j,c)=>(colsG[j]&&colsG[j][c])||'';const salvarColsG=()=>gravaLocal('tcg_colsg',JSON.stringify(colsG));
+let colsG=get('tcg_colsg',{});const grupoDe=(j,c)=>infoCol(j,c).ano;const salvarColsG=()=>gravaLocal('tcg_colsg',JSON.stringify(colsG));
+/* ===== ORGANIZAR AS COLEÇÕES (22/10/2026) =====
+   Pedido do Felype: a MESMA coleção existe em vários idiomas com nomes diferentes (Ninja Spinner no Japão, Chaos Rising nos EUA, Caos Ascendente no Brasil — todas do Greninja, 2026) e a lista vira bagunça.
+   Por coleção guardamos três rótulos: ANO, TÍTULO (o Pokémon principal / a "família" que junta as traduções) e IDIOMA do nome. Moram no MESMO mapa de grupo/ano (colsG), que já sincroniza, funde e tem túmulo:
+   texto simples = só o ano (como sempre foi — nenhum dado guardado muda); com título ou idioma vira um JSON curto {"a":ano,"t":título,"i":idioma}. O NOME da coleção (o que fica nos lançamentos) nunca muda por causa disto. */
+function _tCol(x){return String(x==null?'':x).replace(/\s+/g,' ').trim();}
+function colInfoParse(v){const o={ano:'',titulo:'',idioma:''};if(typeof v==='number')v=String(v);if(typeof v!=='string'||!v)return o;
+  if(v.charAt(0)==='{'){try{const j=JSON.parse(v);o.ano=_tCol(j.a).slice(0,40);o.titulo=_tCol(j.t).slice(0,60);o.idioma=_tCol(j.i).slice(0,24);return o;}catch(e){}}
+  o.ano=_tCol(v);return o;}
+function colInfoFmt(i){i=i||{};const a=_tCol(i.ano).slice(0,40),t=_tCol(i.titulo).slice(0,60),l=_tCol(i.idioma).slice(0,24);
+  if(!t&&!l)return a;const o={};if(a)o.a=a;if(t)o.t=t;if(l)o.i=l;return JSON.stringify(o);}
+function infoCol(j,c){return colInfoParse(colsG&&colsG[j]&&colsG[j][c]);}
+/* o rótulo de uma coleção em telas que misturam jogos (filtros): procura primeiro no jogo pedido, depois em qualquer um */
+function infoColAny(c,jogoPref){if(jogoPref&&jogoPref!=='todos')return infoCol(jogoPref,c);
+  const js=Object.keys(colsG||{});for(let k=0;k<js.length;k++){if(colsG[js[k]]&&colsG[js[k]][c]!=null)return infoCol(js[k],c);}return colInfoParse('');}
+const cmpNome=(a,b)=>String(a).localeCompare(String(b),'pt',{numeric:true});
+const COL_MODOS=[['titulo','Título'],['ano','Ano'],['idioma','Idioma']];
+const COL_IDIOMAS=['Português','Inglês','Japonês','Coreano','Chinês','Alemão','Francês','Espanhol','Italiano'];
+/* como o seletor agrupa em pastas: por título, por ano ou por idioma. Preferência SÓ deste aparelho (não vai para a nuvem) */
+function colModoOk(v){return COL_MODOS.some(m=>m[0]===v)?v:'titulo';}
+let colModo=colModoOk(get('tcg_colmodo','titulo'));
+function colSemRot(modo){return modo==='ano'?'sem ano':modo==='idioma'?'sem idioma':'sem título';}
+/* PURA: junta as coleções em pastas pelo critério e ordena (pastas: título/idioma em ordem alfabética, ano do mais novo para o mais antigo; dentro de cada pasta, ordem alfabética sem ligar para acento ou maiúscula) */
+function colAgrupa(itens,modo){const porG=Object.create(null),rot=Object.create(null),soltas=[];
+  (itens||[]).slice().sort((a,b)=>cmpNome(a.nome,b.nome)).forEach(it=>{const t=_tCol(modo==='ano'?it.info.ano:modo==='idioma'?it.info.idioma:it.info.titulo),k=t&&(normCol(t)||t);if(k){if(!porG[k]){porG[k]=[];rot[k]=t;}porG[k].push(it);}else soltas.push(it);});
+  const ks=Object.keys(porG).sort(modo==='ano'?(a,b)=>cmpNome(rot[b],rot[a]):(a,b)=>cmpNome(rot[a],rot[b]));
+  return {grupos:ks.map(k=>({rot:rot[k],itens:porG[k]})),soltas};}
+/* o que acompanha o nome na lista = o que NÃO é a pasta (na pasta do título: idioma e ano; na do ano: idioma) */
+function colRotulo(info,modo){const p=[];if(modo!=='idioma'&&info.idioma)p.push(info.idioma);if(modo!=='ano'&&info.ano)p.push(info.ano);return p.join(' · ');}
+function _eH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function colOptHTML(it,modo,val){const r=colRotulo(it.info,modo);return `<option value="${_eH(it.nome)}" ${it.nome===val?'selected':''}>${_eH(it.nome)}${r?' — '+_eH(r):''}</option>`;}
+function colPastasHTML(ag,modo,val){const op=it=>colOptHTML(it,modo,val);
+  return ag.grupos.map(g=>`<optgroup label="📁 ${_eH(g.rot)}">${g.itens.map(op).join('')}</optgroup>`).join('')+(ag.soltas.length?(ag.grupos.length?`<optgroup label="📂 ${colSemRot(modo)}">${ag.soltas.map(op).join('')}</optgroup>`:ag.soltas.map(op).join('')):'');}
+/* os títulos que o campo "título" sugere ao digitar: os já usados neste jogo + os do catálogo, sem repetir por grafia (Cubone = cubone) */
+function colTitsOpts(jogo){const v=Object.create(null);colsDe(jogo).map(c=>infoCol(jogo,c).titulo).concat(CATALOGO_COLS.filter(f=>f.j===jogo).map(f=>f.t)).forEach(t=>{const k=t&&(normCol(t)||t);if(k&&!v[k])v[k]=t;});return Object.keys(v).map(k=>v[k]).sort(cmpNome);}
+function colTitsHTML(jogo){return colTitsOpts(jogo).map(x=>`<option value="${_eH(x)}">`).join('');}
+/* gravar os rótulos: igual ao antigo setGrupoCol (marca a pendência da nuvem e sobe) */
+function gravaColsG(){salvarColsG();if(USAR_NUVEM){marcaPendNuvem();if(_syncReady)salvarNuvem();}}
+function setInfoCol(j,c,campo,valor){const i=infoCol(j,c);i[campo]=valor;const f=colInfoFmt(i);
+  if(!colsG[j])colsG[j]={};if(f)colsG[j][c]=f;else delete colsG[j][c];gravaColsG();atualizarColSel(j);
+  if(campo==='titulo'){const dl=document.getElementById('colTits');if(dl)dl.innerHTML=colTitsHTML(j);}
+  toast(campo==='ano'?(_tCol(valor)?('📁 '+c+' → '+_tCol(valor)):'ano removido'):campo==='titulo'?(_tCol(valor)?('📁 '+c+' → '+_tCol(valor)):'título removido'):(_tCol(valor)?(c+' → '+_tCol(valor)):'idioma removido'));}
+function setColModo(m,jogo){if(colModoOk(m)!==m)return;colModo=m;gravaLocal('tcg_colmodo',JSON.stringify(m));atualizarColSel(jogo||'Pokémon');abrirCols(jogo||'Pokémon');}
+/* ===== CATÁLOGO DE COLEÇÕES CONHECIDAS (22/10/2026) — só para "✨ Organizar sozinho" =====
+   Cada FAMÍLIA = um título (o Pokémon principal) + ano + os nomes da mesma coleção em cada idioma. Os nomes de JP/EN/PT vêm de fontes oficiais (pokemon.com, Copag/varejo BR, Bulbapedia) conferidas em 22/10/2026;
+   `al` = apelidos/erros de digitação que aparecem nos lançamentos dele (opcional [apelido, idioma]). Casamento SÓ por nome igual (sem acento, sem maiúscula, sem pontuação): nunca por "parecido".
+   Um título é o Pokémon da CAIXA/destaque — editável: a pessoa muda no ✎ organizar coleções. Coleção que não está aqui continua do jeito que está (o app lista as que não reconheceu). */
+const CATALOGO_COLS=[
+ {j:'Pokémon',t:'Greninja',a:'2026',n:[['Caos Ascendente','Português'],['Chaos Rising','Inglês'],['Ninja Spinner','Japonês']],al:['Ninja','Caos','Mega Greneja','Mega Greninja','Green Ninja']},
+ {j:'Pokémon',t:'Darkrai',a:'2026',n:[['Escuridão Absoluta','Português'],['Pitch Black','Inglês'],['Abyss Eye','Japonês']],al:[['Escuridao absoluta br','Português'],['ABBYs eyes','Japonês'],['Abyss Eyes','Japonês']]},
+ {j:'Pokémon',t:'Zygarde',a:'2026',n:[['Equilíbrio Perfeito','Português'],['Perfect Order','Inglês'],['Nihil Zero','Japonês']]},
+ {j:'Pokémon',t:'Dragonite',a:'2026',n:[['Heróis Excelsos','Português'],['Ascended Heroes','Inglês'],['MEGA Dream ex','Japonês']],al:['Mega Dream']},
+ {j:'Pokémon',t:'Rayquaza',a:'2026',n:[['Delta Reign','Inglês'],['Storm Emeralda','Japonês']],al:['Storm Emerald',['Box estorm esmerald (rayquaza japa)','Japonês']]},
+ {j:'Pokémon',t:'Charizard (Mega X)',a:'2025',n:[['Fogo Fantasmagórico','Português'],['Phantasmal Flames','Inglês'],['Inferno X','Japonês']]},
+ {j:'Pokémon',t:'Lucario e Gardevoir',a:'2025',n:[['Megaevolução','Português'],['Mega Evolution','Inglês'],['Mega Brave','Japonês'],['Mega Symphonia','Japonês']],al:['Mega Gard/Lucario',['Mega Evolução','Português']]},
+ {j:'Pokémon',t:'30 anos',a:'2026',n:[['Celebração de 30 Anos','Português'],['30th Celebration','Inglês']],al:[['30 anos pokemon BR','Português'],['30 anos pokemon INGLES','Inglês']]},
+ {j:'Pokémon',t:'Zekrom e Reshiram',a:'2025',n:[['Raio Preto','Português'],['Fogo Branco','Português'],['Black Bolt','Inglês'],['White Flare','Inglês']]},
+ {j:'Pokémon',t:'Equipe Rocket',a:'2025',n:[['Rivais Predestinados','Português'],['Destined Rivals','Inglês'],['Glory of Rocket Gang','Japonês'],['Glory of Team Rocket','Japonês']]},
+ {j:'Pokémon',t:'Pikachu',a:'2024',n:[['Fagulhas Impetuosas','Português'],['Surging Sparks','Inglês'],['Super Electric Breaker','Japonês']]},
+ {j:'Pokémon',t:'151',a:'2023',n:[['151','']]},
+ {j:'Pokémon',t:'Arceus',a:'2022',n:[['Astros Cintilantes','Português'],['Brilliant Stars','Inglês']],al:[['Astros cintilantes galeria de treinadores','Português']]}
+];
+function normCol(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+let _catIdx=null;
+function catalogoIdx(){if(_catIdx)return _catIdx;const m=Object.create(null);
+  CATALOGO_COLS.forEach(f=>{f.n.forEach(p=>{m[f.j+'|'+normCol(p[0])]={titulo:f.t,ano:f.a,idioma:p[1]};});
+    (f.al||[]).forEach(x=>{const nome=Array.isArray(x)?x[0]:x,idi=Array.isArray(x)?x[1]:'';m[f.j+'|'+normCol(nome)]={titulo:f.t,ano:f.a,idioma:idi};});});
+  _catIdx=m;return m;}
+/* PURA: o que o app sabe sobre uma coleção pelo NOME (ou null) */
+function sugereCol(jogo,nome){const r=catalogoIdx()[jogo+'|'+normCol(nome)];return r?{titulo:r.titulo,ano:r.ano,idioma:r.idioma}:null;}
+/* o que "Organizar sozinho" faria no jogo: só PREENCHE o que está vazio (o que ele já digitou nunca é trocado); `nao` = coleções sem título e sem sugestão */
+function sugestoesCols(jogo){const out=[],nao=[];
+  colsDe(jogo).forEach(c=>{const s=sugereCol(jogo,c),i=infoCol(jogo,c);
+    if(!s){if(!i.titulo)nao.push(c);return;}
+    const nv={titulo:i.titulo||s.titulo,ano:i.ano||s.ano,idioma:i.idioma||s.idioma};
+    if(nv.titulo!==i.titulo||nv.ano!==i.ano||nv.idioma!==i.idioma)out.push({nome:c,de:i,para:nv});});
+  return {out,nao};}
+function mostrarSugestoesCols(jogo){const el=document.getElementById('colSug');if(!el)return;const r=sugestoesCols(jogo),ej=(jogo||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  const naoTxt=r.nao.length?`<div class="meta" style="margin-top:6px">Sem sugestão (preencha à mão se quiser): ${r.nao.map(_eH).join(', ')}</div>`:'';
+  if(!r.out.length){el.innerHTML=`<div class="item" style="display:block;padding:10px 12px;margin-top:8px"><b>Nada novo para preencher</b><div class="meta">As coleções que eu conheço já estão organizadas.</div>${naoTxt}</div>`;return;}
+  el.innerHTML=`<div class="item" style="display:block;padding:10px 12px;margin-top:8px"><b>Reconheci ${r.out.length} coleç${r.out.length===1?'ão':'ões'}</b><div class="meta" style="line-height:1.6">${r.out.map(s=>`• ${_eH(s.nome)} → <b>${_eH(s.para.titulo)}</b>${s.para.ano?' · '+_eH(s.para.ano):''}${s.para.idioma?' · '+_eH(s.para.idioma):''}`).join('<br>')}</div>${naoTxt}
+    <div class="acoes" style="margin-top:8px"><button class="btn" onclick="aplicarSugestoesCols('${ej}')" title="Preenche título, ano e idioma só onde está vazio — o que você já digitou não muda">Aplicar as ${r.out.length}</button><button class="btn g" onclick="document.getElementById('colSug').innerHTML=''">Cancelar</button></div></div>`;}
+function aplicarSugestoesCols(jogo){const r=sugestoesCols(jogo);if(!r.out.length)return;
+  r.out.forEach(s=>{if(!colsG[jogo])colsG[jogo]={};const f=colInfoFmt(s.para);if(f)colsG[jogo][s.nome]=f;});
+  gravaColsG();atualizarColSel(jogo);toast('✨ '+r.out.length+' coleç'+(r.out.length===1?'ão organizada':'ões organizadas'));abrirCols(jogo);}
+/* coleção NOVA criada pelo nome (no "➕ adicionar novo…" do Lançar ou no organizar coleções): se o app a conhece, já nasce com título, ano e idioma */
+function organizaNovaCol(j,n){try{const s=sugereCol(j,n);if(!s)return;const i=infoCol(j,n),f=colInfoFmt({titulo:i.titulo||s.titulo,ano:i.ano||s.ano,idioma:i.idioma||s.idioma});if(!f)return;if(!colsG[j])colsG[j]={};colsG[j][n]=f;salvarColsG();}catch(e){}}
 let jogos=get('tcg_jogos',['Pokémon','Yu-Gi-Oh','One Piece']);
 let despCats=get('tcg_despcats',['Luz','Aluguel','Advogado','Internet','Sleeves','Toploader','Sacolas','Fita','Caixas']);
 let cadastros=get('tcg_cadastros',[]);const salvarCad=()=>gravaLocal('tcg_cadastros',JSON.stringify(cadastros));
@@ -2569,7 +2655,7 @@ function filtrosRelCard(){
   return `<div class="card"><div class="sec" style="margin-top:0">🔎 Filtros</div>
     ${selPeriodo()}
     <div class="row2"><div><label style="margin-top:0">Jogo</label><select onchange="relJogo=this.value;relCol='';render()"><option value="">todos</option>${opt(jgsU,relJogo)}</select></div>
-      <div><label style="margin-top:0">Coleção</label><select onchange="relCol=this.value;render()"><option value="">todas</option>${opt(colsU,relCol)}</select></div></div>
+      <div><label style="margin-top:0">Coleção</label><select onchange="relCol=this.value;render()"><option value="">todas</option>${optColFiltro(colsU,relCol,relJogo)}</select></div></div>
     <div class="row2"><div><label>Cliente / fornecedor</label><select onchange="relPess=this.value;render()"><option value="">todos</option>${opt(pessU,relPess)}</select></div>
       <div><label>Tipo de produto</label><select onchange="relCat=this.value;render()"><option value="">todos</option>${opt(catsU,relCat)}</select></div></div>
     ${(relJogo||relCol||relPess||relCat)?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer;margin-top:8px" onclick="relJogo='';relCol='';relPess='';relCat='';render()">filtrando: ${[relJogo,relCol,relPess,relCat].filter(Boolean).join(' · ')} — limpar ✕</div>`:''}
@@ -3194,21 +3280,24 @@ function vPainel(){
 /* o valor JÁ gravado no lançamento que não está na lista (conta que nunca entrou em "formas de pagamento", fornecedor apagado…) entra como opção
    selecionada: antes o formulário de edição não o conhecia e salvar zerava o campo em silêncio */
 function selOpts(lista,val){const fora=(val&&lista.indexOf(val)<0)?`<option selected>${val}</option>`:'';return `<option value="">— selecionar —</option>`+fora+lista.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('')+`<option value="__add__">➕ adicionar novo…</option>`;}
-function selColOpts(jogo,val){const lista=colsDe(jogo);const semG=[],porG={};
-  lista.forEach(c=>{const g=grupoDe(jogo,c);if(g)(porG[g]=porG[g]||[]).push(c);else semG.push(c);});
-  const gks=Object.keys(porG).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
-  const op=c=>`<option ${c===val?'selected':''}>${c}</option>`;
+function selColOpts(jogo,val){const modo=colModo,lista=colsDe(jogo);
+  const ag=colAgrupa(lista.map(c=>({nome:c,info:infoCol(jogo,c)})),modo);
   const ja=lista.some(c=>String(c)===String(val));
   const fora=(val&&!ja)?`<option value="${String(val).replace(/"/g,'&quot;')}" selected>${val} ⚠ fora da lista</option>`:'';   /* [03/10/2026] sem isto o campo vinha em "— selecionar —" e salvar a edição zerava a coleção, calado */
-  return `<option value="">— selecionar —</option>`+fora+gks.map(g=>`<optgroup label="📁 ${g}">${porG[g].map(op).join('')}</optgroup>`).join('')+semG.map(op).join('')+`<option value="__add__">➕ adicionar novo…</option>`;}
+  return `<option value="">— selecionar —</option>`+fora+colPastasHTML(ag,modo,val)+`<option value="__add__">➕ adicionar novo…</option>`;}
+/* filtros (Relatório e Consultar): as coleções que têm lançamento, nas mesmas pastas e na mesma ordem do seletor de lançar; "(sem coleção)" fica no fim */
+function optColFiltro(arr,val,jogoPref){const modo=colModo,extras=[],reais=[];
+  (arr||[]).forEach(c=>{if(c==='(sem coleção)')extras.push(c);else reais.push({nome:c,info:infoColAny(c,jogoPref)});});
+  const ag=colAgrupa(reais,modo);
+  return colPastasHTML(ag,modo,val)+extras.map(c=>`<option ${c===val?'selected':''}>${_eH(c)}</option>`).join('');}
 function novo(el,tipo){if(el.value!=='__add__'){bcalc();vcalc();return;}const n=(prompt('Adicionar novo:')||'').trim();
-  if(n){if(tipo==='col'){const j=document.getElementById('f_jogo')?.value||document.getElementById('n_jogo')?.value||document.getElementById('r_jogo')?.value||document.getElementById('v_jogo')?.value||'Pokémon';if(!colsJ[j])colsJ[j]=[];if(!colsJ[j].includes(n))colsJ[j].push(n);if(!cols.includes(n))cols.push(n);desmarcaCol(j,n);saveL();}else{const L=tipo==='cat'?cats:tipo==='pg'?pgs:tipo==='jogo'?jogos:tipo==='despcat'?despCats:pess;if(!L.includes(n)){L.push(n);saveL();}}const opt=document.createElement('option');opt.text=n;opt.value=n;el.insertBefore(opt,el.querySelector('option[value="__add__"]'));el.value=n;if(tipo==='cat')bdef();}else el.value='';}
+  if(n){if(tipo==='col'){const j=document.getElementById('f_jogo')?.value||document.getElementById('n_jogo')?.value||document.getElementById('r_jogo')?.value||document.getElementById('v_jogo')?.value||'Pokémon';if(!colsJ[j])colsJ[j]=[];if(!colsJ[j].includes(n))colsJ[j].push(n);if(!cols.includes(n))cols.push(n);desmarcaCol(j,n);organizaNovaCol(j,n);saveL();}else{const L=tipo==='cat'?cats:tipo==='pg'?pgs:tipo==='jogo'?jogos:tipo==='despcat'?despCats:pess;if(!L.includes(n)){L.push(n);saveL();}}const opt=document.createElement('option');opt.text=n;opt.value=n;el.insertBefore(opt,el.querySelector('option[value="__add__"]'));el.value=n;if(tipo==='cat')bdef();}else el.value='';}
 function selJogo(el){if(el.value==='__add__'){novo(el,'jogo');}reCol(el.value);}
 function reCol(jogo){const sel=document.getElementById('f_col');if(!sel)return;const atual=sel.value;sel.innerHTML=selColOpts(jogo,colsDe(jogo).includes(atual)?atual:'');}
 /* Atualiza SÓ o select de coleção presente na tela (f_col/n_col/r_col) — nunca um
    render() aqui: era isso que apagava o formulário de Lançar ainda não salvo ao
    fechar o "✎ organizar coleções" (mesma família do bug das fotos). */
-function atualizarColSel(jogo){['f_col','n_col','r_col'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;const atual=sel.value;sel.innerHTML=selColOpts(jogo,colsDe(jogo).includes(atual)?atual:'');});}
+function atualizarColSel(jogo){['f_col','n_col','r_col','v_col'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;const atual=sel.value;sel.innerHTML=selColOpts(jogo,colsDe(jogo).includes(atual)?atual:'');});}
 function reColN(jogo){const sel=document.getElementById('n_col');if(!sel)return;sel.innerHTML=selColOpts(jogo);}
 function reColR(jogo){const sel=document.getElementById('r_col');if(!sel)return;sel.innerHTML=selColOpts(jogo);}
 function togPg(t){pgTipo=t;document.querySelectorAll('#pgtog .o').forEach(o=>o.classList.toggle('on',o.dataset.v===t));document.getElementById('parcDiv').style.display=t==='Parcelado'?'block':'none';}
@@ -3579,7 +3668,7 @@ function vConsultar(){
      Filtros, que é a que sobrevive à rolagem. */
   const fCons=fBtnMini(consFOpen,(consMenu||!TITF[consF]?'':TITF[consF]+' · ')+resCons,'consFOpen=!consFOpen;render()')+(consFOpen?`${selPeriodo()}
     <div class="row2"><div><label style="margin-top:0">Jogo</label><select onchange="consJogo=this.value||'todos';consCol='';render()"><option value="">todos</option>${optC(jogosUsados,(consJogo==='todos'?'':consJogo))}</select></div>
-      <div><label style="margin-top:0">Coleção</label><select onchange="consCol=this.value;render()"><option value="">todas</option>${optC(colsUc,consCol)}</select></div></div>
+      <div><label style="margin-top:0">Coleção</label><select onchange="consCol=this.value;render()"><option value="">todas</option>${optColFiltro(colsUc,consCol,consJogo)}</select></div></div>
     <label>Tipo de produto</label><select onchange="consCat=this.value;render()"><option value="">todos</option>${optC(catsUc,consCat)}</select>
     <div class="row2"><div><label>Cliente / fornecedor</label><select onchange="consPess=this.value;render()"><option value="">todos</option>${optC(pessUc,consPess)}</select></div>
       <div><label>Conta</label><select onchange="consConta=this.value;render()"><option value="">todas</option>${optC(ctasUc,consConta)}</select></div></div>
@@ -3615,7 +3704,7 @@ function vConsultar(){
     const termos=q.split(/\s+/).filter(Boolean);
     const semAcento=s=>(''+(s||'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
     ord=ord.filter(m=>{
-      const alvo=semAcento([m.desc,m.codigo,m.colecao,m.cat,m.jogo,m.contraparte,m.obs,m.conta,m.situacao,m.idioma].join(' '));
+      const alvo=semAcento([m.desc,m.codigo,m.colecao,infoCol(m.jogo||'Pokémon',m.colecao||'').titulo,m.cat,m.jogo,m.contraparte,m.obs,m.conta,m.situacao,m.idioma].join(' '));
       return termos.every(t=>alvo.includes(semAcento(t)));
     });
   }
@@ -5164,33 +5253,43 @@ function abrirJogos(){
   document.body.insertAdjacentHTML('beforeend',h);
 }
 function addJogo(){const n=(document.getElementById('novoJogo')?.value||'').trim();if(n&&!jogos.includes(n)){jogos.push(n);saveL();}fecharModal();abrirJogos();}
-function abrirCols(jogo){jogo=(jogo&&jogo!=='__add__')?jogo:'Pokémon';const L=colsDe(jogo);
-  const esc=s=>(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
-  const lin=L.length?L.slice().sort((a,b)=>(grupoDe(jogo,b)||'').localeCompare(grupoDe(jogo,a)||'',undefined,{numeric:true})||a.localeCompare(b)).map(c=>{const n=movs.filter(m=>(m.jogo||'Pokémon')===jogo&&m.colecao===c).length;
-    return `<div class="item" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px"><div style="flex:1;min-width:0"><b>${c}</b><div class="meta">${n} lanç.${grupoDe(jogo,c)?' · 📁 '+grupoDe(jogo,c):''}</div></div><input value="${(grupoDe(jogo,c)||'').replace(/"/g,'&quot;')}" placeholder="grupo/ano" style="width:92px;flex:none;padding:8px" onchange="setGrupoCol('${esc(jogo)}','${esc(c)}',this.value)"><button class="x" title="renomear coleção" aria-label="renomear coleção" style="color:var(--blue);flex:none" onclick="renomearCol('${esc(jogo)}','${esc(c)}')">✎</button><button class="x" title="excluir coleção (só funciona se estiver vazia)" aria-label="excluir coleção" style="flex:none" onclick="excluirCol('${esc(jogo)}','${esc(c)}')">🗑</button></div>`;}).join(''):'<div class="empty">Sem coleções nesse jogo ainda.</div>';
-  const h=`<div id="modal" onclick="if(event.target.id==='modal'){fecharModal();atualizarColSel('${esc(jogo)}')}" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:85vh;overflow:auto">
-    <div class="sec" style="margin-top:0">Coleções de ${jogo}</div>
-    <div class="ctx">Dê um <b>grupo</b> a cada coleção (ex.: o <b>ano</b>, estilo Liga) — o seletor fica organizado em pastas 📁. Sem grupo = fica solta no topo.</div>
+function abrirCols(jogo){jogo=(jogo&&jogo!=='__add__')?jogo:'Pokémon';const L=colsDe(jogo),modo=colModo;
+  const esc=s=>(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');const ej=esc(jogo);
+  const ag=colAgrupa(L.map(c=>({nome:c,info:infoCol(jogo,c)})),modo);
+  const linha=it=>{const c=it.nome,i=it.info,n=movs.filter(m=>(m.jogo||'Pokémon')===jogo&&m.colecao===c).length,ec=esc(c);
+    const idiOpts=`<option value="">idioma…</option>`+COL_IDIOMAS.map(l=>`<option ${l===i.idioma?'selected':''}>${l}</option>`).join('')+((i.idioma&&!COL_IDIOMAS.includes(i.idioma))?`<option selected>${_eH(i.idioma)}</option>`:'');
+    return `<div class="item" style="display:block;padding:9px 12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b>${_eH(c)}</b><div class="meta">${n} lanç.</div></div><button class="x" title="renomear coleção" aria-label="renomear coleção" style="color:var(--blue);flex:none" onclick="renomearCol('${ej}','${ec}')">✎</button><button class="x" title="excluir coleção (só funciona se estiver vazia)" aria-label="excluir coleção" style="flex:none" onclick="excluirCol('${ej}','${ec}')">🗑</button></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 58px 104px;gap:6px;margin-top:6px"><input list="colTits" value="${_eH(i.titulo)}" placeholder="título" title="O título é o Pokémon principal da coleção — as traduções da mesma coleção ficam juntas quando têm o mesmo título" aria-label="título de ${_eH(c)}" onchange="setInfoCol('${ej}','${ec}','titulo',this.value)" style="padding:8px;min-width:0"><input value="${_eH(i.ano)}" placeholder="ano" title="Ano de lançamento" aria-label="ano de ${_eH(c)}" onchange="setInfoCol('${ej}','${ec}','ano',this.value)" style="padding:8px;min-width:0"><select title="Idioma do NOME desta coleção" aria-label="idioma de ${_eH(c)}" onchange="setInfoCol('${ej}','${ec}','idioma',this.value)" style="padding:8px;min-width:0">${idiOpts}</select></div></div>`;};
+  const lin=L.length?ag.grupos.map(g=>`<div class="meta" style="margin:12px 0 4px;font-weight:700;color:var(--txt)">📁 ${_eH(g.rot)} <span style="font-weight:400;color:var(--mut)">(${g.itens.length})</span></div>`+g.itens.map(linha).join('')).join('')+(ag.soltas.length?`<div class="meta" style="margin:12px 0 4px;font-weight:700;color:var(--txt)">📂 ${colSemRot(modo)} <span style="font-weight:400;color:var(--mut)">(${ag.soltas.length})</span></div>`+ag.soltas.map(linha).join(''):''):'<div class="empty">Sem coleções nesse jogo ainda.</div>';
+  const h=`<div id="modal" onclick="if(event.target.id==='modal'){fecharModal();atualizarColSel('${ej}')}" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:85vh;overflow:auto">
+    <div class="sec" style="margin-top:0">Coleções de ${_eH(jogo)}</div>
+    <div class="ctx">A mesma coleção tem um nome em cada idioma. Dê o mesmo <b>título</b> (o Pokémon principal) às traduções e elas ficam juntas na lista, em pastas 📁. O seletor de coleção (Lançar, editar, filtros) agrupa por:</div>
+    <div class="acoes" style="margin:6px 0 8px">${COL_MODOS.map(m=>`<button class="btn ${modo===m[0]?'':'g'}" onclick="setColModo('${m[0]}','${ej}')" title="Agrupar o seletor por ${m[1].toLowerCase()}">${m[1]}</button>`).join('')}</div>
+    <button class="btn g" style="margin-top:0" onclick="mostrarSugestoesCols('${ej}')" title="Reconhece sozinho as coleções que eu conheço (nome em português, inglês ou japonês) e preenche título, ano e idioma só onde está vazio">✨ Organizar sozinho</button>
+    <div id="colSug"></div>
+    <datalist id="colTits">${colTitsHTML(jogo)}</datalist>
     ${lin}
-    <div class="row2" style="margin-top:12px"><input id="novaCol" placeholder="nova coleção"><input id="novaColG" placeholder="grupo (ex: 2026)"></div>
-    <button class="btn g" style="margin-top:8px" onclick="addColModal('${esc(jogo)}')">+ adicionar coleção</button>
-    <button class="btn" style="margin-top:8px" onclick="fecharModal();atualizarColSel('${esc(jogo)}')">fechar</button></div></div>`;
+    <div class="sec">Nova coleção</div>
+    <input id="novaCol" placeholder="nome da coleção" style="margin-bottom:6px"><div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px"><input id="novaColT" list="colTits" placeholder="título (Pokémon principal)" style="min-width:0"><input id="novaColG" placeholder="ano" style="min-width:0"></div>
+    <button class="btn g" style="margin-top:8px" onclick="addColModal('${ej}')">+ adicionar coleção</button>
+    <button class="btn" style="margin-top:8px" onclick="fecharModal();atualizarColSel('${ej}')">fechar</button></div></div>`;
   const old=document.getElementById('modal');if(old)old.remove();
   document.body.insertAdjacentHTML('beforeend',h);}
-function setGrupoCol(j,c,g){g=(g||'').trim();if(!colsG[j])colsG[j]={};if(g)colsG[j][c]=g;else delete colsG[j][c];salvarColsG();if(USAR_NUVEM){marcaPendNuvem();if(_syncReady)salvarNuvem();}toast(g?('📁 '+c+' → '+g):'grupo removido');}
+function setGrupoCol(j,c,g){setInfoCol(j,c,'ano',g);}
 function renomearCol(j,c){const nv=(prompt('Renomear coleção:',c)||'').trim();if(!nv||nv===c)return;if(colsDe(j).includes(nv)){alert('Já existe uma coleção com esse nome.');return;}
-  colsJ[j]=colsJ[j].map(x=>x===c?nv:x);desmarcaCol(j,nv);/* [cura 03/10] o nome ANTIGO sai por túmulo, não por ausência: sem ele o aparelho velho devolvia o nome antigo, vazio e com o grupo/ano duplicado */marcaExcluido(chaveColJ(j,c));const g=grupoDe(j,c);if(g){if(!colsG[j])colsG[j]={};colsG[j][nv]=g;delete colsG[j][c];}
+  colsJ[j]=colsJ[j].map(x=>x===c?nv:x);desmarcaCol(j,nv);/* [cura 03/10] o nome ANTIGO sai por túmulo, não por ausência: sem ele o aparelho velho devolvia o nome antigo, vazio e com o grupo/ano duplicado */marcaExcluido(chaveColJ(j,c));const g=colsG[j]&&colsG[j][c];if(g){if(!colsG[j])colsG[j]={};colsG[j][nv]=g;delete colsG[j][c];}
   movs.forEach(m=>{if((m.jogo||'Pokémon')===j&&m.colecao===c)m.colecao=nv;});
   const ci=cols.indexOf(c);if(ci>=0)cols[ci]=nv;
   salvarColsG();saveL();save();abrirCols(j);}
 function excluirCol(j,c){const n=movs.filter(m=>(m.jogo||'Pokémon')===j&&m.colecao===c).length;
   if(n>0){alert('Essa coleção tem '+n+' lançamento(s). Renomeie ou mova os lançamentos antes de excluir.');return;}
-  const g=grupoDe(j,c);
-  if(!confirm('Excluir a coleção "'+c+'"?\n\nEla está vazia (0 lançamentos) — nenhuma carta, lançamento ou foto é apagado.'+(g?' A marcação de grupo/ano "'+g+'" desta coleção some junto.':'')))return;
+  const g=colsG[j]&&colsG[j][c]?(function(){const i=infoCol(j,c);return [i.titulo,i.ano,i.idioma].filter(Boolean).join(' · ');})():'';
+  if(!confirm('Excluir a coleção "'+c+'"?\n\nEla está vazia (0 lançamentos) — nenhuma carta, lançamento ou foto é apagado.'+(g?' A organização dela ("'+g+'") some junto.':'')))return;
   marcaExcluido('cols:'+c);/* [cura 03/10] + o túmulo POR JOGO (o antigo fica como estava: aparelho que não atualizou e a lista global esperam por ele) — ver chaveColJ */marcaExcluido(chaveColJ(j,c));colsJ[j]=colsJ[j].filter(x=>x!==c);if(colsG[j])delete colsG[j][c];cols=cols.filter(x=>x!==c);salvarColsG();saveL();abrirCols(j);}
-function addColModal(j){const n=(document.getElementById('novaCol')?.value||'').trim(),g=(document.getElementById('novaColG')?.value||'').trim();if(!n)return;
+function addColModal(j){const n=(document.getElementById('novaCol')?.value||'').trim(),t=(document.getElementById('novaColT')?.value||'').trim(),a=(document.getElementById('novaColG')?.value||'').trim();if(!n)return;
   if(!colsJ[j])colsJ[j]=[];if(!colsJ[j].includes(n))colsJ[j].push(n);if(!cols.includes(n))cols.push(n);
-  if(g){if(!colsG[j])colsG[j]={};colsG[j][n]=g;}desmarcaCol(j,n);salvarColsG();saveL();abrirCols(j);}
+  const f=colInfoFmt({ano:a,titulo:t});if(f){if(!colsG[j])colsG[j]={};colsG[j][n]=f;}
+  desmarcaCol(j,n);organizaNovaCol(j,n);salvarColsG();saveL();abrirCols(j);}
 function renomearJogo(i){const antigo=jogos[i],nv=(prompt('Renomear jogo:',antigo)||'').trim();if(!nv||nv===antigo)return;if(jogos.includes(nv)){alert('Já existe um jogo com esse nome.');return;}jogos[i]=nv;movs.forEach(m=>{if((m.jogo||'Pokémon')===antigo)m.jogo=nv;});
   moveJogoColecoes(antigo,nv);marcaExcluido('jogos:'+antigo);marcaPresente('jogos:'+nv);   /* o nome antigo não volta pela fusão com o aparelho atrasado; o novo, se já morreu um dia, volta a valer */
   salvarColsG();saveL();save();fecharModal();abrirJogos();}
@@ -5241,7 +5340,7 @@ function vCadastros(){
     ${avisoDup}<button class="btn g" onclick="abrirCadastro()">+ novo cliente / fornecedor</button><div style="margin-top:10px">${lin}</div>`;}
   if(cadTab==='contas')return `${volta}<div class="sec" style="margin-top:0">🏦 Contas <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— bancos, Pix, cartão (aparecem nos lançamentos)</span></div>
     <button class="btn g" onclick="abrirConta()">+ nova conta</button><div style="margin-top:10px">${linCB}</div>`;
-  return `${volta}<div class="sec" style="margin-top:0">📚 Coleções por jogo <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— grupos/anos, renomear, excluir</span></div>
+  return `${volta}<div class="sec" style="margin-top:0">📚 Coleções por jogo <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— título, ano, idioma, renomear, excluir</span></div>
     <div class="acoes">${jogos.map(j=>`<button class="btn g" onclick="abrirCols('${j.replace(/'/g,"\\'")}')">${j}</button>`).join('')}</div>
     <button class="btn g" style="margin-top:8px" onclick="abrirJogos()">✎ gerenciar jogos <span style="color:var(--mut);font-size:11px">(adicionar, renomear, excluir)</span></button>`;
 }
@@ -7028,11 +7127,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='14/10 17h28';
+const BUILD_TAG='22/10 01h34';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1792009685643;
+const BUILD_TS=1792643646696;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).

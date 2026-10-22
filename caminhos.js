@@ -1015,6 +1015,91 @@ module.exports = {
       }
     },
 
+    /* ----------------------------------------------------------------- (5h2) */
+    {
+      id: 'colecoes-em-pastas-e-ordem-alfabetica',
+      titulo: 'o seletor de coleção do Lançar vem em ORDEM ALFABÉTICA; depois de "Organizar sozinho" as três traduções do mesmo set (Caos Ascendente / Chaos Rising / Ninja Spinner) ficam JUNTAS numa pasta "Greninja", o lançamento guarda só o nome da coleção, o rótulo sobrevive a fechar e abrir o app e o jeito de agrupar muda para Idioma',
+      /* a cura: o seletor monta as pastas por título/ano/idioma (colPastasHTML) e em ordem alfabética. O negativo troca isso por uma lista plana na ordem em que as pastas saem: sem pasta nenhuma. */
+      negativo: { de: 'fora+colPastasHTML(ag,modo,val)+`<option value="__add__">', para: 'fora+ag.soltas.concat(ag.grupos.flatMap(g=>g.itens)).map(it=>colOptHTML(it,modo,val)).join(\'\')+`<option value="__add__">' },
+      limiteMs: 90000,
+      async rodar(t) {
+        const p = t.p;
+        await p.setViewportSize({ width: 390, height: 844 });
+        await p.reload();
+        await esperarApp(p);
+        /* o cenario do Felype: o MESMO set em tres idiomas + um do Darkrai em dois + duas coleções soltas, cadastradas fora de ordem */
+        await p.evaluate(() => {
+          colsJ = { 'Pokémon': ['Pitch black', 'Chaos rising', 'Zeta solta', 'Caos Ascendente', 'Ninja Spinner', 'Escuridão Absoluta', 'Álbum de teste'] };
+          colsG = { 'Pokémon': { 'Álbum de teste': '2024' } };
+          salvarColsG(); saveL();
+        });
+        await irLancar(p);
+        const opcoes = () => p.evaluate(() => { const s = document.getElementById('f_col'); return { texto: [...s.options].map(o => o.text.trim()), valor: [...s.options].map(o => o.value), pastas: [...s.querySelectorAll('optgroup')].map(g => g.label + ' => ' + [...g.querySelectorAll('option')].map(o => o.value).join(' | ')) }; });
+
+        /* 1) sem nenhum rotulo: lista plana em ordem alfabetica (era a ordem de cadastro) */
+        let o = await opcoes();
+        const nomes = o.valor.filter(v => v && v !== '__add__');
+        t.igual(nomes.join(' | '), 'Álbum de teste | Caos Ascendente | Chaos rising | Escuridão Absoluta | Ninja Spinner | Pitch black | Zeta solta', 'ordem das coleções no Lançar sem nenhum rótulo (alfabética, sem ligar para acento)');
+
+        /* 2) "✎ organizar" -> "✨ Organizar sozinho" -> aplicar */
+        await p.locator('span[onclick*="abrirCols"]').first().click();
+        await p.waitForSelector('#colSug', { state: 'attached', timeout: 5000 });
+        await clicar(p, '✨ Organizar sozinho', 'botão de organizar sozinho');
+        await p.waitForFunction(() => /Reconheci 5 coleções/.test(document.getElementById('colSug').innerText), null, { timeout: 5000 });
+        const painel = await p.evaluate(() => document.getElementById('colSug').innerText);
+        t.contem(painel, 'Caos Ascendente → Greninja · 2026 · Português', 'o painel mostra o que vai preencher');
+        t.contem(painel, 'Ninja Spinner → Greninja · 2026 · Japonês', 'as traduções caem no mesmo título');
+        t.contem(painel, 'Zeta solta', 'o painel avisa as coleções sem sugestão');
+        await clicar(p, 'Aplicar as 5');
+        await p.waitForFunction(() => /📁 Greninja/.test(document.getElementById('modal').innerText), null, { timeout: 5000 });
+        const janela = await p.evaluate(() => document.getElementById('modal').innerText);
+        t.ok(janela.indexOf('📁 Darkrai') < janela.indexOf('📁 Greninja') && janela.indexOf('📁 Greninja') < janela.indexOf('📂 sem título'), 'as pastas da janela ficam em ordem: Darkrai, Greninja, sem título');
+        await p.locator('#modal button', { hasText: /^fechar$/ }).click();
+        await p.waitForTimeout(250);
+
+        /* 3) o seletor do Lancar agora vem em pastas, com as traduções juntas */
+        o = await opcoes();
+        t.igual(o.pastas.length, 3, 'pastas no seletor do Lançar');
+        t.igual(o.pastas[0], '📁 Darkrai => Escuridão Absoluta | Pitch black', 'pasta Darkrai');
+        t.igual(o.pastas[1], '📁 Greninja => Caos Ascendente | Chaos rising | Ninja Spinner', 'pasta Greninja (as três traduções juntas, em ordem alfabética)');
+        t.igual(o.pastas[2], '📂 sem título => Álbum de teste | Zeta solta', 'coleções sem título num grupo à parte');
+        t.contem(o.texto.join('\n'), 'Ninja Spinner — Japonês · 2026', 'o nome vem com o idioma e o ano ao lado');
+
+        /* 4) escolher uma e lançar: o lançamento guarda o NOME PURO da coleção */
+        await p.selectOption('#f_col', 'Chaos rising');
+        await preencher(p, 'f_cat', 'Single/Carta');
+        await preencher(p, 'f_qtd', '1');
+        await preencher(p, 'f_val', '10');
+        await preencher(p, 'f_obs', 'PROVA-COL-' + String(Date.now()).slice(-6));
+        await clicar(p, 'Salvar e lançar outro');
+        await p.waitForTimeout(500);
+        const guardada = await p.evaluate(() => movs[movs.length - 1].colecao);
+        t.igual(guardada, 'Chaos rising', 'o lançamento guarda só o nome da coleção (sem o idioma e o ano do rótulo)');
+
+        /* 5) o rotulo sobrevive a fechar e abrir o app */
+        await p.reload();
+        await esperarApp(p);
+        await irLancar(p);
+        o = await opcoes();
+        t.igual(o.pastas[1], '📁 Greninja => Caos Ascendente | Chaos rising | Ninja Spinner', 'depois de recarregar o app a pasta Greninja continua');
+
+        /* 6) mudar o jeito de agrupar para Idioma */
+        await p.locator('span[onclick*="abrirCols"]').first().click();
+        await p.waitForSelector('#colSug', { state: 'attached', timeout: 5000 });
+        await p.locator('#modal button', { hasText: /^Idioma$/ }).click();
+        await p.waitForFunction(() => /📁 Inglês/.test(document.getElementById('modal').innerText), null, { timeout: 5000 });
+        await p.locator('#modal button', { hasText: /^fechar$/ }).click();
+        await p.waitForTimeout(250);
+        o = await opcoes();
+        t.igual(o.pastas.map(x => x.split(' =>')[0]).join(' | '), '📁 Inglês | 📁 Japonês | 📁 Português | 📂 sem idioma', 'pastas por idioma no seletor');
+        await p.reload();
+        await esperarApp(p);
+        await irLancar(p);
+        o = await opcoes();
+        t.igual(o.pastas.map(x => x.split(' =>')[0]).join(' | '), '📁 Inglês | 📁 Japonês | 📁 Português | 📂 sem idioma', 'o jeito de agrupar escolhido sobrevive a fechar e abrir o app');
+      }
+    },
+
     /* ----------------------------------------------------------------- (5h) */
     {
       id: 'caixas-translucidas-por-tela',

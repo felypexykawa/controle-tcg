@@ -8217,6 +8217,412 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       t('47k: "Weiß Schwarz" casa com o criado "Weiss Schwarz" (ß = ss) e "Yu' + nbh + 'Gi' + nbh + 'Oh" / "Yu' + em + 'Gi' + em + 'Oh" (traço Unicode) continuam sendo o Yu-Gi-Oh!', A('temaChave')('Weiß Schwarz', ws) === 'xw' && A('temaChave')('Yu' + nbh + 'Gi' + nbh + 'Oh', es) === 'yugioh' && A('temaChave')('Yu' + em + 'Gi' + em + 'Oh', es) === 'yugioh', S34([A('temaChave')('Weiß Schwarz', ws), A('temaChave')('Yu' + nbh + 'Gi', es)]));
     } finally { ctx.document.getElementById = geb; ctx.document.body.insertAdjacentHTML = ins; restaura(); }
   });
+  /* ===== 48. ORGANIZAR AS COLEÇÕES: título · ano · idioma, pastas no seletor, ordem alfabética, "Organizar sozinho" (22/10/2026) =====
+     Pedido do Felype: a MESMA coleção existe em vários idiomas com nomes diferentes (Ninja Spinner / Chaos Rising / Caos Ascendente = Greninja, 2026) e a lista vira bagunça; o seletor de coleção
+     não vinha em ordem alfabética. Agora: três rótulos por coleção (ano, título = Pokémon principal, idioma do nome) dentro do mesmo mapa de grupo/ano (colsG); o seletor agrupa por título, ano
+     ou idioma, sempre em ordem alfabética; e um catálogo de coleções conhecidas preenche sozinho o que está vazio. O NOME da coleção (o que fica nos lançamentos) nunca muda. */
+  console.log('');
+  console.log('=== 48. coleções: título, ano, idioma, pastas e ordem alfabética ===');
+  const FUNCS48 = ['colInfoParse', 'colInfoFmt', 'infoCol', 'infoColAny', 'colAgrupa', 'colRotulo', 'selColOpts', 'optColFiltro', 'setInfoCol', 'setGrupoCol', 'setColModo', 'abrirCols', 'sugereCol', 'sugestoesCols',
+    'aplicarSugestoesCols', 'mostrarSugestoesCols', 'organizaNovaCol', 'addColModal', 'renomearCol', 'excluirCol', 'normCol', 'vLancar', 'vConsultar', 'colModoOk', 'filtrosRelCard'];
+  const faltam48 = FUNCS48.filter(n => { try { return typeof A(n) !== 'function'; } catch (e) { return true; } });
+  t('48a: [pré-requisito] o app carregado tem as ' + FUNCS48.length + ' funções desta seção', faltam48.length === 0, 'FALTAM no app: ' + faltam48.join(', '));
+  const bloco48 = (rot, corpo) => faltam48.length ? Promise.resolve() : bloco34(rot, corpo, '48');
+  const guarda48 = (...fns) => {
+    const o = { colsJ: g('colsJ'), colsG: g('colsG'), modo: g('colModo'), jogos: g('jogos'), movs: g('movs'), exc: g('excluidos'), cols: g('cols'), geb: ctx.document.getElementById, ins: ctx.document.body.insertAdjacentHTML, prompt: ctx.prompt, confirm: ctx.confirm, alert: ctx.alert, fns: fns.map(n => [n, g(n)]) };
+    return () => { setg('colsJ', o.colsJ); setg('colsG', o.colsG); setg('colModo', o.modo); setg('jogos', o.jogos); setg('movs', o.movs); setg('excluidos', o.exc); setg('cols', o.cols); ctx.document.getElementById = o.geb; ctx.document.body.insertAdjacentHTML = o.ins; ctx.prompt = o.prompt; ctx.confirm = o.confirm; ctx.alert = o.alert; o.fns.forEach(([n, f]) => setg(n, f)); };
+  };
+  /* cenário do Felype: o MESMO set em 3 idiomas, mais um solto e um sem nada */
+  const COLS48 = ['Pitch black', 'Chaos rising', 'Caos Ascendente', 'Ninja Spinner', 'Escuridão Absoluta', 'Álbum de teste', 'Zeta solta'];
+  const G48 = { 'Pokémon': {
+    'Caos Ascendente': '{"a":"2026","t":"Greninja","i":"Português"}', 'Chaos rising': '{"a":"2026","t":"Greninja","i":"Inglês"}', 'Ninja Spinner': '{"a":"2026","t":"Greninja","i":"Japonês"}',
+    'Pitch black': '{"a":"2026","t":"Darkrai","i":"Inglês"}', 'Escuridão Absoluta': '{"a":"2026","t":"Darkrai","i":"Português"}', 'Álbum de teste': '2024' } };
+
+  await bloco48('b', () => {
+    const P = A('colInfoParse'), F = A('colInfoFmt');
+    t('48b: um rótulo antigo (texto simples) continua sendo só o ANO: "2026" → ano 2026, sem título e sem idioma; vazio, nulo e número também não quebram',
+      S34(P('2026')) === '{"ano":"2026","titulo":"","idioma":""}' && S34(P('')) === S34(P(null)) && S34(P(undefined)) === S34(P('')) && P(2026).ano === '2026' && P('  2025   Mega ').ano === '2025 Mega' && P({}).ano === '' && P(['x']).ano === '', S34([P('2026'), P(null), P(2026)]));
+    t('48b: o rótulo novo é um JSON curto com ano (a), título (t) e idioma (i); campos que faltam ficam vazios', S34(P('{"a":"2026","t":"Greninja","i":"Português"}')) === '{"ano":"2026","titulo":"Greninja","idioma":"Português"}' && S34(P('{"t":"Darkrai"}')) === '{"ano":"","titulo":"Darkrai","idioma":""}', S34(P('{"t":"Darkrai"}')));
+    t('48b: texto que começa com "{" mas não é JSON válido, ou é JSON de outro formato (lista, texto), não quebra: vira o ano como veio', P('{quebrado').ano === '{quebrado' && P('{"a":').ano === '{"a":' && P('["x"]').ano === '["x"]', S34([P('{quebrado'), P('["x"]')]));
+    t('48b: formatar: só o ano continua texto simples (nada do que já está guardado muda); com título ou idioma vira JSON; tudo vazio vira vazio',
+      F({ ano: '2026' }) === '2026' && F({ ano: ' 2026 ' }) === '2026' && F({ ano: '2026', titulo: 'Greninja' }) === '{"a":"2026","t":"Greninja"}' && F({ titulo: 'X', idioma: 'Japonês' }) === '{"t":"X","i":"Japonês"}' && F({ idioma: 'Japonês' }) === '{"i":"Japonês"}' && F({ ano: '2026', idioma: 'Inglês' }) === '{"a":"2026","i":"Inglês"}' && F({}) === '' && F(null) === '' && F({ ano: '', titulo: '', idioma: '' }) === '', S34([F({ ano: '2026', titulo: 'Greninja' }), F({ titulo: 'X', idioma: 'Japonês' })]));
+    t('48b: ao LER, o que vem do aparelho ou da nuvem também tem teto (um rótulo gigante não entope a tela): título 60, idioma 24, ano 40', P('{"t":"' + 'x'.repeat(200) + '"}').titulo.length === 60 && P('{"i":"' + 'y'.repeat(90) + '"}').idioma.length === 24 && P('{"a":"' + '9'.repeat(99) + '"}').ano.length === 40 && P('{"t":"  a   b "}').titulo === 'a b', '');
+    t('48b: o jeito de agrupar guardado só vale se for um dos três (título, ano, idioma); qualquer outra coisa volta para título', A('colModoOk')('ano') === 'ano' && A('colModoOk')('idioma') === 'idioma' && A('colModoOk')('titulo') === 'titulo' && A('colModoOk')('lixo') === 'titulo' && A('colModoOk')(null) === 'titulo' && A('colModoOk')(undefined) === 'titulo', '');
+    const ida = { ano: '2026', titulo: 'Mega Gard/Lucario', idioma: 'Português' };
+    t('48b: formatar e ler de volta devolve o mesmo (ida e volta), inclusive com aspas, barra e acento no título', S34(P(F(ida))) === S34(ida) && P(F({ titulo: 'a"b\\c', ano: '1' })).titulo === 'a"b\\c' && P(F({ titulo: 'Áé', idioma: 'Chinês' })).titulo === 'Áé', S34(P(F(ida))));
+    t('48b: espaços e quebras de linha são aparados e juntados, e os campos têm teto (ano 40, título 60, idioma 24 letras)', F({ titulo: ' a   b\n c ' }) === '{"t":"a b c"}' && JSON.parse(F({ titulo: 'x'.repeat(200) })).t.length === 60 && JSON.parse(F({ idioma: 'y'.repeat(90), titulo: 't' })).i.length === 24 && F({ ano: '9'.repeat(99) }).length === 40, '');
+    const o = guarda48();
+    try {
+      setg('colsG', { 'Pokémon': { 'A': '2025', 'B': '{"t":"Darkrai"}', 'C': 7 } });
+      t('48b: infoCol lê o rótulo do (jogo, coleção); coleção ou jogo que não existe devolve vazio; grupoDe (o antigo) continua devolvendo só o ANO',
+        A('infoCol')('Pokémon', 'A').ano === '2025' && A('infoCol')('Pokémon', 'B').titulo === 'Darkrai' && A('infoCol')('Pokémon', 'Z').ano === '' && A('infoCol')('Magic', 'A').ano === '' && A('grupoDe')('Pokémon', 'A') === '2025' && A('grupoDe')('Pokémon', 'B') === '' && A('grupoDe')('Pokémon', 'C') === '7', '');
+      setg('colsG', { 'One Piece': { 'OP01': '{"t":"Luffy"}' }, 'Pokémon': { 'OP01': '{"t":"Outro"}' } });
+      t('48b: nas telas que misturam jogos (filtros) a coleção é procurada primeiro no jogo pedido, depois em qualquer um', A('infoColAny')('OP01', 'One Piece').titulo === 'Luffy' && A('infoColAny')('OP01', 'Pokémon').titulo === 'Outro' && A('infoColAny')('OP01', '').titulo !== '' && A('infoColAny')('Nenhuma', '').titulo === '', '');
+    } finally { o(); }
+  });
+
+  await bloco48('c', () => {
+    const AG = A('colAgrupa'), I = (nome, ano, titulo, idioma) => ({ nome, info: { ano: ano || '', titulo: titulo || '', idioma: idioma || '' } });
+    const itens = [I('Zeta', '2024', 'Mewtwo'), I('álamo', '2026', 'Greninja', 'Japonês'), I('Beta', '2026', 'Greninja', 'Inglês'), I('Alfa', '2025', 'Darkrai'), I('solta B'), I('Solta a'), I('Set 10', '2026', 'Greninja'), I('Set 2', '2026', 'Greninja')];
+    const rT = AG(itens, 'titulo');
+    t('48c: por TÍTULO as pastas ficam em ordem alfabética (Darkrai, Greninja, Mewtwo) e as coleções SEM título vão num grupo à parte no fim', rT.grupos.map(x => x.rot).join('|') === 'Darkrai|Greninja|Mewtwo' && rT.soltas.map(x => x.nome).join('|') === 'solta B|Solta a'.split('|').sort((a, b) => a.localeCompare(b, 'pt', { sensitivity: 'base' })).join('|'), S34(rT.grupos.map(x => x.rot)));
+    t('48c: dentro da pasta a ordem é alfabética SEM ligar para acento nem maiúscula ("álamo" antes de "Beta") e número em ordem de número ("Set 2" antes de "Set 10")', rT.grupos[1].itens.map(x => x.nome).join('|') === 'álamo|Beta|Set 2|Set 10', S34(rT.grupos[1].itens.map(x => x.nome)));
+    const rA = AG(itens, 'ano');
+    t('48c: por ANO as pastas vão do mais novo para o mais antigo (2026, 2025, 2024) e as sem ano ficam à parte', rA.grupos.map(x => x.rot).join('|') === '2026|2025|2024' && rA.soltas.length === 2, S34(rA.grupos.map(x => x.rot)));
+    const rI = AG(itens, 'idioma');
+    t('48c: por IDIOMA as pastas ficam em ordem alfabética (Inglês, Japonês) e as sem idioma à parte', rI.grupos.map(x => x.rot).join('|') === 'Inglês|Japonês' && rI.soltas.length === 6, S34(rI.grupos.map(x => x.rot)));
+    t('48c: sem nenhum rótulo todas caem em "soltas", em ordem alfabética (nada se perde); lista vazia ou nula não quebra', AG([I('b'), I('A'), I('c')], 'titulo').grupos.length === 0 && AG([I('b'), I('A'), I('c')], 'titulo').soltas.map(x => x.nome).join('') === 'Abc' && AG([], 'ano').grupos.length === 0 && AG(null, 'ano').soltas.length === 0, '');
+    t('48c: título com nome especial do JavaScript ("__proto__", "constructor", "toString") é só um nome de pasta — não contamina nem quebra', (() => { try { const r = AG([I('a', '', '__proto__'), I('b', '', 'constructor'), I('c', '', 'toString')], 'titulo'); return r.grupos.length === 3 && r.grupos.map(x => x.rot).join('|') === '__proto__|constructor|toString' && ({}).polluted === undefined; } catch (e) { return false; } })(), '');
+    const rAc = AG([I('1', '', 'zeta'), I('2', '', 'Álbum'), I('3', '', 'alfa'), I('4', '', 'Beta')], 'titulo');
+    t('48c: as pastas ordenam sem ligar para acento nem maiúscula ("Álbum", "alfa", "Beta", "zeta" — e não "Beta" e "alfa" antes do "Álbum", como o ordenar padrão do JavaScript faria)', rAc.grupos.map(x => x.rot).join('|') === 'Álbum|alfa|Beta|zeta', S34(rAc.grupos.map(x => x.rot)));
+    const R = A('colRotulo');
+    t('48c: o que acompanha o nome na lista é o que NÃO é a pasta: na pasta do título aparecem idioma e ano; na do ano, só o idioma; na do idioma, só o ano', R({ ano: '2026', idioma: 'Japonês', titulo: 'G' }, 'titulo') === 'Japonês · 2026' && R({ ano: '2026', idioma: 'Japonês', titulo: 'G' }, 'ano') === 'Japonês' && R({ ano: '2026', idioma: 'Japonês', titulo: 'G' }, 'idioma') === '2026' && R({ ano: '', idioma: '', titulo: '' }, 'titulo') === '', '');
+  });
+
+  await bloco48('d', () => {
+    const o = guarda48();
+    try {
+      setg('jogos', ['Pokémon', 'One Piece']); setg('colsJ', { 'Pokémon': COLS48.slice(), 'One Piece': ['Op13'] }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('colModo', 'titulo');
+      const h = A('selColOpts')('Pokémon', 'Caos Ascendente');
+      const pos = x => h.indexOf(x);
+      t('48d: o seletor vem em PASTAS por título, em ordem alfabética: Darkrai, depois Greninja, e as coleções sem título num grupo "sem título" no fim, antes do "adicionar novo"',
+        pos('label="📁 Darkrai"') > 0 && pos('label="📁 Darkrai"') < pos('label="📁 Greninja"') && pos('label="📁 Greninja"') < pos('label="📂 sem título"') && pos('label="📂 sem título"') < pos('value="__add__"') && h.indexOf('<option value="">— selecionar —</option>') === 0, h.slice(0, 400));
+      t('48d: dentro da pasta Greninja as três traduções ficam juntas, em ordem alfabética (Caos Ascendente, Chaos rising, Ninja Spinner), cada uma com idioma e ano ao lado',
+        /label="📁 Greninja"><option value="Caos Ascendente" selected>Caos Ascendente — Português · 2026<\/option><option value="Chaos rising" >Chaos rising — Inglês · 2026<\/option><option value="Ninja Spinner" >Ninja Spinner — Japonês · 2026<\/option><\/optgroup>/.test(h), h.slice(pos('📁 Greninja') - 20, pos('📁 Greninja') + 420));
+      t('48d: o valor da opção é SEMPRE o nome puro da coleção (o texto com idioma e ano é só o que se vê) — o que fica no lançamento não muda', (h.match(/<option value="([^"]*)"/g) || []).every(x => !/ — /.test(x)) && /value="Escuridão Absoluta"/.test(h), '');
+      t('48d: a coleção atual vem marcada e há UMA só marcada', (h.match(/ selected>/g) || []).length === 1, String((h.match(/ selected>/g) || []).length));
+      setg('colModo', 'ano'); const hA = A('selColOpts')('Pokémon', '');
+      t('48d: por ANO: a pasta 2026 antes da 2024, e a pasta mostra o idioma ao lado do nome (não repete o ano)', hA.indexOf('📁 2026') > 0 && hA.indexOf('📁 2026') < hA.indexOf('📁 2024') && /Chaos rising — Inglês<\/option>/.test(hA) && !/Chaos rising — Inglês · 2026/.test(hA), hA.slice(0, 300));
+      setg('colModo', 'idioma'); const hI = A('selColOpts')('Pokémon', '');
+      t('48d: por IDIOMA: pastas Inglês, Japonês e Português em ordem alfabética, com o ano ao lado', hI.indexOf('📁 Inglês') > 0 && hI.indexOf('📁 Inglês') < hI.indexOf('📁 Japonês') && hI.indexOf('📁 Japonês') < hI.indexOf('📁 Português') && /Ninja Spinner — 2026<\/option>/.test(hI), hI.slice(0, 300));
+      t('48d: as coleções sem rótulo ganham o nome certo do grupo em cada modo: "sem ano" por ano e "sem idioma" por idioma', /label="📂 sem ano"/.test(hA) && /label="📂 sem idioma"/.test(hI) && !/label="📂 sem título"/.test(hA + hI), '');
+      setg('colModo', 'titulo');
+      setg('colsG', {}); setg('colsJ', { 'Pokémon': ['zeta', 'Beta', 'álamo', 'Alfa'] });
+      const hP = A('selColOpts')('Pokémon', '');
+      t('48d: sem nenhum rótulo a lista é PLANA (sem pasta solitária) e em ordem alfabética: Alfa, álamo, Beta, zeta — o defeito que ele apontou (ordem de cadastro) não volta',
+        !/optgroup/.test(hP) && (hP.match(/<option value="([^"]+)"/g) || []).map(x => x.slice(15, -1)).filter(x => x !== '__add__').join('|') === 'álamo|Alfa|Beta|zeta'.split('|').sort((a, b) => a.localeCompare(b, 'pt', { sensitivity: 'base' })).join('|'), hP.slice(0, 300));
+      setg('colsJ', { 'Pokémon': ['A"B', '<x>'] }); setg('colsG', { 'Pokémon': { 'A"B': '{"t":"T\\"1"}' } });
+      const hQ = A('selColOpts')('Pokémon', 'A"B');
+      t('48d: aspas e sinais no nome ou no título saem escapados no HTML (nada quebra o campo nem injeta)', /<option value="A&quot;B" selected>A&quot;B<\/option>/.test(hQ) && !/<x>/.test(hQ) && />&lt;x&gt;<\/option>/.test(hQ) && /label="📁 T&quot;1"/.test(hQ), hQ.slice(0, 300));
+      setg('colsJ', { 'Pokémon': ['P&G'] }); setg('colsG', {});
+      t('48d: o "&" do nome sai como &amp; (texto) mas o VALOR guardado no lançamento continua sendo o nome puro', />P&amp;G<\/option>/.test(A('selColOpts')('Pokémon', '')) && /value="P&amp;G"/.test(A('selColOpts')('Pokémon', '')), A('selColOpts')('Pokémon', ''));
+      setg('colsJ', { 'Pokémon': ['151'] }); setg('colsG', {});
+      t('48d: a coleção fora da lista continua entrando marcada (comportamento de 13/10 preservado)', /<option value="Zeta" selected>Zeta ⚠ fora da lista<\/option>/.test(A('selColOpts')('Pokémon', 'Zeta')), '');
+    } finally { o(); }
+  });
+
+  await bloco48('e', () => {
+    const o = guarda48();
+    try {
+      setg('jogos', ['Pokémon', 'One Piece']); setg('colsJ', { 'Pokémon': COLS48.slice(), 'One Piece': ['Op13'] }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('colModo', 'titulo');
+      const f = A('optColFiltro');
+      const h = f(['Pitch black', 'Ninja Spinner', 'Caos Ascendente', 'Zeta solta', '(sem coleção)'], 'Ninja Spinner', 'Pokémon');
+      t('48e: o filtro de coleção (Relatório e Consultar) usa as mesmas pastas e a mesma ordem; só aparecem as coleções que têm lançamento; a marcada vem selected',
+        h.indexOf('📁 Darkrai') >= 0 && h.indexOf('📁 Darkrai') < h.indexOf('📁 Greninja') && /label="📁 Greninja"><option value="Caos Ascendente" >Caos Ascendente — Português · 2026<\/option><option value="Ninja Spinner" selected>/.test(h) && !/Chaos rising/.test(h), h.slice(0, 500));
+      t('48e: "(sem coleção)" fica no FIM, fora das pastas, no formato antigo (sem value) — o filtro que procura o vazio continua funcionando', /<option >\(sem coleção\)<\/option>$/.test(h) && f(['(sem coleção)'], '(sem coleção)', '') === '<option selected>(sem coleção)</option>', h.slice(-120));
+      t('48e: filtro sem nenhuma coleção organizada fica plano e em ordem alfabética; lista vazia não quebra', f(['b', 'A', 'c'], '', '') === '<option value="A" >A</option><option value="b" >b</option><option value="c" >c</option>' && f([], '', '') === '' && f(null, '', '') === '', f(['b', 'A', 'c'], '', ''));
+      t('48e: o rótulo de uma coleção de OUTRO jogo é achado mesmo com o filtro em "todos os jogos" (jogo vazio)', /📁 Greninja/.test(f(['Ninja Spinner'], '', '')), '');
+    } finally { o(); }
+  });
+
+  await bloco48('f', () => {
+    const S = A('sugereCol'), N = A('normCol');
+    t('48f: o casamento ignora acento, maiúscula, pontuação e espaço sobrando ("  CAOS   ascendente!! " = "Caos Ascendente"), mas só por nome IGUAL', N('  CAOS   ascendente!! ') === 'caos ascendente' && N('Escuridão Absoluta') === 'escuridao absoluta' && N(null) === '' && S('Pokémon', '  CAOS   ascendente!! ') !== null && S('Pokémon', 'Caos') !== null && S('Pokémon', 'Caos Asc') === null, '');
+    const tres = ['Caos Ascendente', 'Chaos Rising', 'Ninja Spinner'].map(n => S('Pokémon', n));
+    t('48f: a MESMA coleção nos três idiomas cai no mesmo título e ano (Greninja, 2026) e cada nome vem com o seu idioma — é o pedido do Felype', tres.every(x => x && x.titulo === 'Greninja' && x.ano === '2026') && tres.map(x => x.idioma).join('|') === 'Português|Inglês|Japonês', S34(tres));
+    const dk = ['Escuridão Absoluta', 'Pitch Black', 'Abyss Eye'].map(n => S('Pokémon', n));
+    t('48f: Darkrai (Escuridão Absoluta / Pitch Black / Abyss Eye) idem; e os apelidos e erros de digitação dele ("ABBYs eyes", "Escuridao absoluta br", "Mega Greneja") caem na família certa', dk.every(x => x && x.titulo === 'Darkrai') && S('Pokémon', 'ABBYs eyes').titulo === 'Darkrai' && S('Pokémon', 'Escuridao absoluta br').idioma === 'Português' && S('Pokémon', 'Mega Greneja').titulo === 'Greninja' && S('Pokémon', 'ABBYs eyes').idioma === 'Japonês', S34(dk));
+    t('48f: coleção que o app não conhece, nome vazio e OUTRO jogo não casam (nunca chuta)', S('Pokémon', 'Kubone SAR') === null && S('Pokémon', '') === null && S('Pokémon', null) === null && S('One Piece', 'Caos Ascendente') === null && S('Magic', 'Pitch Black') === null, '');
+    const cat = g('CATALOGO_COLS'), vistos = {}, dup = [];
+    cat.forEach(f => { (f.n || []).map(p => p[0]).concat((f.al || []).map(x => Array.isArray(x) ? x[0] : x)).forEach(nm => { const k = f.j + '|' + N(nm); if (vistos[k] && vistos[k] !== f.t) dup.push(nm); vistos[k] = f.t; }); });
+    t('48f: no catálogo nenhum nome (nem apelido) pertence a duas famílias diferentes — senão o casamento dependeria da ordem', dup.length === 0 && cat.length >= 13 && cat.every(f => f.t && /^\d{4}$/.test(f.a) && f.n && f.n.length), S34(dup));
+    t('48f: todo idioma do catálogo é um idioma que o app já usa nos lançamentos (Português, Inglês, Japonês…) ou vazio', cat.every(f => (f.n || []).every(p => p[1] === '' || ['Português', 'Inglês', 'Japonês', 'Coreano', 'Chinês'].includes(p[1])) && (f.al || []).every(x => !Array.isArray(x) || x[1] === '' || ['Português', 'Inglês', 'Japonês', 'Coreano', 'Chinês'].includes(x[1]))), '');
+  });
+
+  await bloco48('g', () => {
+    const o = guarda48('toast', 'abrirCols', 'atualizarColSel');
+    try {
+      const toasts = []; let selAtu = 0, reabriu = 0; setg('toast', m => { toasts.push(String(m)); }); setg('abrirCols', () => { reabriu++; }); setg('atualizarColSel', () => { selAtu++; });
+      setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': ['Caos Ascendente', 'Chaos rising', 'Ninja Spinner', 'Kubone SAR', 'Pitch black', 'Minha coleção'] });
+      setg('colsG', { 'Pokémon': { 'Pitch black': '{"t":"Meu título","i":"Português"}', 'Chaos rising': '2025', 'Minha coleção': '{"t":"Meu Pokémon"}' } });
+      const r = A('sugestoesCols')('Pokémon');
+      t('48g: "Organizar sozinho" reconhece 4 das 6, lista à parte só a que não conhece E não tem título (Kubone SAR) — a "Minha coleção", que ele já organizou à mão, não entra em nenhuma das duas listas', r.out.length === 4 && r.nao.join('|') === 'Kubone SAR', S34(r));
+      const pb = r.out.find(x => x.nome === 'Pitch black'), cr = r.out.find(x => x.nome === 'Chaos rising');
+      t('48g: só PREENCHE o vazio — o título e o idioma que ele já digitou em "Pitch black" ficam ("Meu título", "Português"), entra só o ano; o ano que ele já pôs em "Chaos rising" (2025) fica',
+        pb.para.titulo === 'Meu título' && pb.para.idioma === 'Português' && pb.para.ano === '2026' && cr.para.ano === '2025' && cr.para.titulo === 'Greninja' && cr.para.idioma === 'Inglês', S34([pb, cr]));
+      ctx.localStorage.removeItem('tcg_colsg');
+      A('aplicarSugestoesCols')('Pokémon');
+      const G = g('colsG')['Pokémon'];
+      t('48g: aplicar grava no aparelho na hora', JSON.parse(ctx.localStorage.getItem('tcg_colsg'))['Pokémon']['Ninja Spinner'].indexOf('Japonês') > 0, String(ctx.localStorage.getItem('tcg_colsg')));
+      t('48g: aplicar grava o rótulo certo de cada uma, no mesmo mapa que já sincroniza, e avisa quantas', A('infoCol')('Pokémon', 'Caos Ascendente').titulo === 'Greninja' && A('infoCol')('Pokémon', 'Ninja Spinner').idioma === 'Japonês' && A('infoCol')('Pokémon', 'Pitch black').titulo === 'Meu título' && A('infoCol')('Pokémon', 'Pitch black').ano === '2026' && !('Kubone SAR' in G) && /4 coleç/.test(toasts[toasts.length - 1]), S34([G, toasts.slice(-1)]));
+      t('48g: aplicar atualiza o seletor da tela e reabre a janela para mostrar o resultado', selAtu === 1 && reabriu === 1, S34([selAtu, reabriu]));
+      t('48g: aplicar de novo não tem mais nada para fazer (idempotente) e não repete o aviso', A('sugestoesCols')('Pokémon').out.length === 0, S34(A('sugestoesCols')('Pokémon')));
+      const antes = toasts.length; A('aplicarSugestoesCols')('Pokémon');
+      t('48g: ...nem avisa, nem atualiza a tela, nem reabre a janela', toasts.length === antes && selAtu === 1 && reabriu === 1, '');
+      setg('colsG', {}); setg('colsJ', { 'Pokémon': ['Caos Ascendente'] }); A('aplicarSugestoesCols')('Pokémon');
+      t('48g: o aviso concorda no singular ("1 coleção organizada") e no plural ("4 coleções organizadas")', /1 coleção organizada/.test(toasts[toasts.length - 1]) && toasts.some(x => /4 coleções organizadas/.test(x)), S34(toasts));
+      setg('colsG', {});
+      setg('colsJ', { 'Pokémon': ['Fogo Fantasmagórico', 'Phantasmal Flames', 'Inferno X'] });
+      setg('colsG', { 'Pokémon': { 'Fogo Fantasmagórico': '{"a":"2025","i":"Português"}', 'Phantasmal Flames': '{"t":"Charizard (Mega X)","i":"Inglês"}', 'Inferno X': '{"a":"2025","t":"Charizard (Mega X)"}' } });
+      const r3 = A('sugestoesCols')('Pokémon'), por = n => r3.out.find(x => x.nome === n);
+      t('48g: basta UM campo vazio para a coleção entrar na lista — só o título (Fogo Fantasmagórico), só o ano (Phantasmal Flames) ou só o idioma (Inferno X) — e cada um recebe só o que faltava',
+        r3.out.length === 3 && por('Fogo Fantasmagórico').para.titulo === 'Charizard (Mega X)' && por('Fogo Fantasmagórico').para.ano === '2025' && por('Phantasmal Flames').para.ano === '2025' && por('Phantasmal Flames').para.idioma === 'Inglês' && por('Inferno X').para.idioma === 'Japonês' && por('Inferno X').para.titulo === 'Charizard (Mega X)', S34(r3));
+      setg('colsG', {}); setg('colsJ', { 'Pokémon': ['Caos Ascendente', 'Pitch Black'] });
+      t('48g: o painel e o aviso concordam no plural quando são 2 ("Reconheci 2 coleções")', (() => { const el = { innerHTML: '' }; const geb = ctx.document.getElementById; ctx.document.getElementById = id => (id === 'colSug' ? el : { value: '', remove() {} }); try { A('mostrarSugestoesCols')('Pokémon'); } finally { ctx.document.getElementById = geb; } return /Reconheci 2 coleções/.test(el.innerHTML); })(), '');
+      setg('colsG', {}); setg('colsJ', { 'Pokémon': ['Caos Ascendente'] });
+      ctx.localStorage.removeItem('tcg_colsg');
+      A('organizaNovaCol')('Pokémon', 'Caos Ascendente'); A('organizaNovaCol')('Pokémon', 'Coleção desconhecida');
+      t('48g: uma coleção NOVA criada pelo nome já nasce organizada quando o app a conhece, e não inventa nada quando não conhece', A('infoCol')('Pokémon', 'Caos Ascendente').titulo === 'Greninja' && !('Coleção desconhecida' in g('colsG')['Pokémon']), S34(g('colsG')));
+      t('48g: ...e guarda no aparelho na hora (o que o painel mostrou sobrevive a fechar e abrir)', JSON.parse(ctx.localStorage.getItem('tcg_colsg'))['Pokémon']['Caos Ascendente'].indexOf('Greninja') > 0, String(ctx.localStorage.getItem('tcg_colsg')));
+      setg('colsG', { 'Pokémon': { 'Caos Ascendente': '{"t":"Outro"}' } }); A('organizaNovaCol')('Pokémon', 'Caos Ascendente');
+      setg('colsG', {}); setg('colsJ', { 'Pokémon': [] });
+      ctx.prompt = () => 'Escuridão Absoluta'; ctx.document.getElementById = id => ({ value: id === 'f_jogo' ? 'Pokémon' : '', remove() {}, insertBefore() {}, querySelector() { return null; } });
+      const elNovo = { value: '__add__', text: '', insertBefore() {}, querySelector() { return null; } };
+      try { A('novo')(elNovo, 'col'); } catch (e) { /* o resto da tela (bcalc/bdef) não existe aqui */ }
+      t('48g: o "➕ adicionar novo…" do Lançar cria a coleção JÁ organizada quando o app a conhece (Escuridão Absoluta → Darkrai, 2026, Português)', g('colsJ')['Pokémon'].includes('Escuridão Absoluta') && S34(A('infoCol')('Pokémon', 'Escuridão Absoluta')) === '{"ano":"2026","titulo":"Darkrai","idioma":"Português"}', S34([g('colsJ'), g('colsG')]));
+      setg('colsG', { 'Pokémon': { 'Caos Ascendente': '{"t":"Outro"}' } }); setg('colsJ', { 'Pokémon': ['Caos Ascendente'] }); A('organizaNovaCol')('Pokémon', 'Caos Ascendente');
+      t('48g: ...e não troca o título que a pessoa já tinha dado', A('infoCol')('Pokémon', 'Caos Ascendente').titulo === 'Outro' && A('infoCol')('Pokémon', 'Caos Ascendente').ano === '2026', S34(g('colsG')));
+    } finally { o(); }
+  });
+
+  await bloco48('h', () => {
+    const o = guarda48('toast', 'atualizarColSel', 'marcaPendNuvem', 'salvarNuvem');
+    try {
+      const toasts = [], sel = []; setg('toast', m => { toasts.push(String(m)); }); setg('atualizarColSel', j => { sel.push(j); });
+      setg('colsJ', { 'Pokémon': ['A', 'B'] }); setg('colsG', { 'Pokémon': { 'A': '2025' } });
+      const SI = A('setInfoCol');
+      SI('Pokémon', 'A', 'titulo', 'Greninja');
+      t('48h: cada gravação vai para o aparelho na hora (fechar e abrir o app não perde)', JSON.parse(ctx.localStorage.getItem('tcg_colsg'))['Pokémon']['A'].indexOf('Greninja') > 0, String(ctx.localStorage.getItem('tcg_colsg')));
+      t('48h: gravar o título de uma coleção que já tinha ano MANTÉM o ano (e vice-versa)', A('infoCol')('Pokémon', 'A').ano === '2025' && A('infoCol')('Pokémon', 'A').titulo === 'Greninja', S34(g('colsG')));
+      SI('Pokémon', 'A', 'idioma', 'Japonês'); SI('Pokémon', 'A', 'ano', '2026');
+      t('48h: os três campos convivem', S34(A('infoCol')('Pokémon', 'A')) === '{"ano":"2026","titulo":"Greninja","idioma":"Japonês"}', S34(A('infoCol')('Pokémon', 'A')));
+      SI('Pokémon', 'A', 'titulo', ''); SI('Pokémon', 'A', 'idioma', '');
+      t('48h: apagar o título e o idioma volta ao texto simples do ano ("2026") — nada de JSON sobrando', g('colsG')['Pokémon']['A'] === '2026', S34(g('colsG')));
+      SI('Pokémon', 'A', 'ano', '');
+      t('48h: apagar o último campo remove a chave inteira', !('A' in g('colsG')['Pokémon']), S34(g('colsG')));
+      SI('Pokémon', 'B', 'cor', 'azul'); SI('Pokémon', 'B', '__proto__', 'x');
+      t('48h: campo que não existe é ignorado', !('B' in g('colsG')['Pokémon']) && ({}).x === undefined, S34(g('colsG')));
+      SI('Magic', 'Nova', 'titulo', 'Black Lotus');
+      t('48h: jogo que ainda não tinha mapa ganha o seu', A('infoCol')('Magic', 'Nova').titulo === 'Black Lotus', S34(g('colsG')));
+      A('setGrupoCol')('Pokémon', 'A', '2027'); SI('Pokémon', 'A', 'titulo', 'Mew'); A('setGrupoCol')('Pokémon', 'A', '2030');
+      t('48h: o antigo setGrupoCol (campo grupo/ano) só mexe no ANO e preserva título e idioma', A('infoCol')('Pokémon', 'A').ano === '2030' && A('infoCol')('Pokémon', 'A').titulo === 'Mew', S34(g('colsG')));
+      t('48h: cada gravação atualiza o seletor aberto na tela', sel.length >= 8 && sel.every(x => typeof x === 'string'), String(sel.length));
+      /* a fusão com a nuvem: o rótulo é UM texto por coleção; o do remoto e o do local se fundem como sempre (raso) */
+      const loc = { 'Pokémon': { 'X': '{"t":"Local"}', 'Y': '2024' } }, rem = { 'Pokémon': { 'X': '{"t":"Remoto"}', 'Z': '{"a":"2026","t":"Greninja"}' } };
+      const m = A('mergeColsG')(loc, rem);
+      t('48h: a fusão com a nuvem continua raso e não perde coleção de nenhum lado (Y só local, Z só remota)', 'Y' in m['Pokémon'] && 'Z' in m['Pokémon'] && 'X' in m['Pokémon'] && A('colInfoParse')(m['Pokémon']['Z']).titulo === 'Greninja', S34(m));
+    } finally { o(); }
+  });
+
+  await bloco48('i', () => {
+    const o = guarda48('toast', 'abrirCols', 'atualizarColSel');
+    try {
+      const toasts = []; setg('toast', m => { toasts.push(String(m)); }); setg('abrirCols', () => {}); setg('atualizarColSel', () => {});
+      setg('jogos', ['Pokémon']); setg('cols', ['Caos Ascendente']); setg('excluidos', {}); setg('movs', []);
+      setg('colsJ', { 'Pokémon': ['Caos Ascendente', 'Vazia'] }); setg('colsG', { 'Pokémon': { 'Caos Ascendente': '{"a":"2026","t":"Greninja","i":"Português"}' } });
+      ctx.prompt = () => 'Caos Ascendente (BR)'; A('renomearCol')('Pokémon', 'Caos Ascendente');
+      t('48i: renomear uma coleção LEVA o título, o ano e o idioma junto (antes só levava o ano — o rótulo novo apagaria o título)', A('infoCol')('Pokémon', 'Caos Ascendente (BR)').titulo === 'Greninja' && A('infoCol')('Pokémon', 'Caos Ascendente (BR)').idioma === 'Português' && A('infoCol')('Pokémon', 'Caos Ascendente (BR)').ano === '2026' && !('Caos Ascendente' in g('colsG')['Pokémon']), S34(g('colsG')));
+      let msg = ''; ctx.confirm = m => { msg = m; return false; };
+      A('excluirCol')('Pokémon', 'Caos Ascendente (BR)');
+      t('48i: excluir uma coleção organizada diz o que some junto (título · ano · idioma) e, dizendo "não", não apaga nada', /Greninja · 2026 · Português/.test(msg) && 'Caos Ascendente (BR)' in g('colsG')['Pokémon'], msg.slice(0, 200));
+      ctx.confirm = () => true; A('excluirCol')('Pokémon', 'Caos Ascendente (BR)');
+      t('48i: dizendo "sim" a coleção vazia sai da lista e leva o rótulo embora', !g('colsJ')['Pokémon'].includes('Caos Ascendente (BR)') && !('Caos Ascendente (BR)' in g('colsG')['Pokémon']), S34([g('colsJ'), g('colsG')]));
+      const campos = { novaCol: 'Pitch Black', novaColT: '', novaColG: '' };
+      ctx.document.getElementById = id => ({ value: campos[id], remove() {} });
+      A('addColModal')('Pokémon');
+      t('48i: criar a coleção "Pitch Black" sem digitar nada nasce JÁ organizada pelo catálogo (Darkrai, 2026, Inglês)', S34(A('infoCol')('Pokémon', 'Pitch Black')) === '{"ano":"2026","titulo":"Darkrai","idioma":"Inglês"}' && g('colsJ')['Pokémon'].includes('Pitch Black'), S34(g('colsG')));
+      campos.novaCol = 'Coleção Minha'; campos.novaColT = 'Meu Pokémon'; campos.novaColG = '2027'; A('addColModal')('Pokémon');
+      t('48i: criar com título e ano digitados guarda os dois', S34(A('infoCol')('Pokémon', 'Coleção Minha')) === '{"ano":"2027","titulo":"Meu Pokémon","idioma":""}', S34(g('colsG')));
+      campos.novaCol = 'Só nome'; campos.novaColT = ''; campos.novaColG = ''; A('addColModal')('Pokémon');
+      t('48i: criar só com o nome (coleção que o app não conhece) não inventa rótulo nenhum', g('colsJ')['Pokémon'].includes('Só nome') && !('Só nome' in g('colsG')['Pokémon']), S34(g('colsG')));
+      campos.novaCol = '  '; const n0 = g('colsJ')['Pokémon'].length; A('addColModal')('Pokémon');
+      t('48i: nome em branco não cria nada', g('colsJ')['Pokémon'].length === n0, '');
+    } finally { o(); }
+  });
+
+  await bloco48('j', () => {
+    const o = guarda48();
+    try {
+      let cap = ''; ctx.document.body.insertAdjacentHTML = (p, h) => { cap = h; };
+      ctx.document.getElementById = id => ({ value: '', remove() {} });
+      setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': COLS48.concat(["Mega d'Água", 'Nome <i>x</i>']) }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('colModo', 'titulo'); setg('movs', []);
+      A('abrirCols')('Pokémon');
+      const p = x => cap.indexOf(x);
+      t('48j: a janela "organizar coleções" mostra as pastas em ordem (Darkrai, Greninja, sem título), com o total de cada uma', p('📁 Darkrai') > 0 && p('📁 Darkrai') < p('📁 Greninja') && p('📁 Greninja') < p('📂 sem título') && /📁 Greninja <span[^>]*>\(3\)/.test(cap) && /📁 Darkrai <span[^>]*>\(2\)/.test(cap), cap.slice(0, 200));
+      t('48j: cada coleção tem 3 campos — título (com a lista dos títulos já usados e os do catálogo, para completar), ano e idioma — e eles já vêm preenchidos', /<input list="colTits" value="Greninja"/.test(cap) && /<input value="2026" placeholder="ano"/.test(cap) && /<option selected>Japonês<\/option>/.test(cap) && /<datalist id="colTits">(<option value="[^"]*">)*<option value="Darkrai">(<option value="[^"]*">)*<option value="Greninja">/.test(cap) && /<option value="Rayquaza">/.test(cap), cap.slice(p('<datalist'), p('<datalist') + 120));
+      t('48j: os três jeitos de agrupar (Título, Ano, Idioma) são botões, o do modo atual em destaque, e o "✨ Organizar sozinho" existe com a dica do que faz', /<button class="btn " onclick="setColModo\('titulo','Pokémon'\)"/.test(cap) && /<button class="btn g" onclick="setColModo\('ano','Pokémon'\)"/.test(cap) && /<button class="btn g" onclick="setColModo\('idioma','Pokémon'\)"/.test(cap) && /✨ Organizar sozinho/.test(cap) && /id="colSug"/.test(cap), '');
+      t('48j: cada campo grava no lugar certo: o do título chama setInfoCol(…, titulo), o do ano (…, ano) e o do idioma (…, idioma), com o jogo e a coleção certos',
+        /<input list="colTits" value="Greninja" placeholder="título[^>]*onchange="setInfoCol\('Pokémon','Ninja Spinner','titulo',this\.value\)"/.test(cap) && /<input value="2026" placeholder="ano"[^>]*onchange="setInfoCol\('Pokémon','Ninja Spinner','ano',this\.value\)"/.test(cap) && /<select title="Idioma do NOME[^>]*onchange="setInfoCol\('Pokémon','Ninja Spinner','idioma',this\.value\)"/.test(cap), cap.slice(cap.indexOf('Ninja Spinner') - 40, cap.indexOf('Ninja Spinner') + 700));
+      t('48j: nome com apóstrofo ("Mega d\'Água") sai escapado no clique (onclick não quebra) e as ações de renomear/excluir continuam em cada linha', /renomearCol\('Pokémon','Mega d\\'Água'\)/.test(cap) && /excluirCol\('Pokémon','Mega d\\'Água'\)/.test(cap) && (cap.match(/aria-label="renomear coleção"/g) || []).length === COLS48.length + 2 && /<b>Nome &lt;i&gt;x&lt;\/i&gt;<\/b>/.test(cap) && !/<b>Nome <i>/.test(cap), '');
+      t('48j: há o campo de coleção nova com título e ano; e rótulos de acessibilidade/dica em todos os campos (título, ano, idioma)', /id="novaColT"/.test(cap) && /id="novaColG"/.test(cap) && /aria-label="título de Pitch black"/.test(cap) && /aria-label="ano de Pitch black"/.test(cap) && /aria-label="idioma de Pitch black"/.test(cap) && /title="O título é o Pokémon principal da coleção/.test(cap), '');
+      setg('colsG', { 'Pokémon': { 'Pitch black': '{"t":"Darkrai","i":"Tailandês"}' } }); A('abrirCols')('Pokémon');
+      t('48j: um idioma que não está na lista de opções (Tailandês) continua aparecendo marcado na janela — ao salvar outra coisa ele não some', /<option selected>Tailandês<\/option>/.test(cap), '');
+      setg('colsG', JSON.parse(JSON.stringify(G48)));
+      setg('colModo', 'ano'); A('abrirCols')('Pokémon');
+      t('48j: no modo Ano as pastas passam a ser os anos (2026 antes de 2024)', cap.indexOf('📁 2026') > 0 && cap.indexOf('📁 2026') < cap.indexOf('📁 2024') && /<button class="btn " onclick="setColModo\('ano'/.test(cap), '');
+      setg('colsJ', { 'Pokémon': [] }); A('abrirCols')('Pokémon');
+      t('48j: jogo sem coleção mostra o aviso e não quebra', /Sem coleções nesse jogo ainda/.test(cap), '');
+      setg('colsJ', {}); A('abrirCols')('__add__');
+      t('48j: abrir sem jogo escolhido usa o Pokémon e não quebra com mapa vazio', /Coleções de Pokémon/.test(cap), '');
+    } finally { o(); }
+  });
+
+  await bloco48('k', () => {
+    const o = guarda48('toast', 'abrirCols', 'atualizarColSel');
+    try {
+      setg('toast', () => {}); setg('abrirCols', () => {}); setg('atualizarColSel', () => {});
+      const el = { innerHTML: '' }; ctx.document.getElementById = id => (id === 'colSug' ? el : { value: '', remove() {} });
+      setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': ['Caos Ascendente', 'Kubone SAR'] }); setg('colsG', {});
+      A('mostrarSugestoesCols')('Pokémon');
+      t('48k: o painel mostra quantas coleções reconheceu, o que vai ser preenchido, as que ficaram sem sugestão e o botão de aplicar (com a dica de que não troca o que ele digitou)',
+        /Reconheci 1 coleção/.test(el.innerHTML) && /Caos Ascendente → <b>Greninja<\/b> · 2026 · Português/.test(el.innerHTML) && /Sem sugestão[^<]*: Kubone SAR/.test(el.innerHTML) && /onclick="aplicarSugestoesCols\('Pokémon'\)"/.test(el.innerHTML) && /não muda/.test(el.innerHTML) && /Cancelar/.test(el.innerHTML), el.innerHTML.slice(0, 400));
+      A('aplicarSugestoesCols')('Pokémon'); A('mostrarSugestoesCols')('Pokémon');
+      t('48k: depois de aplicar o painel diz que não há mais nada novo (e ainda lista as que não conhece)', /Nada novo para preencher/.test(el.innerHTML) && /Kubone SAR/.test(el.innerHTML), el.innerHTML.slice(0, 300));
+      setg('colsJ', { 'Pokémon': ['Nome <b>x</b>', 'Caos<Ascendente>'] }); setg('colsG', {}); A('mostrarSugestoesCols')('Pokémon');
+      t('48k: nome com sinais de HTML sai escapado no painel, tanto o que não é reconhecido quanto o que é (“Caos<Ascendente>” casa com Caos Ascendente por ignorar pontuação)', !/<b>x<\/b>/.test(el.innerHTML) && /&lt;b&gt;x&lt;\/b&gt;/.test(el.innerHTML) && /• Caos&lt;Ascendente&gt; → <b>Greninja<\/b>/.test(el.innerHTML) && !/Caos<Ascendente>/.test(el.innerHTML), el.innerHTML.slice(0, 400));
+      ctx.document.getElementById = () => null;
+      let quebrou = false; try { A('mostrarSugestoesCols')('Pokémon'); } catch (e) { quebrou = true; }
+      t('48k: sem o painel na tela (janela fechada) não quebra', !quebrou, '');
+    } finally { o(); }
+  });
+
+  await bloco48('l', () => {
+    const o = guarda48('abrirCols', 'atualizarColSel');
+    try {
+      let reabriu = 0, selAtual = 0; setg('abrirCols', () => { reabriu++; }); setg('atualizarColSel', () => { selAtual++; });
+      setg('colModo', 'titulo'); ctx.localStorage.removeItem('tcg_colmodo');
+      A('setColModo')('ano', 'Pokémon');
+      t('48l: escolher "Ano" muda o jeito de agrupar, guarda SÓ neste aparelho (não vai para a nuvem), reabre a janela e atualiza o seletor', g('colModo') === 'ano' && JSON.parse(ctx.localStorage.getItem('tcg_colmodo')) === 'ano' && reabriu === 1 && selAtual === 1, String(ctx.localStorage.getItem('tcg_colmodo')));
+      A('setColModo')('inventado', 'Pokémon'); A('setColModo')('', 'Pokémon'); A('setColModo')(null, 'Pokémon');
+      t('48l: modo inventado ou vazio é ignorado (nada muda, nada reabre)', g('colModo') === 'ano' && reabriu === 1, g('colModo'));
+    } finally { o(); }
+  });
+
+  await bloco48('m', () => {
+    const o = guarda48('toast');
+    try {
+      setg('toast', () => {}); setg('jogos', ['Pokémon']); setg('colModo', 'titulo'); setg('excluidos', {});
+      setg('colsJ', { 'Pokémon': COLS48.slice() }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('cols', COLS48.slice());
+      const ts = g('tipoSel'), ei = g('editId'), tela = g('tela'), cj = g('consJogo'), cc = g('consCol');
+      try {
+        M().push(compra34('c1', { cat: 'ETB', colecao: 'Ninja Spinner', jogo: 'Pokémon' }), compra34('c2', { cat: 'ETB', colecao: 'Caos Ascendente', jogo: 'Pokémon' }), compra34('c3', { cat: 'ETB', colecao: 'Pitch black', jogo: 'Pokémon' }));
+        setg('tipoSel', 'COMPRA'); setg('editId', null); setg('tela', 'lancar');
+        const hL = A('vLancar')();
+        t('48m: o formulário REAL de lançar (o caminho do usuário) traz o seletor de coleção em pastas, com as três traduções do Greninja juntas', /<optgroup label="📁 Greninja"><option value="Caos Ascendente"[^>]*>Caos Ascendente — Português · 2026<\/option>/.test(hL) && hL.indexOf('📁 Darkrai') < hL.indexOf('📁 Greninja'), hL.slice(hL.indexOf('f_col') - 40, hL.indexOf('f_col') + 300));
+        const hR = A('filtrosRelCard')();
+        t('48m: o filtro de coleção do RELATÓRIO também vem em pastas e na mesma ordem', /<optgroup label="📁 Darkrai"><option value="Pitch black"/.test(hR) && hR.indexOf('📁 Darkrai') < hR.indexOf('📁 Greninja') && /<optgroup label="📁 Greninja"><option value="Caos Ascendente"/.test(hR), hR.slice(hR.indexOf('>todas<') - 40, hR.indexOf('>todas<') + 400));
+        setg('colsG', Object.assign(JSON.parse(JSON.stringify(G48)), { 'One Piece': { 'Ninja Spinner': '{"t":"Luffy"}' } })); setg('jogos', ['Pokémon', 'One Piece']); setg('colsJ', { 'Pokémon': COLS48.slice(), 'One Piece': ['Ninja Spinner'] });
+        M().push(compra34('c9', { cat: 'Booster Box', colecao: 'Ninja Spinner', jogo: 'One Piece' }));
+        setg('tela', 'consultar'); setg('consJogo', 'One Piece'); setg('consCol', ''); setg('consFOpen', true); setg('consMenu', false);
+        const hOP = A('vConsultar')();
+        setg('consJogo', 'Pokémon'); const hPK = A('vConsultar')();
+        t('48m: o MESMO nome de coleção em dois jogos usa o rótulo do jogo que está filtrado (One Piece → pasta Luffy; Pokémon → pasta Greninja)', /<optgroup label="📁 Luffy"><option value="Ninja Spinner"/.test(hOP) && !/📁 Greninja/.test(hOP.slice(hOP.indexOf('>todas<'), hOP.indexOf('>todas<') + 600)) && /<optgroup label="📁 Greninja">(<option[^>]*>[^<]*<\/option>)*<option value="Ninja Spinner"/.test(hPK) && !/📁 Luffy/.test(hPK), hOP.slice(hOP.indexOf('>todas<') - 40, hOP.indexOf('>todas<') + 300));
+        setg('colsG', JSON.parse(JSON.stringify(G48))); setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': COLS48.slice() });
+        setg('consJogo', 'todos'); setg('consCol', ''); setg('consFOpen', true); setg('consMenu', false);
+        const hC = A('vConsultar')();
+        t('48m: o filtro de coleção da Consulta usa as mesmas pastas e só lista as coleções com lançamento (as 3 usadas; "Chaos rising" e "Escuridão Absoluta" ficam de fora)', /<optgroup label="📁 Greninja"><option value="Caos Ascendente"/.test(hC) && /<optgroup label="📁 Darkrai"><option value="Pitch black"/.test(hC) && !/value="Chaos rising"/.test(hC), hC.slice(hC.indexOf('>todas<') - 40, hC.indexOf('>todas<') + 400));
+      } finally { setg('tipoSel', ts); setg('editId', ei); setg('tela', tela); setg('consJogo', cj); setg('consCol', cc); setg('consFOpen', false); }
+    } finally { o(); }
+  });
+  /* ===== 48n. CONSERTOS DA REVISÃO INDEPENDENTE (22/10/2026): pasta sem repetir por grafia, sugestão de título, seletor da venda, rótulo só do jogo escolhido, catálogo e busca por título ===== */
+  await bloco48('n', () => {
+    const AG = A('colAgrupa'), I = (nome, ano, titulo, idioma) => ({ nome, info: { ano: ano || '', titulo: titulo || '', idioma: idioma || '' } });
+    const tres = [I('b-nome', '', 'cubone'), I('a-nome', '', 'Cubone'), I('c-nome', '', 'Cúbone')];
+    const ordemAntes = tres.map(x => x.nome).join('|');
+    const r1 = AG(tres, 'titulo'), r2 = AG(tres.slice().reverse(), 'titulo');
+    t('48n: o mesmo título digitado de jeitos diferentes ("Cubone", "cubone", "Cúbone") cai numa pasta só, com a grafia da primeira coleção em ordem alfabética, qualquer que seja a ordem em que chegaram',
+      r1.grupos.length === 1 && r1.grupos[0].rot === 'Cubone' && r1.grupos[0].itens.map(x => x.nome).join('|') === 'a-nome|b-nome|c-nome' && S34(r1) === S34(r2), S34([r1, r2]));
+    t('48n: agrupar não mexe na lista recebida (a ordem de quem chamou continua a mesma)', tres.map(x => x.nome).join('|') === ordemAntes && ordemAntes === 'b-nome|a-nome|c-nome', tres.map(x => x.nome).join('|'));
+    t('48n: o mesmo vale para o idioma ("Inglês" e "ingles") e para o ano ("2026" e " 2026 ")',
+      AG([I('x', '', '', 'Inglês'), I('y', '', '', 'ingles')], 'idioma').grupos.length === 1 && AG([I('x', '2026'), I('y', ' 2026 ')], 'ano').grupos.length === 1, '');
+    t('48n: um título só de sinais ("???") continua sendo uma pasta — não some em "sem título"', AG([I('x', '', '???')], 'titulo').grupos.length === 1 && AG([I('x', '', '???')], 'titulo').soltas.length === 0, '');
+  });
+
+  await bloco48('o', () => {
+    const o = guarda48('toast', 'atualizarColSel');
+    try {
+      setg('toast', () => {}); setg('atualizarColSel', () => {});
+      setg('jogos', ['Pokémon', 'One Piece']);
+      setg('colsJ', { 'Pokémon': ['Zeta solta', 'Alfa', 'Sem titulo'], 'One Piece': ['OP01'] });
+      setg('colsG', { 'Pokémon': { 'Zeta solta': '{"t":"cubone"}', 'Alfa': '{"t":"Cubone"}' }, 'One Piece': { 'OP01': '{"t":"A<b>"}' } });
+      const T = A('colTitsOpts')('Pokémon');
+      t('48n: a lista de títulos que o campo sugere junta os já usados com os do catálogo do jogo, sem repetir por grafia ("cubone" e "Cubone" é um só, fica a primeira) e em ordem alfabética',
+        T.filter(x => x.toLowerCase() === 'cubone').join('|') === 'cubone' && !T.includes('') && T.includes('Greninja') && T.includes('Rayquaza') && T.length === new Set(T.map(x => x.toLowerCase())).size && T.join('|') === T.slice().sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })).join('|'), S34(T));
+      t('48n: jogo sem catálogo sugere só os títulos que ele já usa; e o texto sai escapado (nada de "<b>" solto na lista)', S34(A('colTitsOpts')('One Piece')) === '["A<b>"]' && /<option value="A&lt;b&gt;">/.test(A('colTitsHTML')('One Piece')) && !/<b>/.test(A('colTitsHTML')('One Piece')), A('colTitsHTML')('One Piece'));
+      const dl = { innerHTML: '' }; ctx.document.getElementById = id => (id === 'colTits' ? dl : null);
+      A('setInfoCol')('Pokémon', 'Alfa', 'titulo', 'Mewtwo');
+      t('48n: digitar um título novo já o põe na lista de sugestões da linha seguinte (sem reabrir a janela)', /<option value="Mewtwo">/.test(dl.innerHTML) && /<option value="Greninja">/.test(dl.innerHTML), dl.innerHTML.slice(0, 200));
+      dl.innerHTML = 'INTACTO'; A('setInfoCol')('Pokémon', 'Alfa', 'ano', '2025'); A('setInfoCol')('Pokémon', 'Alfa', 'idioma', 'Inglês');
+      t('48n: mexer no ano ou no idioma não refaz a lista de títulos', dl.innerHTML === 'INTACTO', dl.innerHTML);
+      ctx.document.getElementById = () => null; let quebrou = false; try { A('setInfoCol')('Pokémon', 'Alfa', 'titulo', 'Outro'); } catch (e) { quebrou = true; }
+      t('48n: sem a janela na tela (lista de títulos ausente) digitar um título não quebra', !quebrou, '');
+    } finally { o(); }
+  });
+
+  await bloco48('p', () => {
+    const o = guarda48();
+    try {
+      setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': COLS48.slice() }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('colModo', 'titulo');
+      const ids = ['f_col', 'n_col', 'r_col', 'v_col'], els = {}; ids.forEach(id => { els[id] = { value: '', innerHTML: 'VELHO' }; });
+      ctx.document.getElementById = id => els[id] || null;
+      A('atualizarColSel')('Pokémon');
+      t('48n: depois de organizar, TODOS os seletores de coleção são refeitos — o de lançar, o da nota, o do relatório e o da venda de vários itens', ids.every(id => /<optgroup label="📁 Greninja">/.test(els[id].innerHTML)), S34(ids.map(id => els[id].innerHTML.slice(0, 40))));
+    } finally { o(); }
+  });
+
+  await bloco48('q', () => {
+    const o = guarda48();
+    try {
+      setg('colsG', { 'One Piece': { 'OP01': '{"t":"Luffy"}' } });
+      const IA = A('infoColAny');
+      t('48n: com um jogo escolhido o rótulo vem SÓ dele — coleção de mesmo nome em outro jogo não empresta o título; sem jogo ("todos", vazio) procura em qualquer um',
+        IA('OP01', 'Pokémon').titulo === '' && IA('OP01', 'One Piece').titulo === 'Luffy' && IA('OP01', 'todos').titulo === 'Luffy' && IA('OP01', '').titulo === 'Luffy' && IA('OP01').titulo === 'Luffy', S34([IA('OP01', 'Pokémon'), IA('OP01', 'todos')]));
+    } finally { o(); }
+    const S = (j, n) => A('sugereCol')(j, n) || {};
+    t('48n: catálogo — "Mega Evolução" (com espaço) é a Megaevolução; "Green Ninja" é o Greninja; "Glory of Team Rocket" é a Equipe Rocket em japonês',
+      S('Pokémon', 'Mega Evolução').titulo === 'Lucario e Gardevoir' && S('Pokémon', 'Mega Evolução').idioma === 'Português' && S('Pokémon', 'Green Ninja').titulo === 'Greninja' && S('Pokémon', 'Glory of Team Rocket').titulo === 'Equipe Rocket' && S('Pokémon', 'Glory of Team Rocket').idioma === 'Japonês' && S('Pokémon', 'Glory of Rocket Gang').idioma === 'Japonês',
+      S34([S('Pokémon', 'Mega Evolução'), S('Pokémon', 'Green Ninja'), S('Pokémon', 'Glory of Team Rocket')]));
+    t('48n: catálogo — "ABBYs eyes" e "Abyss Eyes" são o nome JAPONÊS do Darkrai mal escrito (nos lançamentos dele 34 de 36 são japoneses): vêm com idioma Japonês, e não "sem idioma"',
+      S('Pokémon', 'ABBYs eyes').idioma === 'Japonês' && S('Pokémon', 'Abyss Eyes').idioma === 'Japonês' && S('Pokémon', 'ABBYs eyes').titulo === 'Darkrai', S34([S('Pokémon', 'ABBYs eyes'), S('Pokémon', 'Abyss Eyes')]));
+  });
+
+  await bloco48('r', () => {
+    const o = guarda48('toast');
+    try {
+      setg('toast', () => {}); setg('jogos', ['Pokémon']); setg('colModo', 'titulo'); setg('excluidos', {});
+      setg('colsJ', { 'Pokémon': COLS48.slice() }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('cols', COLS48.slice());
+      const ts = g('tipoSel'), tela = g('tela'), cj = g('consJogo'), cc = g('consCol'), cq = g('consQ');
+      try {
+        M().push(compra34('c1', { colecao: 'Ninja Spinner' }), compra34('c2', { colecao: 'Caos Ascendente' }), compra34('c3', { colecao: 'Pitch black' }));
+        setg('tela', 'consultar'); setg('consJogo', 'todos'); setg('consCol', ''); setg('consMenu', false); setg('consF', 'tudo');
+        const busca = q => { setg('consQ', q); setg('consFOpen', false); const h = A('vConsultar')(); return ['Ninja Spinner', 'Caos Ascendente', 'Pitch black'].filter(x => h.indexOf(' ' + x + ' · ') >= 0).join('|'); };
+        t('48n: na Consulta, buscar pelo TÍTULO da coleção acha as traduções do mesmo set ("greninja" → Ninja Spinner e Caos Ascendente; "DARKRAI" → Pitch black), sem ligar para maiúscula',
+          busca('greninja') === 'Ninja Spinner|Caos Ascendente' && busca('DARKRAI') === 'Pitch black' && busca('rayquaza') === '', S34([busca('greninja'), busca('DARKRAI'), busca('rayquaza')]));
+        t('48n: a busca pelo nome da coleção continua achando ("ninja spinner" → só o Ninja Spinner) e sem busca aparecem os três', busca('ninja spinner') === 'Ninja Spinner' && busca('') === 'Ninja Spinner|Caos Ascendente|Pitch black', S34([busca('ninja spinner'), busca('')]));
+        setg('jogos', ['Pokémon', 'One Piece']); setg('colsJ', { 'Pokémon': COLS48.slice(), 'One Piece': ['Ninja Spinner'] });
+        setg('colsG', Object.assign(JSON.parse(JSON.stringify(G48)), { 'One Piece': { 'Ninja Spinner': '{"t":"Luffy"}' } }));
+        M().push(compra34('c9', { colecao: 'Ninja Spinner', jogo: 'One Piece', cat: 'Booster Box' }));
+        const linhasNinja = q => { setg('consQ', q); setg('consFOpen', false); const h = A('vConsultar')(); return h.split(' Ninja Spinner · ').length - 1; };
+        t('48n: o título da busca é o do JOGO do lançamento — duas coleções de mesmo nome em jogos diferentes não trocam de título ("greninja" acha só a do Pokémon; "luffy" só a do One Piece)', linhasNinja('greninja') === 1 && linhasNinja('luffy') === 1, S34([linhasNinja('greninja'), linhasNinja('luffy')]));
+        setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': COLS48.slice() });
+        setg('colsG', {});
+        t('48n: sem título guardado, buscar "greninja" não acha nada (o título só vale quando alguém o deu à coleção)', busca('greninja') === '', busca('greninja'));
+      } finally { setg('tipoSel', ts); setg('tela', tela); setg('consJogo', cj); setg('consCol', cc); setg('consQ', cq); setg('consFOpen', false); }
+    } finally { o(); }
+  });
+
+  await bloco48('s', () => {
+    const o = guarda48();
+    try {
+      let cap = ''; ctx.document.body.insertAdjacentHTML = (p, h) => { cap = h; };
+      ctx.document.getElementById = id => ({ value: '', remove() {} });
+      setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': COLS48.slice() }); setg('colsG', JSON.parse(JSON.stringify(G48))); setg('colModo', 'titulo'); setg('movs', []);
+      A('abrirCols')('Pokémon');
+      const linhas = cap.match(/<input list="colTits" value="[^"]*" placeholder="[^"]*"/g) || [];
+      t('48n: o campo estreito do título (uma linha por coleção) tem texto-guia curto que cabe a 360 px de tela ("título"), e a explicação do que é o título vai na dica e no texto da janela',
+        linhas.length === COLS48.length && linhas.every(x => /placeholder="título"$/.test(x)) && /title="O título é o Pokémon principal da coleção/.test(cap) && /<b>título<\/b> \(o Pokémon principal\)/.test(cap), S34(linhas.slice(0, 2)));
+    } finally { o(); }
+  });
 }).catch(e=>{fail++;console.log('  FALHOU  secao 34 explodiu -> '+((e&&e.stack)||e));}).then(async()=>{
   /* ===== 35. ORACULO POR RAZAO DE EVENTOS: DIVIDIR, RECARREGAR, PAGAR E DESMARCAR NAO MUDAM O DINHEIRO (19/09/2026) =====
      A regra do dinheiro e escrita aqui DE NOVO, em cima da DESCRICAO das compras (valor, plano, marcas, conta) e sem chamar nenhuma tela do app:

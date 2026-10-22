@@ -163,7 +163,7 @@ checks={
  'troca recebe tipo/cod/boosters':'r_cat' in chk and 'r_boo' in chk,
  'despesa com conta':"conta:(g('f_conta')" in chk,
  'consumo respeita data':"dataSaida:g('f_data')" in chk,
- 'busca conta+codigo':'semAcento([m.desc,m.codigo,m.colecao,m.cat,m.jogo,m.contraparte,m.obs,m.conta,m.situacao,m.idioma]' in chk,
+ 'busca conta+codigo':'semAcento([m.desc,m.codigo,m.colecao,' in chk and ',m.cat,m.jogo,m.contraparte,m.obs,m.conta,m.situacao,m.idioma]' in chk,
  'filtros colapsaveis':'ctFOpen' in chk and 'consFOpen' in chk,
  'fotos (nuvem+local)':'function fotoAdd' in chk and 'tcg_fotos' in chk and 'abrirFotos' in chk,
  'saldo por conta':'function saldoConta' in chk and 'saldoIni' in chk,
