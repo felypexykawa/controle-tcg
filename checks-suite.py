@@ -378,7 +378,7 @@ nucleo('relatorio-subtitulo-sem-aberto', "(compPer.some(m=>sitDe(m)==='Aberto'&&
 nucleo('consulta-nota-sem-data', "((nForaCaixa||nForaTroca)?', na data em que cada um foi lançado':'')", "''")
 nucleo('consulta-nota-sem-valor-troca', "o que saiu em troca ('+fmt(vForaTroca)+') conta pelo que você recebeu", "o que saiu em troca conta pelo que você recebeu")
 nucleo('consulta-nota-caixa-com-valor-na-nota', "(porNotaC?'':' ('+fmt(vForaCaixa)+')')", "(' ('+fmt(vForaCaixa)+')')")
-nucleo('relatorio-toque-busca-texto', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else consCol=k;", "consQ=k;")
+nucleo('relatorio-toque-busca-texto', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;", "consQ=k;")   # [05/12] reapontado: opção título no Relatório
 nucleo('consulta-vazio-sem-rotulo', "(!consCol||(m.colecao||((m.tipo==='COMPRA'||m.tipo==='VENDA')?'(sem coleção)':''))===consCol)", "(!consCol||(m.colecao||'')===consCol)")
 nucleo('consulta-pessoa-vazio-sem-rotulo', "(m.contraparte||((m.tipo==='COMPRA'||m.tipo==='VENDA')?'(sem cliente/fornecedor)':''))===consPess", "(m.contraparte||'')===consPess")
 nucleo('filtro-sem-opcao-pessoa', "concat(movs.some(m=>cvF(m)&&!m.contraparte)?['(sem cliente/fornecedor)']:[])", "concat([])")
@@ -446,9 +446,9 @@ nucleo('toque-sem-voltar', "function abrirConsultaPorDim(k,f,hoje){navHist.push(
 nucleo('toque-f-ignorado', "consF=f||'tudo';tela='consultar';editId=null;render();}", "consF='tudo';tela='consultar';editId=null;render();}")
 nucleo('toque-mantem-busca', "consQ='';expandId=null;consMenu=false;consJogo=relJogo", "expandId=null;consMenu=false;consJogo=relJogo")
 nucleo('toque-mantem-conta', "consCat=relCat||'';consConta='';", "consCat=relCat||'';")
-nucleo('toque-pessoa-vira-colecao', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else consCol=k;", "if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else consCol=k;")
-nucleo('toque-tipo-vira-colecao', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else consCol=k;", "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else consCol=k;")
-nucleo('toque-jogo-vira-colecao', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else consCol=k;", "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='cat')consCat=k;else consCol=k;")
+nucleo('toque-pessoa-vira-colecao', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;", "if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;")   # [05/12] reapontado: opção título no Relatório
+nucleo('toque-tipo-vira-colecao', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;", "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;")   # [05/12] reapontado: opção título no Relatório
+nucleo('toque-jogo-vira-colecao', "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;", "if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;")   # [05/12] reapontado: opção título no Relatório
 nucleo('toque-hoje-mantem-periodo', "if(hoje)emprestaPeriodo(f==='COLECAO'?'Na coleção':'Estoque parado',f);", "")
 nucleo('toque-hoje-zera-periodo-do-app', "if(hoje)emprestaPeriodo(f==='COLECAO'?'Na coleção':'Estoque parado',f);", "if(hoje){perDe='';perAte='';perSel='tudo';}")
 nucleo('grafico-toque-busca', "onclick=\"abrirConsultaPorDim('${esc}')\"/>", "onclick=\"consQ='${esc}';consF='tudo';go('consultar')\"/>")
@@ -496,7 +496,7 @@ nucleo('despesa-vazio-sem-explicacao', "const nadaTxt=vazioSoCV.length?", "const
 nucleo('emprestimo-sobrescreve', "function emprestaPeriodo(motivo,aba){if(!_perEmprestado)_perEmprestado=", "function emprestaPeriodo(motivo,aba){_perEmprestado=")
 nucleo('data-de-nao-desfaz', "perDe=this.value;perSel='custom';_perEmprestado=null;render()", "perDe=this.value;perSel='custom';render()")
 nucleo('data-ate-nao-desfaz', "perAte=this.value;perSel='custom';_perEmprestado=null;render()", "perAte=this.value;perSel='custom';render()")
-nucleo('limpar-nao-devolve', "consCat='';devolvePeriodo();render()", "consCat='';render()")
+nucleo('limpar-nao-devolve', "consTit='';devolvePeriodo();render()", "consTit='';render()")   # [05/12] reapontado: opção título no Relatório
 nucleo('limite-10-vezes', "Math.abs(c.dif)>0.005*(c.n+4)+1e-9", "Math.abs(c.dif)>0.05*(c.n+4)+1e-9")
 nucleo('lucro-pct-com-folga', "(_cel(l[7])-_cel(l[8]))/_cel(l[8]))>1e-9", "(_cel(l[7])-_cel(l[8]))/_cel(l[8]))>0.01")
 nucleo('vale-pct-com-folga', "(_cel(l[6])-_cel(l[4]))/_cel(l[4]))>1e-9", "(_cel(l[6])-_cel(l[4]))/_cel(l[4]))>0.01")
@@ -932,7 +932,7 @@ nucleo('ux43-so-id-nao-isola', 'let ord=consSoId?movs.filter(m=>m.id===consSoId)
 nucleo('ux43-pendencia-nao-isola', "function abrirCorrigirCodigo(id){_pendVolta=_pendFiltro;consVer='itens';verMov(id,true);}", "function abrirCorrigirCodigo(id){_pendVolta=_pendFiltro;consVer='itens';verMov(id);}", '43d')
 nucleo('ux43-sem-aviso-isolado', 'onclick="consSoId=\'\';render()">mostrando só este item · toque para ver a lista completa ✕', 'onclick="consSoId=\'\';render()">', '43d')
 nucleo('ux43-go-nao-limpa', "function go(t){consSoId='';navHist.push", 'function go(t){navHist.push', '43d')
-nucleo('ux43-irconsultar-nao-limpa', "function irConsultar(){consSoId='';navHist.push", 'function irConsultar(){navHist.push', '43d')
+nucleo('ux43-irconsultar-nao-limpa', "function irConsultar(){consSoId='';consTit='';navHist.push", 'function irConsultar(){navHist.push', '43d')   # [05/12] reapontado: opção título no Relatório
 nucleo('ux43-verfiltro-nao-limpa', "function verFiltro(f){consSoId='';consF=f;", 'function verFiltro(f){consF=f;', '43d')
 nucleo('ux43-vermov-sempre-isola', "consGrupoFech={};consSoId=soEste?id:'';", 'consGrupoFech={};consSoId=id;', '43d')
 nucleo('ux43-orfao-conta-vendas-reclamadas', "const vendasPai=movs.filter(v=>v.tipo==='VENDA'&&v.origemId===x.loteOrigem&&!movs.some(y=>y.tipo==='COMPRA'&&y.loteOrigem===x.loteOrigem&&y.vendaRef===v.id)).length;", "const vendasPai=movs.filter(v=>v.tipo==='VENDA'&&v.origemId===x.loteOrigem).length;", '43e')

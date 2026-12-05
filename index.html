@@ -1012,12 +1012,12 @@ function perguntarUnidadeVinculo(otherId,bpu,compra,venda){const old=document.ge
   document.body.insertAdjacentHTML('beforeend',hh);}
 /* Consultar o vínculo nos DOIS sentidos: da venda enxergo de onde veio (item, compra, nota);
    do item vendido enxergo a venda. E desfazer vínculo errado sem apagar nada. */
-let consSoId='';   /* [13/10/2026] quando preenchido, a Consulta mostra SÓ esse lançamento (aberto das Pendências); "tudo misturado" era a queixa do Felype */
+let consSoId='',consTit='';   /* consTit: [05/12] filtro por título (Pokémon principal), aberto pelo Relatório */   /* [13/10/2026] quando preenchido, a Consulta mostra SÓ esse lançamento (aberto das Pendências); "tudo misturado" era a queixa do Felype */
 function verMov(id,soEste){const t=movs.find(x=>x.id===id);if(!t){toast('Lançamento não encontrado');return;}
   fecharModal(); /* chamado de dentro de modais (ficha/venda completa) — sem isto o modal fica aberto por cima da lista trocada */
   navHist.push(snap());if(navHist.length>40)navHist.shift();
   tela='consultar';consMenu=false;consF=t.tipo==='VENDA'?'VENDA':'COMPRA';
-  consJogo='';consCol='';consCat='';consPess='';consConta='';consQ='';consGrupoFech={};consSoId=soEste?id:'';
+  consJogo='';consCol='';consCat='';consPess='';consConta='';consTit='';consQ='';consGrupoFech={};consSoId=soEste?id:'';
   /* [03/10/2026] "abrir ESTE item na lista" só funciona na visão detalhada: na visão "por nota" (a padrão das abas Compras e Vendas) a linha do item não
      existe na tela e o toque caía numa lista de cartões sem nada aberto — beco sem saída (tocar num pedaço do Lote, "ver item" de uma venda). Só o
      chamador do Diagnóstico sabia disso e forçava `consVer='itens'` por conta própria; agora a regra mora na função, como já mora em `irDetalhe`. */
@@ -2760,7 +2760,7 @@ function snap(){let sy=0;try{sy=window.scrollY||window.pageYOffset||0;}catch(e){
    justamente nas duas saidas mais usadas (tocar Consultar ou Painel). Remendo antigo
    convivendo com a regra nova nao e redundancia: o remendo executa primeiro e come o sinal. */
 function go(t){consSoId='';navHist.push(snap());if(navHist.length>40)navHist.shift();if(t!=='consultar')devolvePeriodo();if(t==='consultar')consMenu=false;if(t!=='lancar'){_preSel=null;_fotosPend=[];_lancarDirty=false;_pendVolta=null;}selMode=false;selIds={};tela=t;editId=null;render();}
-function irConsultar(){consSoId='';navHist.push(snap());if(navHist.length>40)navHist.shift();devolvePeriodo();tela='consultar';consMenu=true;consF='tudo';consQ='';editId=null;render();}
+function irConsultar(){consSoId='';consTit='';navHist.push(snap());if(navHist.length>40)navHist.shift();devolvePeriodo();tela='consultar';consMenu=true;consF='tudo';consQ='';editId=null;render();}
 /* Busca por digitação da Consulta (Felype 2026-08-12). Dois cuidados que fazem a diferença
    entre funcionar e ser inutilizável no celular:
    1) render() recria a tela inteira — sem devolver o foco e a posição do cursor, o teclado
@@ -3433,10 +3433,44 @@ document.addEventListener('keydown',function(e){if(e.key!=='?'||e.ctrlKey||e.met
   if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(a&&a.isContentEditable))return;if(document.getElementById('modal')||document.getElementById('achar'))return;e.preventDefault();abrirTour();});
 /* aviso único na 1ª abertura depois da 2ª leva (decisão reversível do diretor de arte) */
 setTimeout(function(){try{if(!localStorage.getItem('tcg_aviso_leva2')){localStorage.setItem('tcg_aviso_leva2','1');toast('Telas novas. Toque em Como usar para ver o passo a passo.',5000);}}catch(e){}},2500);
+/* [05/12, pedido do Felype "Quero a ferramenta"] mover lançamentos de uma coleção para outra (ex.: os em português dentro de "Pitch black"):
+   prévia com a contagem, confirmação, cópia antes (backup) e "desfazer" do último movimento enquanto a janela está aberta */
+let _moverUlt=null;
+function moverAlvos(de,idi,jogo){return movs.filter(m=>(m.colecao||'')===de&&(m.tipo==='COMPRA'||m.tipo==='VENDA')&&(!idi||(m.idioma||'—')===idi)&&(!jogo||(m.jogo||'Pokémon')===jogo));}
+let _moverJogo='Pokémon';
+function abrirMover(jg){if(jg)_moverJogo=jg;fecharModal();const J=_moverJogo,cont={};movs.forEach(m=>{if(m.colecao&&(m.tipo==='COMPRA'||m.tipo==='VENDA')&&(m.jogo||'Pokémon')===J)cont[m.colecao]=(cont[m.colecao]||0)+1;});   /* [revisor 05/12, M4] origem e destino só do mesmo jogo */
+  const jgs=[...new Set(movs.filter(m=>m.colecao).map(m=>m.jogo||'Pokémon'))].sort();
+  const usadas=Object.keys(cont).sort((a,b)=>a.localeCompare(b,'pt',{sensitivity:'base',numeric:true})),todas=[...new Set([...usadas,...colsDe(J)])].sort((a,b)=>a.localeCompare(b,'pt',{sensitivity:'base',numeric:true}));
+  document.body.insertAdjacentHTML('beforeend',`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto">
+    <div class="sec" style="margin-top:0">Mover lançamentos entre coleções</div>
+    <div class="ctx">Passa as compras e vendas de uma coleção para outra. Você vê quantos mudam antes de confirmar, e o app guarda uma cópia antes.</div>
+    <label>Jogo</label><select onchange="abrirMover(this.value)">${jgs.map(j=>`<option ${j===J?'selected':''}>${_eH(j)}</option>`).join('')}</select>
+    <label>Tirar da coleção</label><select id="mv_de" onchange="moverPrevia()"><option value="">— escolher —</option>${usadas.map(c=>`<option value="${_eH(c)}">${_eH(c)} (${cont[c]})</option>`).join('')}</select>
+    <label>Só os do idioma <span style="color:var(--mut);font-size:10px">(opcional)</span></label><select id="mv_idi" onchange="moverPrevia()"><option value="">todos os idiomas</option>${['Português','Inglês','Japonês','Coreano','Chinês','Alemão','Francês','Espanhol','Italiano','—'].map(x=>`<option>${x}</option>`).join('')}</select>
+    <label>Pôr na coleção</label><select id="mv_para" onchange="moverPrevia()"><option value="">— escolher —</option>${todas.map(c=>`<option value="${_eH(c)}">${_eH(c)}</option>`).join('')}</select>
+    <div id="mv_prev" class="meta" style="margin-top:10px"></div>
+    <button class="btn" id="mv_btn" style="margin-top:8px" onclick="moverFaz()" disabled>Mover</button>
+    <div id="mv_desf"></div>
+    <button class="btn g" style="margin-top:8px" onclick="_moverUlt=null;fecharModal()">fechar</button></div></div>`);moverPrevia();}
+function moverPrevia(){const de=document.getElementById('mv_de')?.value,para=document.getElementById('mv_para')?.value,idi=document.getElementById('mv_idi')?.value,b=document.getElementById('mv_btn'),pv=document.getElementById('mv_prev');if(!b||!pv)return;
+  const n=de?moverAlvos(de,idi,_moverJogo).length:0;
+  pv.textContent=!de?'Escolha de onde tirar.':!para?n+' lançamento(s) em “'+de+'”'+(idi?' em '+idi:'')+'. Escolha para onde vão.':de===para?'Escolha uma coleção diferente.':n+' lançamento(s) mudam de “'+de+'” para “'+para+'”.';
+  b.disabled=!(de&&para&&de!==para&&n);b.textContent=n&&para&&de!==para?'Mover '+n:'Mover';}
+function moverFaz(){const de=document.getElementById('mv_de')?.value,para=document.getElementById('mv_para')?.value,idi=document.getElementById('mv_idi')?.value;const al=moverAlvos(de,idi,_moverJogo);if(!al.length||!para||de===para)return;
+  if(!confirm('Mover '+al.length+' lançamento(s) de “'+de+'” para “'+para+'”?'))return;
+  try{backup();}catch(e){}
+  _moverUlt={ids:al.map(m=>m.id),de,para};al.forEach(m=>{m.colecao=para;});
+  const j=al[0].jogo||'Pokémon';if(colsJ){if(!colsJ[j])colsJ[j]=[];if(!colsJ[j].includes(para)){colsJ[j].push(para);salvarColsJ();}}if(!cols.includes(para))cols.push(para);
+  save();saveL();diarioReg('moveu lançamentos',al.length+' de '+de+' → '+para);toast(al.length+' lançamento(s) movidos ✓',3000);
+  const d=document.getElementById('mv_desf');if(d)d.innerHTML=`<button class="btn g" style="margin-top:8px" onclick="moverDesfaz()">↩ desfazer (${al.length} voltam para “${_eH(de)}”)</button>`;moverPrevia();}
+function moverDesfaz(){if(!_moverUlt)return;const u=_moverUlt;_moverUlt=null;let n=0;movs.forEach(m=>{if(u.ids.includes(m.id)&&m.colecao===u.para){m.colecao=u.de;n++;}});
+  save();diarioReg('desfez mover',n+' de volta para '+u.de);toast(n+' lançamento(s) voltaram ✓',3000);const d=document.getElementById('mv_desf');if(d)d.innerHTML='';moverPrevia();}
+function ordDimE(a,b){return ((a[0]==='Sem título')-(b[0]==='Sem título'))||(b[1]-a[1]);}   /* maior primeiro; "Sem título" sempre por último */
+function tituloDe(m){return (infoCol(m.jogo||'Pokémon',m.colecao||'').titulo||'').trim()||'Sem título';}
 function dataBRde(iso){return iso?String(iso).slice(8,10)+'/'+String(iso).slice(5,7)+'/'+String(iso).slice(0,4):'';}
 function acharAbre(id){fecharAchar();verMov(id,true);}
 function acharVerTodos(aba){const q=_acharQ.trim();fecharAchar();navHist.push(snap());if(navHist.length>40)navHist.shift();
-  tela='consultar';consMenu=false;consF=aba;consJogo='';consCol='';consCat='';consPess='';consConta='';consSoId='';consQ=q;expandId=null;render();}
+  tela='consultar';consMenu=false;consF=aba;consJogo='';consCol='';consCat='';consPess='';consConta='';consTit='';consSoId='';consQ=q;expandId=null;render();}
 function acharTecla(e){const ls=[...document.querySelectorAll('#acharRes .acLin')];
   if(e.key==='Escape'){fecharAchar();return;}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!ls.length)return;_acharSel=Math.max(0,Math.min(ls.length-1,_acharSel+(e.key==='ArrowDown'?1:-1)));ls.forEach((x,i)=>x.classList.toggle('sel',i===_acharSel));ls[_acharSel].scrollIntoView({block:'nearest'});return;}
@@ -3519,6 +3553,8 @@ function vPainel(){
     <div class="lnk" onclick="imprimir()">🖨 imprimir este resumo</div>
     <div class="lnk" onclick="abrirBackup()">💾 backup · restaurar · exportar</div>
     <div class="lnk" onclick="abrirAparencia()" title="Imagens dos jogos, fonte e tom do fundo (vale só para este aparelho)">🎨 aparência · imagens · fonte</div>
+    <div class="lnk" onclick="abrirJuntarNomes()" title="O mesmo cliente ou fornecedor escrito de jeitos diferentes">👥 juntar nomes repetidos</div>
+    <div class="lnk" onclick="abrirMover()" title="Passar lançamentos de uma coleção para outra, com prévia e desfazer">↔ mover lançamentos entre coleções</div>
     ${USAR_NUVEM&&_userEmail?`<div class="lnk" onclick="sairConta()">🚪 sair da conta (${_userEmail})</div>`:''}
     <div class="lnk perigo" onclick="limparTudo()">limpar tudo</div></details>`;
 }
@@ -3537,6 +3573,11 @@ function optColFiltro(arr,val,jogoPref){const modo=colModo,extras=[],reais=[];
   const ag=colAgrupa(reais,modo);
   return colPastasHTML(ag,modo,val)+extras.map(c=>`<option ${c===val?'selected':''}>${_eH(c)}</option>`).join('');}
 function novo(el,tipo){if(el.value!=='__add__'){bcalc();vcalc();return;}const n=(prompt('Adicionar novo:')||'').trim();
+  if(n&&tipo==='pess'){const ja=nomeParecido(n);if(ja&&ja!==n&&confirm('Já existe "'+ja+'" na lista.\n\nOK = usar "'+ja+'" · Cancelar = criar "'+n+'" mesmo assim')){
+      if(!pess.includes(ja)){pess.push(ja);saveL();}desmarcaExcluido('pess:'+ja);
+      if(![...el.options].some(o=>o.value===ja)){const o=document.createElement('option');o.text=ja;o.value=ja;el.insertBefore(o,el.querySelector('option[value="__add__"]'));}
+      el.value=ja;bcalc();vcalc();return;}
+    desmarcaExcluido('pess:'+n);}   /* [05/12, nomes únicos] evita nascer o mesmo cliente com outra grafia */
   if(n){if(tipo==='col'){const j=document.getElementById('f_jogo')?.value||document.getElementById('n_jogo')?.value||document.getElementById('r_jogo')?.value||document.getElementById('v_jogo')?.value||'Pokémon';if(!colsJ[j])colsJ[j]=[];if(!colsJ[j].includes(n))colsJ[j].push(n);if(!cols.includes(n))cols.push(n);desmarcaCol(j,n);organizaNovaCol(j,n);saveL();}else{const L=tipo==='cat'?cats:tipo==='pg'?pgs:tipo==='jogo'?jogos:tipo==='despcat'?despCats:pess;if(!L.includes(n)){L.push(n);saveL();}}const opt=document.createElement('option');opt.text=n;opt.value=n;el.insertBefore(opt,el.querySelector('option[value="__add__"]'));el.value=n;if(tipo==='cat')bdef();}else el.value='';}
 function selJogo(el){if(el.value==='__add__'){novo(el,'jogo');}reCol(el.value);}
 function reCol(jogo){const sel=document.getElementById('f_col');if(!sel)return;const atual=sel.value;sel.innerHTML=selColOpts(jogo,colsDe(jogo).includes(atual)?atual:'');}
@@ -3907,7 +3948,7 @@ function vConsultar(){
   const segJogo=jogosUsados.length>1?`<div class="seg" style="margin-top:6px">${[['todos','Todos']].concat(jogosUsados.map(j=>[j,j])).map(([k,l])=>`<button class="${consJogo===k?'on':''}" onclick="consJogo='${k}';render()">${l}</button>`).join('')}</div>`:'';
   /* periodo emprestado: "Tudo só nesta tela" diz que o resto do app segue no periodo que a pessoa escolheu; o motivo so na aba que o toque
      abriu (le-como-felype r7, 3) */
-  const resCons=[((consSituacao&&!consMenu)?'hoje':_perEmprestado?'Tudo só nesta tela'+(_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''):perRotTxt()),(consJogo&&consJogo!=='todos')?consJogo:'',consCol,consCat,consPess,consConta].filter(Boolean).join(' · ');
+  const resCons=[((consSituacao&&!consMenu)?'hoje':_perEmprestado?'Tudo só nesta tela'+(_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''):perRotTxt()),(consJogo&&consJogo!=='todos')?consJogo:'',consTit?'título '+consTit:'',consCol,consCat,consPess,consConta].filter(Boolean).join(' · ');
   /* o vazio tambem e opcao do filtro, com o mesmo rotulo do Relatorio: aberta pelo toque numa linha vazia, a Consulta mostrava o campo em
      "todos" com a lista filtrada (le-como-felype r5). So compra e venda tem o vazio (e o que o Relatorio agrupa). */
   const cvF=m=>m.tipo==='COMPRA'||m.tipo==='VENDA';
@@ -3916,7 +3957,7 @@ function vConsultar(){
   const ctasUc=[...new Set(movs.map(m=>m.conta).filter(Boolean))].sort();
   const catsUc=[...new Set(movs.filter(m=>m.tipo==='COMPRA'||m.tipo==='VENDA').map(m=>m.cat).filter(Boolean))].sort().concat(movs.some(m=>cvF(m)&&!m.cat)?['(sem tipo)']:[]);
   const optC=(arr,val)=>arr.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('');
-  const filtroAtivo=(consJogo&&consJogo!=='todos')||consCol||consPess||consConta||consCat;
+  const filtroAtivo=(consJogo&&consJogo!=='todos')||consCol||consPess||consConta||consCat||consTit;
   const TITF={tudo:'🗂 Tudo',COMPRA:'🛒 Compras',VENDA:'💰 Vendas',ESTOQUE:'📦 Estoque',PEDIDO:'🚚 Pedidos',COLECAO:'⭐ Coleção',TROCA:'🔄 Trocas',DESPESA:'🧾 Despesas',CADASTRO:'👤 Cadastros'};
   /* [Felype 22/08 23h] "em qual aba estamos?" — a barra de Filtros e a do título são as duas fixas no
      mesmo topo, e ao rolar a de Filtros cobre a do título. A aba passa a abrir o resumo da barra de
@@ -3927,7 +3968,7 @@ function vConsultar(){
     <label>Tipo de produto</label><select onchange="consCat=this.value;render()"><option value="">todos</option>${optC(catsUc,consCat)}</select>
     <div class="row2"><div><label>Cliente / fornecedor</label><select onchange="consPess=this.value;render()"><option value="">todos</option>${optC(pessUc,consPess)}</select></div>
       <div><label>Conta</label><select onchange="consConta=this.value;render()"><option value="">todas</option>${optC(ctasUc,consConta)}</select></div></div>
-    ${filtroAtivo?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer;margin-top:8px" onclick="consJogo='todos';consCol='';consPess='';consConta='';consCat='';devolvePeriodo();render()">filtrando: ${[(consJogo!=='todos'?consJogo:''),consCol,consCat,consPess,consConta].filter(Boolean).join(' · ')}${(_perEmprestado&&!consSituacao)?' · período Tudo':''} — limpar ✕</div>`:''}
+    ${filtroAtivo?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer;margin-top:8px" onclick="consJogo='todos';consCol='';consPess='';consConta='';consCat='';consTit='';devolvePeriodo();render()">filtrando: ${[(consJogo!=='todos'?consJogo:''),consTit?'título '+consTit:'',consCol,consCat,consPess,consConta].filter(Boolean).join(' · ')}${(_perEmprestado&&!consSituacao)?' · período Tudo':''} — limpar ✕</div>`:''}
     <button class="btn g" style="margin:8px 0" onclick="consFOpen=false;render()">fechar filtros</button>`:'');
   if(consMenu){
     const cards=[['tudo','🗂','Tudo','todos os lançamentos'],['COMPRA','🛒','Compras','o que você comprou'],['VENDA','💰','Vendas','o que você vendeu'],['ESTOQUE','📦','Estoque','parado pra vender'],['PEDIDO','🚚','Pedidos','comprado, a caminho'],['COLECAO','⭐','Coleção','o que foi pra coleção'],['TROCA','🔄','Trocas','o que saiu e entrou por troca'],['DESPESA','🧾','Despesas','custos do negócio'],['CADASTRO','👤','Cadastros','clientes, contas, coleções']];
@@ -3942,7 +3983,7 @@ function vConsultar(){
   if(movs.length===0)return `<div class="card"><div class="empty">Nada lançado ainda.</div></div>`;
   const q=consQ.toLowerCase();
   const porTipo=m=>(consF==='COMPRA'?m.tipo==='COMPRA':consF==='VENDA'?m.tipo==='VENDA':consF==='ESTOQUE'?(m.tipo==='COMPRA'&&sitDe(m)==='Em estoque'):consF==='PEDIDO'?(m.tipo==='COMPRA'&&sitDe(m)==='Pedido'):consF==='COLECAO'?(m.tipo==='COMPRA'&&sitDe(m)==='Coleção'):consF==='TROCA'?(m.tipo==='COMPRA'&&(m.origem==='TROCA'||m.trocaId||m.deu||sitDe(m)==='Trocado')):consF==='DESPESA'?m.tipo==='DESPESA':true)&&(!consJogo||consJogo==='todos'||(m.jogo||'Pokémon')===consJogo)&&(!consCol||(m.colecao||((m.tipo==='COMPRA'||m.tipo==='VENDA')?'(sem coleção)':''))===consCol)&&(!consCat||(m.cat||((m.tipo==='COMPRA'||m.tipo==='VENDA')?'(sem tipo)':''))===consCat)&&(!consPess||(m.contraparte||((m.tipo==='COMPRA'||m.tipo==='VENDA')?'(sem cliente/fornecedor)':''))===consPess)&&(!consConta||(m.conta||'')===consConta||m.contaDe===consConta||m.contaPara===consConta||m.dinConta===consConta);
-  const doTipo=movs.filter(porTipo);
+  const doTipo=movs.filter(porTipo).filter(m=>!consTit||tituloDe(m)===consTit);
   /* aba Despesas com o vazio escolhido: o vazio so procura compra e venda, e "Nada nesse filtro." sozinho seria falso (toda despesa e sem
      colecao). A opcao fica, porque o filtro sobrevive a troca de aba (le-como-felype r7, decisao b) */
   /* com mais de um vazio escolhido a frase nomeia todos: nomeando um so, a pessoa tirava esse e a lista continuava vazia (le-como-felype r8, 4) */
@@ -5084,7 +5125,7 @@ function graficoCompSvg(series){
     g+=`<rect x="${(padL+i*iw).toFixed(1)}" y="0" width="${iw.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer" onclick="abrirConsultaPorDim('${esc}')"/>`;});
   const legenda=`<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;justify-content:center">${series.map(S=>`<span style="font-size:11px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${S.cor};margin-right:5px;vertical-align:-1px"></span>${S.nome}</span>`).join('')}</div>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">${g}</svg>${legenda}<div class="meta" style="margin-top:5px;text-align:center">${Object.keys(score).length>8?'top 8 · ':''}período: ${perRotTxt()} · toque na coluna pra ver os lançamentos dela em Todos, no período · imprime como está</div>`;}
-function tabelaComp(o,M,f,hoje){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<div class="meta">sem dados no período</div>';const _wrapTC=h=>'<div style="overflow-x:auto">'+h+'</div>';
+function tabelaComp(o,M,f,hoje){const e=Object.entries(o).sort(ordDimE);if(!e.length)return '<div class="meta">sem dados no período</div>';const _wrapTC=h=>'<div style="overflow-x:auto">'+h+'</div>';
   const tot=Object.values(o).reduce((s,v)=>s+v,0);
   const td='padding:7px 8px;border-bottom:1px solid var(--line);font-size:12px';
   const th=td+';text-align:right;color:var(--mut);font-size:10px;text-transform:uppercase';
@@ -5120,7 +5161,7 @@ function vRelatorios(){
     <div class="mini click" style="flex:1;padding:9px 10px;${relDet?'outline:1.5px solid var(--blue)':''}" onclick="relDet=!relDet;render();${relDet?'':"window.scrollTo({top:0,behavior:'smooth'})"}"><div class="k">📊 ${relDet?'Detalhado':'Resumido'}</div><div class="s">${relDet?'lançamento a lançamento':'só os totais'}</div></div>
   </div>`;
   /* "—" num filtro se le como "nenhum filtro": o vazio de pessoa tem nome, igual ao da Consulta (le-como-felype r5) */
-  const dimK=(m,d)=>d==='pessoa'?(m.contraparte||'(sem cliente/fornecedor)'):d==='jogo'?(m.jogo||'Pokémon'):d==='cat'?(m.cat||'(sem tipo)'):(m.colecao||'(sem coleção)');
+  const dimK=(m,d)=>d==='pessoa'?(m.contraparte||'(sem cliente/fornecedor)'):d==='jogo'?(m.jogo||'Pokémon'):d==='cat'?(m.cat||'(sem tipo)'):d==='titulo'?tituloDe(m):(m.colecao||'(sem coleção)');   /* [05/12] título = Pokémon principal: soma os 3 idiomas da mesma família */
   const agg=(lista,d,liq)=>{const o={},M={};lista.forEach(m=>{const k=dimK(m,d);o[k]=(o[k]||0)+(liq?(+m.valor||0)*(1-(+m.taxa||0)/100):(+m.valor||0));(M[k]=M[k]||[]).push(m);});return[o,M];};
   const aggLucro=(lista,d)=>{const o={};let custoFaltaN=0,custoFaltaR=0,histN=0;
     lista.forEach(m=>{const liq=(+m.valor||0)*(1-(+m.taxa||0)/100),k=dimK(m,d);
@@ -5135,7 +5176,7 @@ function vRelatorios(){
   const corpoComp=(o,M,cor,liq,f,hoje)=>relCompView==='tab'?tabelaComp(o,M,f,hoje):(relDet?barDet(o,M,cor,liq):bar(o,cor,f,hoje));
   const cardComp=(icone,titulo,sub,lista,cor,liq,f,hoje)=>{const r2=agg(lista,relDimAll,liq),o=r2[0],M=r2[1];
     return `<div class="card"><div class="sec" style="margin-top:0">${icone} ${titulo} <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— ${sub}</span></div>${corpoComp(o,M,cor,liq,f,hoje)}</div>`;};
-  const barDet=(obj,map,cor,liq)=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),tot=Object.values(obj).reduce((s,v)=>s+v,0);
+  const barDet=(obj,map,cor,liq)=>{const e=Object.entries(obj).sort(ordDimE),tot=Object.values(obj).reduce((s,v)=>s+v,0);
     if(!e.length)return `<div class="meta">sem dados no período</div>`;
     return e.map(([k,v])=>{const its=(map[k]||[]).slice().sort((a,b)=>(a.data||'')<(b.data||'')?1:-1);
       const lin=its.map(m=>{const vi=liq?(+m.valor||0)*(1-(+m.taxa||0)/100):(+m.valor||0);const dt=m.data?m.data.split('-').reverse().join('/'):'—';const prod=((m.colecao?m.colecao+' · ':'')+(m.cat||''))||m.obs||'item';
@@ -5145,7 +5186,7 @@ function vRelatorios(){
         <div style="margin:6px 0 2px">${lin}</div>
         <div style="display:flex;justify-content:space-between;padding-top:6px;font-size:12px"><span style="color:var(--mut)">${its.length} lançamento${its.length===1?'':'s'} · ${tot>0?Math.round(v/tot*100):0}% do total</span><b>${fmt(v)}</b></div>
       </div>`;}).join('')+`<div style="display:flex;justify-content:space-between;font-weight:700;border-top:2px solid var(--line);padding-top:7px"><span>Total</span><span>${fmt(tot)}</span></div>`;};
-  const bar=(obj,cor,f,hoje)=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,6),tot=Object.values(obj).reduce((s,v)=>s+v,0),mx=Math.max(...e.map(x=>x[1]),1);
+  const bar=(obj,cor,f,hoje)=>{const e=Object.entries(obj).sort(ordDimE).slice(0,6),tot=Object.values(obj).reduce((s,v)=>s+v,0),mx=Math.max(...e.map(x=>x[1]),1);
     if(!e.length)return `<div class="meta">sem dados no período</div>`;
     return e.map(([k,v])=>`<div style="margin-bottom:9px;cursor:pointer" onclick="abrirConsultaPorDim('${k.replace(/"/g,'&quot;').replace(/'/g,"\\'")}','${f||'tudo'}'${hoje?',1':''})"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${k} →</span><b>${fmt(v)} <span style="color:var(--mut);font-weight:400">${tot>0?Math.round(v/tot*100):0}%</span></b></div><div class="bar"><div style="width:${Math.round(v/mx*100)}%;background:${cor}"></div></div></div>`).join('')+`<div style="display:flex;justify-content:space-between;border-top:2px solid var(--line);margin-top:7px;padding-top:7px;font-weight:700"><span>Total${Object.keys(obj).length>6?' ('+Object.keys(obj).length+')':''}</span><span>${fmt(tot)}</span></div>`;};
   const granSel=`<div class="seg" style="margin-bottom:10px">${[['dia','Dia'],['semana','Semana'],['mes','Mês'],['ano','Ano']].map(([k,l])=>`<button class="${relGran===k?'on':''}" onclick="relGran='${k}';render()">${l}</button>`).join('')}</div>`;
@@ -5164,11 +5205,11 @@ function vRelatorios(){
     ${relFOpen?filtros:''}
     ${relExtrato?`<div class="card"><div class="sec" style="margin-top:0">🧾 Extrato da conta <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— linha a linha, por emissão (tipo extrato bancário)</span></div>${extratoHtml()}</div>`:''}
     <div class="card"><div class="sec" style="margin-top:0">📈 Linha do tempo <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— toque nos fluxos pra escolher · toque no período pra abrir</span></div>${granSel}${timelineHtml()}</div>
-    <div class="card" style="padding:12px 14px"><label style="margin-top:0">Ver os quadros abaixo por</label><select onchange="relDimAll=this.value;render()">${[['colecao','coleção'],['pessoa','fornecedor / cliente'],['jogo','jogo'],['cat','tipo de produto']].map(([v,l])=>`<option value="${v}" ${relDimAll===v?'selected':''}>${l}</option>`).join('')}</select>
+    <div class="card" style="padding:12px 14px"><label style="margin-top:0">Ver os quadros abaixo por</label><select onchange="relDimAll=this.value;render()">${[['colecao','coleção'],['titulo','título (Pokémon principal)'],['pessoa','fornecedor / cliente'],['jogo','jogo'],['cat','tipo de produto']].map(([v,l])=>`<option value="${v}" ${relDimAll===v?'selected':''}>${l}</option>`).join('')}</select>
     <div class="seg" style="margin-top:8px">${[['lista','☰ lista'],['graf','📊 gráfico'],['tab','▦ tabela']].map(([k,l])=>`<button class="${relCompView===k?'on':''}" onclick="relCompView='${k}';render()">${l}</button>`).join('')}</div></div>
     ${cardLucroReal}
     ${relCompView==='graf'
-      ?`<div class="card"><div class="sec" style="margin-top:0">📊 Comparativo por ${({colecao:'coleção',pessoa:'fornecedor / cliente',jogo:'jogo',cat:'tipo de produto'})[relDimAll]||relDimAll} <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— as 4 medidas lado a lado</span></div>${graficoCompSvg([{nome:'Estoque parado (hoje)',cor:'var(--blue)',o:agg(comp.filter(m=>sitDe(m)==='Em estoque'),relDimAll,false)[0]},{nome:'Na coleção (hoje)',cor:'var(--amber)',o:agg(comp.filter(m=>sitDe(m)==='Coleção'),relDimAll,false)[0]},{nome:'Comprei (período)',cor:'var(--red)',o:agg(compComprei,relDimAll,false)[0]},{nome:'Vendi (período)',cor:'var(--green)',o:agg(vendPer,relDimAll,true)[0]}])}</div>`
+      ?`<div class="card"><div class="sec" style="margin-top:0">📊 Comparativo por ${({colecao:'coleção',titulo:'título',pessoa:'fornecedor / cliente',jogo:'jogo',cat:'tipo de produto'})[relDimAll]||relDimAll} <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">— as 4 medidas lado a lado</span></div>${graficoCompSvg([{nome:'Estoque parado (hoje)',cor:'var(--blue)',o:agg(comp.filter(m=>sitDe(m)==='Em estoque'),relDimAll,false)[0]},{nome:'Na coleção (hoje)',cor:'var(--amber)',o:agg(comp.filter(m=>sitDe(m)==='Coleção'),relDimAll,false)[0]},{nome:'Comprei (período)',cor:'var(--red)',o:agg(compComprei,relDimAll,false)[0]},{nome:'Vendi (período)',cor:'var(--green)',o:agg(vendPer,relDimAll,true)[0]}])}</div>`
       :cardComp('💰','Estoque parado','saldo hoje',comp.filter(m=>sitDe(m)==='Em estoque'),'var(--blue)',false,'ESTOQUE',1)
       +cardComp('⭐','Na coleção','custo do que está nela, hoje',comp.filter(m=>sitDe(m)==='Coleção'),'var(--amber)',false,'COLECAO',1)
       +cardComp('📥','Comprei','no período · como no Painel: caixa aberta conta pelo que saiu dela, e o que saiu em troca pelo que você recebeu, na data em que cada um foi lançado'+(compPer.some(m=>sitDe(m)==='Aberto'&&!caixaRedistribuida(m))?'; item aberto sem nada lançado dentro fica fora':''),compComprei,'var(--red)',false)
@@ -5588,8 +5629,8 @@ function vCadastros(){
   const lin=todos.length?todos.map(c=>{const movTxt=c.nmov?c.nmov+' lanç.':'';
     if(c.auto)return `<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="flex:1"><div class="ttl"><b>${c.nome}</b> ${tag(c.tipo)}</div><div class="meta" style="color:var(--mut)">sem dados de contato${movTxt?' · '+movTxt:''}</div></div><div style="display:flex;gap:12px;flex:none"><button class="x" onclick="historicoDe('${esc(c.nome)}')">🗂 histórico</button><button class="x" style="color:var(--blue)" onclick="abrirCadastro('auto:${esc(c.nome)}')">✏️ editar</button><button class="x" onclick="excluirPess('${esc(c.nome)}')">🗑 excluir</button></div></div></div>`;
     return `<div class="item" style="display:block">
-    <div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="toggleExp('${c.id}')"><div style="flex:1"><div class="ttl"><b>${c.nome}</b> ${tag(c.tipo)}</div><div class="meta">${[c.doc,c.tel,c.email].filter(Boolean).join(' · ')||'sem dados'}${movTxt?' · '+movTxt:''} <span class="chev" style="color:var(--mut)">${expandId===c.id?'▾':'›'}</span></div></div></div>
-    ${expandId===c.id?`<div style="font-size:12px;color:var(--ink);margin-top:8px;line-height:1.7">${c.doc?`📄 ${c.doc}<br>`:''}${c.tel?`📞 ${c.tel}<br>`:''}${c.email?`✉️ ${c.email}<br>`:''}${c.site?`🌐 ${c.site}<br>`:''}${c.end?`📍 ${c.end}<br>`:''}${c.obs?`📝 ${c.obs}`:''}${!(c.doc||c.tel||c.email||c.site||c.end||c.obs)?'<span style="color:var(--mut)">sem dados preenchidos</span>':''}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="toggleExp('${c.id}')"><div style="flex:1"><div class="ttl"><b>${c.nome}</b> ${tag(c.tipo)}</div><div class="meta">${[docFmt(c.doc),c.tel,c.email].filter(Boolean).join(' · ')||'sem dados'}${movTxt?' · '+movTxt:''} <span class="chev" style="color:var(--mut)">${expandId===c.id?'▾':'›'}</span></div></div></div>
+    ${expandId===c.id?`<div style="font-size:12px;color:var(--ink);margin-top:8px;line-height:1.7">${c.doc?`📄 ${docFmt(c.doc)}<br>`:''}${c.tel?`📞 ${c.tel}<br>`:''}${c.email?`✉️ ${c.email}<br>`:''}${c.site?`🌐 ${c.site}<br>`:''}${c.end?`📍 ${c.end}<br>`:''}${c.obs?`📝 ${c.obs}`:''}${!(c.doc||c.tel||c.email||c.site||c.end||c.obs)?'<span style="color:var(--mut)">sem dados preenchidos</span>':''}</div>
       <div style="display:flex;gap:16px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)"><button class="x" onclick="historicoDe('${esc(c.nome)}')">🗂 histórico</button><button class="x" style="color:var(--blue)" onclick="abrirCadastro('${c.id}')">✏️ editar</button><button class="x" onclick="excluirCadastro('${c.id}')">🗑 excluir</button></div>`:''}
   </div>`;}).join(''):`<div class="empty" style="padding:14px">Nenhum cliente ou fornecedor ainda.</div>`;
   const nA=autos.length;
@@ -5628,7 +5669,7 @@ function historicoDe(nome){consQ=nome;consF='tudo';expandId=null;go('consultar')
    que também é opção nos campos de filtro da Consulta (le-como-felype r5). */
 function abrirConsultaPorDim(k,f,hoje){navHist.push(snap());if(navHist.length>40)navHist.shift();
   consQ='';expandId=null;consMenu=false;consJogo=relJogo||'todos';consCol=relCol||'';consPess=relPess||'';consCat=relCat||'';consConta='';
-  if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else consCol=k;
+  consTit='';if(relDimAll==='pessoa')consPess=k;else if(relDimAll==='jogo')consJogo=k;else if(relDimAll==='cat')consCat=k;else if(relDimAll==='titulo')consTit=k;else consCol=k;
   /* f: a aba do numero do cartao; hoje: cartao de saldo de hoje (Estoque parado, Na colecao), que abre sem o periodo — o cartao nao
      filtra por data e a Consulta filtra pela data da compra (revisores numero r5 M2 e disco r5 M2: Caos ascendente R$ 8.759,26 no
      cartao abria com R$ 14.772,00). O periodo so e emprestado: volta sozinho quando a pessoa sai da Consulta por qualquer caminho
@@ -5778,18 +5819,28 @@ function abrirCadastro(id){let c;if(id&&id.indexOf('auto:')===0){const pre=id.sl
   const h=`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto">
     <div class="sec" style="margin-top:0">${id?'Editar cadastro':'Novo cadastro'}</div>
     <label>Tipo</label><div class="toggle" id="cadtiptog"><div class="o ${cadTip==='cliente'?'on':''}" onclick="cadTip='cliente';document.querySelectorAll('#cadtiptog .o').forEach((o,i)=>o.classList.toggle('on',i===0))">Cliente</div><div class="o ${cadTip==='fornecedor'?'on':''}" onclick="cadTip='fornecedor';document.querySelectorAll('#cadtiptog .o').forEach((o,i)=>o.classList.toggle('on',i===1))">Fornecedor</div></div>
-    ${f('nome','Nome','nome ou razão social')}${f('doc','CPF / CNPJ')}
+    ${f('nome','Nome','nome ou razão social')}
+    <label>CPF / CNPJ <span style="color:var(--mut);font-size:10px">(um número só pode ter um cadastro)</span></label><input id="cad_doc" inputmode="numeric" value="${docFmt(c.doc)}" placeholder="só os números" oninput="this.value=docFmt(this.value)">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="cad_semdoc" ${c.semDoc?'checked':''} style="width:auto;margin:0"> sem documento (cliente que não informa)</label>
     <div class="row2"><div>${f('tel','Telefone','','tel')}</div><div>${f('email','Email','','email')}</div></div>
     ${f('site','Site')}${f('end','Endereço')}${f('obs','Observação')}
     <button class="btn" style="margin-top:12px" onclick="salvarCadastro('${id||''}')">Salvar cadastro</button>
     <button class="btn g" style="margin-top:8px" onclick="fecharModal()">cancelar</button></div></div>`;
   document.body.insertAdjacentHTML('beforeend',h);}
 function salvarCadastro(id){const g=id=>document.getElementById(id)?.value;const nome=(g('cad_nome')||'').trim();if(!nome){alert('Informe ao menos o nome.');return;}
+  /* [05/12, pedido do Felype] "um numero tipo o cnpj que n eh possivel de errar... o cadastro eh permitido se o cnpj ainda nao existir": todo cadastro NOVO pede o número
+     (ou "sem documento", para não travar venda rápida); número que já existe não entra — abre o cadastro dono dele. Grava só os dígitos. */
+  const d=docDig(g('cad_doc')),semDoc=!!document.getElementById('cad_semdoc')?.checked,cadAnt=id?cadastros.find(x=>x.id===id):null,docAnt=cadAnt?docDig(cadAnt.doc):'',mudouDoc=d!==docAnt;   /* [revisor 05/12, M1] cadastro antigo com doc fora do padrão não trava a edição de outro campo */
+  if(!d&&!semDoc&&!id){alert('Informe o CPF ou o CNPJ, ou marque “sem documento”.');return;}
+  if(d&&mudouDoc){if(!docValido(d)){alert('Esse '+(d.length>11?'CNPJ':'CPF')+' não confere. Confira os números (CPF tem 11, CNPJ tem 14).');return;}
+    const dono=cadastros.find(x=>x.id!==id&&docDig(x.doc)===d);
+    if(dono){if(confirm('Esse documento já é do cadastro "'+dono.nome+'".\n\nOK = abrir o cadastro dele · Cancelar = voltar e conferir'))  {fecharModal();abrirCadastro(dono.id);}return;}}
   const antigo=id?(cadastros.find(x=>x.id===id)?.nome||null):null;
-  const o={id:id||novoId('c'),tipo:cadTip,nome,doc:g('cad_doc')||'',tel:g('cad_tel')||'',email:g('cad_email')||'',site:g('cad_site')||'',end:g('cad_end')||'',obs:g('cad_obs')||''};
+  const o={id:id||novoId('c'),tipo:cadTip,nome,doc:(cadAnt&&!mudouDoc)?(cadAnt.doc||''):d,semDoc:!d&&semDoc,tel:g('cad_tel')||'',email:g('cad_email')||'',site:g('cad_site')||'',end:g('cad_end')||'',obs:g('cad_obs')||''};
   if(id){const i=cadastros.findIndex(x=>x.id===id);if(i>=0)cadastros[i]=o;}else cadastros.push(o);
   if(antigo&&antigo!==nome){const pi=pess.indexOf(antigo);if(pi>=0)pess[pi]=nome;else if(!pess.includes(nome))pess.push(nome);movs.forEach(m=>{if(m.contraparte===antigo)m.contraparte=nome;});save();}
   else if(!pess.includes(nome))pess.push(nome);
+  desmarcaExcluido('pess:'+nome);   /* [revisor 05/12, M3] nome que volta à lista deixa de estar marcado como excluído */
   saveL();salvarCad();fecharModal();render();}
 function excluirCadastro(id){const c=cadastros.find(x=>x.id===id);if(c)excluirPess(c.nome);}
 function excluirPess(nome){const n=movs.filter(m=>(m.contraparte||'')===nome).length;
@@ -5806,6 +5857,74 @@ function excluirPess(nome){const n=movs.filter(m=>(m.contraparte||'')===nome).le
   pess=pess.filter(p=>p!==nome);cadastros=cadastros.filter(c=>c.nome!==nome);
   salvarCad();save();saveL();diarioReg('excluiu pessoa do catálogo',nome);toast('"'+nome+'" excluído ✓');render();}
 const pessOrd=()=>pess.slice().sort((a,b)=>a.localeCompare(b,'pt',{sensitivity:'base'}));
+/* [05/12] documento único (CPF/CNPJ) e nomes repetidos */
+function docDig(v){return String(v||'').replace(/\D/g,'').slice(0,14);}
+function docFmt(v){const d=docDig(v);if(d.length<=11)return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2');
+  return d.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2');}
+function docValido(d){d=docDig(d);if(/^(\d)\1+$/.test(d))return false;
+  if(d.length===11){const dv=k=>{let s=0;for(let i=0;i<k;i++)s+=+d[i]*(k+1-i);const r=(s*10)%11;return r===10?0:r;};return dv(9)===+d[9]&&dv(10)===+d[10];}
+  if(d.length===14){const dv=k=>{const w=k===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2];let s=0;for(let i=0;i<k;i++)s+=+d[i]*w[i];const r=s%11;return r<2?0:11-r;};return dv(12)===+d[12]&&dv(13)===+d[13];}
+  return false;}
+function nomeChave(n){return String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function distEd(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=a.length,n=b.length;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(pr[j]+1,c[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=c;}return pr[n];}
+function nomesParecidos(a,b){const x=nomeChave(a),y=nomeChave(b);if(!x||!y)return false;return x===y||(Math.min(x.length,y.length)>=5&&distEd(x,y)<=1);}
+function nomeParecido(n){const todos=[...new Set([...pess,...cadastros.map(c=>c.nome),...movs.map(m=>m.contraparte).filter(Boolean)])];return todos.find(x=>x!==n&&nomesParecidos(x,n))||todos.find(x=>x===n)||'';}
+/* grupos: mesma grafia sem acento/maiúscula/espaço, 1 letra de diferença (nomes de 5+ letras) ou o mesmo CPF/CNPJ */
+function gruposNomes(){const cont={};movs.forEach(m=>{if(m.contraparte)cont[m.contraparte]=(cont[m.contraparte]||0)+1;});
+  const nomes=[...new Set([...pess,...cadastros.map(c=>c.nome),...Object.keys(cont)])].filter(Boolean);
+  const pai={};nomes.forEach(n=>pai[n]=n);const raiz=n=>pai[n]===n?n:(pai[n]=raiz(pai[n]));const une=(a,b)=>{a=raiz(a);b=raiz(b);if(a!==b)pai[b]=a;};
+  for(let i=0;i<nomes.length;i++)for(let j=i+1;j<nomes.length;j++)if(nomeChave(nomes[i])&&nomeChave(nomes[i])===nomeChave(nomes[j]))une(nomes[i],nomes[j]);   /* [revisor 05/12, M5] "certo" = mesma grafia ou mesmo documento; 1 letra de diferença ("Mario"/"Maria") vai para "talvez" */
+  const porDoc={};cadastros.forEach(c=>{const d=docDig(c.doc);if(d){if(porDoc[d])une(porDoc[d],c.nome);else porDoc[d]=c.nome;}});
+  const g={};nomes.forEach(n=>{const r=raiz(n);(g[r]=g[r]||[]).push(n);});
+  const fmt1=a=>a.map(n=>({nome:n,n:cont[n]||0,cad:cadastros.find(c=>c.nome===n)||null})).sort((x,y)=>y.n-x.n||x.nome.localeCompare(y.nome));
+  const certos=Object.values(g).filter(a=>a.length>1).map(a=>({tipo:'certo',itens:fmt1(a)}));
+  /* "talvez": dividem uma palavra de 4+ letras (ex.: "pokeloja" e "leandro pokeloja"; "badu" e "baduu e irma"). Vêm DESMARCADOS: pode ser outra pessoa */
+  const rep2=[...new Set(nomes.map(raiz))],tok=n=>String(n).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>=4);
+  const p2={};rep2.forEach(n=>p2[n]=n);const r2=n=>p2[n]===n?n:(p2[n]=r2(p2[n]));
+  const membros=r=>nomes.filter(n=>raiz(n)===r);
+  for(let i=0;i<rep2.length;i++)for(let j=i+1;j<rep2.length;j++){const A=membros(rep2[i]).flatMap(tok),Bt=membros(rep2[j]).flatMap(tok);
+    if(A.some(a=>Bt.some(b=>a===b||(a.length>=5&&b.length>=5&&distEd(a,b)<=1)||(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a))))))p2[r2(rep2[j])]=r2(rep2[i]);}
+  const g2={};rep2.forEach(r=>{const k=r2(r);(g2[k]=g2[k]||[]).push(r);});
+  const talvez=Object.values(g2).filter(a=>a.length>1).map(a=>({tipo:'talvez',itens:fmt1(a.flatMap(membros))}));
+  return certos.concat(talvez);}
+function abrirJuntarNomes(){fecharModal();const gs=gruposNomes();
+  const bloco=(grp,gi)=>`<div class="item" style="display:block;margin-bottom:8px"><div class="meta" style="margin-bottom:4px">${grp.tipo==='certo'?'Mesmo nome com outra grafia':'Talvez seja o mesmo: marque só os que são'} · ● = o nome que fica</div>
+    ${grp.itens.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;margin:5px 0"><input type="checkbox" id="jc${gi}_${i}" ${grp.tipo==='certo'||i===0?'checked':''} style="width:auto;margin:0" aria-label="incluir ${_eH(x.nome)}"><input type="radio" name="jn${gi}" value="${i}" ${i===0?'checked':''} style="width:auto;margin:0" aria-label="${_eH(x.nome)} é o nome que fica"> <b>${_eH(x.nome)}</b> <span class="meta">· ${x.n} lançamento${x.n===1?'':'s'}${x.cad&&x.cad.doc?' · '+docFmt(x.cad.doc):''}</span></div>`).join('')}
+    <button class="btn" style="margin-top:6px" onclick="juntarGrupo(${gi})">Juntar os marcados</button></div>`;
+  const certos=gs.filter(g=>g.tipo==='certo'),talvez=gs.filter(g=>g.tipo==='talvez');
+  const todos=[...new Set([...pess,...cadastros.map(c=>c.nome),...movs.map(m=>m.contraparte).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt',{sensitivity:'base'}));
+  const opc=todos.map(n=>`<option value="${_eH(n)}">${_eH(n)}</option>`).join('');
+  const corpo=(certos.length?certos.map(g=>bloco(g,gs.indexOf(g))).join(''):'<div class="meta" style="margin:6px 0">Nenhum nome com a mesma grafia. ✓</div>')
+    +(talvez.length?`<div class="sec">Talvez sejam a mesma pessoa</div>`+talvez.map(g=>bloco(g,gs.indexOf(g))).join(''):'')
+    +`<div class="sec">Juntar à mão</div><div class="row2"><div><label style="margin-top:0">Este nome</label><select id="jm_de"><option value="">— escolher —</option>${opc}</select></div><div><label style="margin-top:0">vira</label><select id="jm_para"><option value="">— escolher —</option>${opc}</select></div></div><button class="btn g" style="margin-top:6px" onclick="juntarMao()">Juntar</button>`;
+  document.body.insertAdjacentHTML('beforeend',`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto">
+    <div class="sec" style="margin-top:0">Juntar nomes repetidos</div>
+    <div class="ctx">O mesmo cliente ou fornecedor escrito de jeitos diferentes. Para cada grupo, escolha o nome que fica: os lançamentos dos outros nomes passam para ele. Antes de juntar, o app guarda uma cópia (Backup → Voltar a um ponto).</div>
+    ${corpo}<button class="btn g" style="margin-top:8px" onclick="fecharModal()">fechar</button></div></div>`);
+  window._jnGrupos=gs;}
+function juntarMao(){const de=document.getElementById('jm_de')?.value,para=document.getElementById('jm_para')?.value;if(!de||!para||de===para){alert('Escolha dois nomes diferentes.');return;}
+  const cont=movs.filter(m=>m.contraparte===de).length;juntarNomes(para,[{nome:de,n:cont,cad:cadastros.find(c=>c.nome===de)||null}]);}
+function juntarGrupo(gi){const grp=(window._jnGrupos||[])[gi];if(!grp)return;const sel=document.querySelector('input[name="jn'+gi+'"]:checked');const ia=sel?+sel.value:0;
+  const marcados=grp.itens.filter((x,i)=>i===ia||document.getElementById('jc'+gi+'_'+i)?.checked);
+  if(marcados.length<2){alert('Marque pelo menos dois nomes para juntar.');return;}
+  juntarNomes(grp.itens[ia].nome,marcados.filter(x=>x.nome!==grp.itens[ia].nome));}
+function juntarNomes(alvo,outros){const n=outros.reduce((s,x)=>s+x.n,0);
+  if(!confirm('Juntar '+outros.map(x=>'"'+x.nome+'"').join(', ')+' em "'+alvo+'"?\n\n'+n+' lançamento(s) passam para "'+alvo+'". O app guarda uma cópia antes.'))return;
+  try{backup();}catch(e){}
+  const nomesOut=outros.map(x=>x.nome);
+  movs.forEach(m=>{if(nomesOut.includes(m.contraparte))m.contraparte=alvo;});
+  let cadAlvo=cadastros.find(c=>c.nome===alvo);
+  outros.forEach(x=>{if(!x.cad)return;if(!cadAlvo){x.cad.nome=alvo;cadAlvo=x.cad;return;}
+    ['doc','tel','email','site','end','obs'].forEach(k=>{if(!cadAlvo[k]&&x.cad[k])cadAlvo[k]=x.cad[k];});
+    /* [revisor 05/12, M2] dois documentos ou duas observações diferentes: o do cadastro que sai vai para a observação, nada some calado */
+    const extra=[];if(x.cad.doc&&docDig(x.cad.doc)!==docDig(cadAlvo.doc))extra.push('outro documento (de "'+x.nome+'"): '+docFmt(x.cad.doc));
+    if(x.cad.obs&&x.cad.obs!==cadAlvo.obs&&(cadAlvo.obs||'').indexOf(x.cad.obs)<0)extra.push(x.cad.obs);
+    ['tel','email'].forEach(k=>{if(x.cad[k]&&x.cad[k]!==cadAlvo[k])extra.push(k+' de "'+x.nome+'": '+x.cad[k]);});
+    if(extra.length)cadAlvo.obs=[cadAlvo.obs,...extra].filter(Boolean).join(' · ');});
+  const cadsFora=cadastros.filter(c=>c!==cadAlvo&&nomesOut.includes(c.nome));
+  marcaExcluido(nomesOut.map(x=>'pess:'+x),cadsFora.map(c=>c.id));
+  cadastros=cadastros.filter(c=>!cadsFora.includes(c));pess=pess.filter(p=>!nomesOut.includes(p));if(!pess.includes(alvo))pess.push(alvo);desmarcaExcluido('pess:'+alvo);
+  salvarCad();save();saveL();diarioReg('juntou nomes',nomesOut.join(', ')+' → '+alvo);toast(n+' lançamento(s) agora em "'+alvo+'" ✓',3000);abrirJuntarNomes();}
 function restaurarBackup(ts){
   const x=get('tcg_backups',[]).find(y=>y.ts===ts);
   if(!x)return;
@@ -7404,11 +7523,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='05/12 10h50';
+const BUILD_TAG='05/12 12h04';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1796478604626;
+const BUILD_TS=1796483100438;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).

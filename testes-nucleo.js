@@ -7218,6 +7218,46 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
         t('P3 tabela: 1 linha por compra (a venda fica fora), ordenada pela Qtd (maior primeiro), custo/un do ETB = R$ 300,00 e o rodapé soma 6 unidades',
           ordemIds.length === 5 && ordemIds[0] === 'A2' && htab.includes('R$ 300,00') && /<tfoot[^>]*><tr><td colspan="4">5 linhas · total<\/td><td class="num">6<\/td>/.test(htab) && htab.includes('aria-sort="descending"'), JSON.stringify(ordemIds));
         setg('consTabOrd', { k: 'data', d: -1 });
+        /* [05/12] mover lançamentos e total por título */
+        {
+          const mAnt = g('movs');
+          setg('movs', [{ id: 'm1', tipo: 'COMPRA', colecao: 'Pitch black', idioma: 'Português' }, { id: 'm2', tipo: 'COMPRA', colecao: 'Pitch black', idioma: 'Inglês' }, { id: 'm3', tipo: 'VENDA', colecao: 'Pitch black', idioma: 'Português' }, { id: 'm4', tipo: 'DESPESA', colecao: 'Pitch black' }]);
+          const so = A('moverAlvos')('Pitch black', 'Português').map(m => m.id), tod = A('moverAlvos')('Pitch black', '').map(m => m.id);
+          t('Mover: o filtro de idioma pega só os em Português (compra e venda), sem idioma pega os 3, e despesa nunca entra', so.join() === 'm1,m3' && tod.join() === 'm1,m2,m3', JSON.stringify([so, tod]));
+          setg('movs', mAnt);
+          const e = [['Sem título', 900], ['Greninja', 500], ['Darkrai', 700]].sort(A('ordDimE')).map(x => x[0]).join();
+          t('Total por título: maior primeiro e "Sem título" sempre por último, mesmo sendo o maior', e === 'Darkrai,Greninja,Sem título', e);
+          t('Total por título: coleção sem título cai em "Sem título"', A('tituloDe')({ jogo: 'Pokémon', colecao: 'coleção que não existe xyz' }) === 'Sem título', '');
+        }
+        /* [05/12] documento único e nomes repetidos (pedido do Felype: "o cadastro eh permitido se o cnpj ainda nao existir") */
+        t('Documento: CPF e CNPJ válidos passam, dígito errado e repetido (111...) não; máscara 529.982.247-25 e 11.444.777/0001-61',
+          A('docValido')('52998224725') && !A('docValido')('52998224724') && A('docValido')('11.444.777/0001-61') && !A('docValido')('11111111111') && !A('docValido')('123')
+          && A('docFmt')('52998224725') === '529.982.247-25' && A('docFmt')('11444777000161') === '11.444.777/0001-61', '');
+        t('Nomes: mesma grafia sem acento/maiúscula e 1 letra de diferença são o mesmo; nomes curtos e diferentes não',
+          A('nomesParecidos')('POKELOJA', 'pokeloja') && A('nomesParecidos')('Jumble', 'jamble') && A('nomesParecidos')('José Silva', 'jose silva') && !A('nomesParecidos')('Ana', 'Ane') && !A('nomesParecidos')('Badu', 'Rafael'), '');
+        {
+          const mAnt = g('movs'), pAnt = g('pess'), cAnt = g('cadastros'), eAnt = g('excluidos');
+          setg('excluidos', {}); setg('cadastros', [{ id: 'c1', nome: 'jumble', doc: '52998224725' }]); setg('pess', ['jumble', 'JUMBLE', 'Outro']);
+          setg('movs', [{ id: 'n1', tipo: 'COMPRA', contraparte: 'JUMBLE' }, { id: 'n2', tipo: 'COMPRA', contraparte: 'JUMBLE' }, { id: 'n3', tipo: 'VENDA', contraparte: 'jumble' }, { id: 'n4', tipo: 'VENDA', contraparte: 'Outro' }]);
+          const gs = A('gruposNomes')(); const certo = gs.find(x => x.tipo === 'certo');
+          t('Juntar nomes: o grupo certo vem com o mais usado primeiro (JUMBLE, 2) e o "Outro" fica de fora',
+            !!certo && certo.itens[0].nome === 'JUMBLE' && certo.itens.length === 2 && !gs.some(x => x.itens.some(i => i.nome === 'Outro')), JSON.stringify(gs));
+          const _c = ctx.confirm; ctx.confirm = () => true; const _b = g('backup'); setg('backup', () => {}); const _ab = g('abrirJuntarNomes'); setg('abrirJuntarNomes', () => {});
+          try { A('juntarNomes')('JUMBLE', [{ nome: 'jumble', n: 1, cad: g('cadastros')[0] }]); } finally { ctx.confirm = _c; setg('backup', _b); setg('abrirJuntarNomes', _ab); }
+          t('Juntar nomes: os 3 lançamentos ficam em "JUMBLE", o cadastro com CPF passa para "JUMBLE" (não se perde) e "jumble" sai da lista',
+            g('movs').filter(m => m.contraparte === 'JUMBLE').length === 3 && g('cadastros').length === 1 && g('cadastros')[0].nome === 'JUMBLE' && g('cadastros')[0].doc === '52998224725' && g('pess').indexOf('jumble') < 0, JSON.stringify([g('pess'), g('cadastros')]));
+          /* [revisor 05/12, M2] dois documentos diferentes: o que sai vai para a observação; M5: "Mario"/"Maria" nunca é grupo certo */
+          setg('excluidos', {}); setg('cadastros', [{ id: 'a1', nome: 'Alfa Loja', doc: '52998224725', obs: 'obs A' }, { id: 'a2', nome: 'Alfa Lojaa', doc: '11444777000161', obs: 'obs B' }]); setg('pess', ['Alfa Loja', 'Alfa Lojaa']); setg('movs', []);
+          { const _c = ctx.confirm; ctx.confirm = () => true; const _b = g('backup'); setg('backup', () => {}); const _ab = g('abrirJuntarNomes'); setg('abrirJuntarNomes', () => {});
+            try { A('juntarNomes')('Alfa Loja', [{ nome: 'Alfa Lojaa', n: 0, cad: g('cadastros')[1] }]); } finally { ctx.confirm = _c; setg('backup', _b); setg('abrirJuntarNomes', _ab); } }
+          const ca = g('cadastros')[0] || {};
+          t('Juntar nomes: com dois documentos diferentes, o CPF fica e o CNPJ e a obs do que saiu vão para a observação (nada some calado)',
+            g('cadastros').length === 1 && ca.doc === '52998224725' && /11\.444\.777\/0001-61/.test(ca.obs || '') && /obs B/.test(ca.obs || '') && /obs A/.test(ca.obs || ''), JSON.stringify(ca));
+          setg('cadastros', []); setg('pess', ['Mario Souza', 'Maria Souza']); setg('movs', []);
+          const gM = A('gruposNomes')();
+          t('Juntar nomes: "Mario Souza" e "Maria Souza" (1 letra) não viram grupo certo, só "talvez"', !gM.some(x => x.tipo === 'certo') && gM.some(x => x.tipo === 'talvez'), JSON.stringify(gM));
+          setg('movs', mAnt); setg('pess', pAnt); setg('cadastros', cAnt); setg('excluidos', eAnt);
+        }
         /* [2ª leva 05/12] COMO USAR: regras do roteiro (03.1 seção 3.11) — frase curta, data de versão, toda tela do menu e do Lançar com passo a passo OU na lista que só pode diminuir */
         {
           const TOUR = g('TOUR'), SEM = g('TOUR_SEM'), ruins = [];
