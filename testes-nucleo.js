@@ -89,6 +89,7 @@ function t(nome, cond, detalhe){
   else { fail++; console.log('  FALHOU  ' + nome + (detalhe?'  ->  '+detalhe:'')); }
 }
 function reset(){ setg('movs',[]); setg('excluidos',{}); setg('pess',[]); }
+setg('consVista', 'lista');   /* [2ª leva 05/12] os testes do núcleo leem a LISTA (a do celular); a tabela do PC tem teste próprio (P3 tabela) */
 /* RELOGIO CONGELADO (19/09/2026). O app le "hoje" pelo relogio LOCAL (hojeISO) e, pela regra da parcela sem marca, parcela vencida conta como
    paga: teste que precisa de parcela "a vencer" ou de um instante exato (20h59, 21h01...) congela o "agora" em vez de confiar em data fixa
    no passado (que envelhecia: em 19/09 as compras de fevereiro deixaram de ser "a pagar"). Fuso: America/Sao_Paulo (definido no topo).
@@ -2362,7 +2363,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       /* o periodo so e emprestado: sair da Consulta pela barra de baixo (go), pelo Consultar ou pelo voltar devolve o periodo do Relatorio;
          escolher periodo na propria Consulta fica; o vinculo (verMov) empresta do mesmo jeito (le-como-felype r6, G2) */
       A('abrirConsultaPorDim')('Caos', 'COLECAO', 1);
-      const bK1 = { de:g('perDe'), sel:g('perSel'), res:(A('vConsultar')().match(/Tudo só nesta tela \(Na coleção é o de hoje\)/) || [''])[0] };
+      const bK1 = { de:g('perDe'), sel:g('perSel'), res:(A('vConsultar')().match(/⭐ Coleção · hoje/) || [''])[0] };
       A('go')('relatorios'); const bK2 = { tela:g('tela'), de:g('perDe'), ate:g('perAte'), sel:g('perSel') };
       A('voltar')(); const bK3 = { tela:g('tela'), de:g('perDe'), emp:!!g('_perEmprestado') };
       A('go')('painel'); const bK4 = { de:g('perDe'), ate:g('perAte') };
@@ -2394,7 +2395,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       let hMn = '';
       try { hEm = A('vConsultar')(); setg('consMenu', true); hMn = A('vConsultar')(); setg('consMenu', false); setg('consF', 'VENDA'); hVv = A('vConsultar')(); } finally { setg('consMenu', false); setg('consFOpen', false); A('go')('relatorios'); }
       t('31f: com o periodo emprestado o botao diz "Tudo só nesta tela", o motivo so aparece na aba que o toque abriu, e a barra do filtro diz "período Tudo" sem repetir o parentese',
-        hEm.indexOf('Tudo só nesta tela (Estoque parado é o de hoje)') >= 0 && hEm.indexOf('· período Tudo — limpar ✕') >= 0 && hEm.indexOf('período Tudo (') < 0
+        hEm.indexOf('📦 Estoque · hoje') >= 0 && hEm.indexOf('Tudo só nesta tela') < 0 && hEm.indexOf('filtrando: Caos — limpar ✕') >= 0 && hEm.indexOf('período Tudo') < 0
         && hVv.indexOf('Tudo só nesta tela') >= 0 && hVv.indexOf('é o de hoje') < 0 && g('perDe') === '2026-08-01'
         && hMn.indexOf('O que você quer consultar?') >= 0 && hMn.indexOf('Tudo só nesta tela') >= 0 && hMn.indexOf('é o de hoje') < 0,
         JSON.stringify([(hEm.match(/Tudo só nesta tela[^<·]*/) || [''])[0], (hEm.match(/filtrando:[^<]*/) || [''])[0], (hVv.match(/Tudo só nesta tela[^<·]*/) || [''])[0], g('perDe')]));
@@ -2416,7 +2417,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       const rodaCampo = (codigo, valor) => vm.runInContext('(function(){' + codigo + '}).call({value:' + JSON.stringify(valor) + '})', ctx);
       perRel(); A('abrirConsultaPorDim')('Caos', 'ESTOQUE', 1); setg('consFOpen', true);
       let cDe = '', cAte = '', cLimpa = '';
-      try { const hS = A('vConsultar')(); cDe = onDe(hS); cAte = onAte(hS); cLimpa = onLimpar(hS); } finally { setg('consFOpen', false); }
+      try { setg('consF', 'COMPRA'); const hS = A('vConsultar')(); cDe = onDe(hS); cAte = onAte(hS); cLimpa = onLimpar(hS); } finally { setg('consFOpen', false); }
       if (cDe) rodaCampo(cDe, '2026-05-01');
       A('go')('relatorios'); const sDe = { de:g('perDe'), emp:!!g('_perEmprestado') };
       perRel(); A('abrirConsultaPorDim')('Caos', 'ESTOQUE', 1); if (cAte) rodaCampo(cAte, '2026-05-31');
@@ -2435,7 +2436,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       /* sem emprestimo o botao diz o periodo e a barra nao diz "período Tudo"; o vinculo aberto dentro da Consulta emprestada nao apaga o
          motivo, que volta com a aba do toque (revisor disco r8, M1: A2, A7 e A8 mudavam a tela com a secao 31 verde) */
       perRel(); A('abrirConsultaPorDim')('Caos', 'ESTOQUE', 1); if (cDe) rodaCampo(cDe, '2026-05-01');
-      setg('consFOpen', true); let hSe = ''; try { hSe = A('vConsultar')(); } finally { setg('consFOpen', false); }
+      setg('consFOpen', true); let hSe = ''; try { setg('consF', 'COMPRA'); hSe = A('vConsultar')(); } finally { setg('consFOpen', false); }
       A('go')('relatorios');
       perRel(); A('abrirConsultaPorDim')('Caos', 'ESTOQUE', 1);
       const _fmA8 = g('fecharModal'), _stA8 = ctx.setTimeout; setg('fecharModal', () => {}); ctx.setTimeout = () => 0;
@@ -2443,7 +2444,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       A('verFiltro')('ESTOQUE'); const hA8 = A('vConsultar')(); A('go')('relatorios');
       t('31f: sem empréstimo o botão diz o período escolhido e a barra do filtro não diz "período Tudo"; depois do vínculo aberto dentro da Consulta emprestada, de volta à aba do toque, o motivo volta',
         hSe.indexOf('Tudo só nesta tela') < 0 && hSe.indexOf('01/05/2026') >= 0 && hSe.indexOf('filtrando:') >= 0 && hSe.indexOf('período Tudo') < 0
-        && hA8.indexOf('Tudo só nesta tela (Estoque parado é o de hoje)') >= 0,
+        && hA8.indexOf('📦 Estoque · hoje') >= 0,
         JSON.stringify([(hSe.match(/Filtros[^<]*/) || [''])[0], (hSe.match(/filtrando:[^<]*/) || [''])[0], (hA8.match(/Tudo só nesta tela[^<·]*/) || [''])[0]]));
       /* gerar a planilha dentro da Consulta emprestada nao desfaz o emprestimo: a planilha so guarda e devolve as datas (revisor fiacao r7, M1:
          com o finally zerando o emprestimo, sair deixava o app em Tudo) */
@@ -3262,6 +3263,29 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
   });
 
   /* ---------- 32e: serieEstoque (curva cumulativa do estoque a custo) ---------- */
+  /* [05/12, QA A3 + revisor] venda do ESTOQUE cancelada num aviso ("SEM conta") NAO pode baixar o item: a baixa so roda depois dos avisos.
+     Visto VERMELHO pelo revisor contra a copia de 05/12 08:04 (antes do conserto): o item ja saia com qtd 1 e um pedaco "Vendido" sem venda. */
+  await bloco32('rev', async () => {
+    const c = capturas32();
+    for (const [rot, un, bo] of [['un', 'un', 0], ['boo', 'boo', 3]]) {
+      reset(); c.confirms.length = 0;
+      M().push(compra32('k1', { data: '2026-08-01', qtd: 2, valor: 20, situacao: 'Em estoque', boosters: bo }));
+      setg('tipoSel', 'VENDA'); setg('vendaDe', 'estoque'); setg('vendaUn', un); setg('canal', 'Pix'); setg('editId', null); setg('_preSel', null); setg('pgTipo', 'À vista'); setg('_fotosPend', []);
+      setg('_db', null); setg('_syncReady', false); setg('_restaurando', false); setg('excluidos', {}); setg('_baseH', {});
+      Object.keys(campos32).forEach(k => delete campos32[k]);
+      Object.assign(campos32, { f_val: '50', f_data: '2026-09-02', f_qtd: '1', f_cp: 'Fulano', f_origem: 'k1', f_conta: '' });
+      ctx.document.getElementById = elCampo32;
+      ctx.confirm = m => { c.confirms.push(String(m)); return !/SEM conta/.test(String(m)); };
+      A('salvar')();
+      const k = M().find(m => m.id === 'k1');
+      t('32rev ' + rot + ': cancelar o aviso "SEM conta" NAO baixa: continua 1 registro, item Em estoque, qtd 2, nenhuma venda',
+        M().length === 1 && A('sitDe')(k) === 'Em estoque' && +k.qtd === 2 && !M().some(m => m.tipo === 'VENDA'), S32(M()));
+      ctx.confirm = m => { c.confirms.push(String(m)); return true; };
+      A('salvar')();
+      const v = M().find(m => m.tipo === 'VENDA'), pc = M().find(m => m.loteOrigem === 'k1' && m.situacao === 'Vendido');
+      t('32rev ' + rot + ': confirmar baixa e o pedaco vendido aponta a venda (vendaRef)', !!v && !!pc && A('sitDe')(pc) === 'Vendido' && pc.vendaRef === v.id, S32(M()));
+    }
+  });
   await bloco32('e', async () => {
     const s0 = A('serieEstoque')();
     t('32e: sem lancamentos a curva e um array vazio, com semData e semDataValor zerados',
@@ -6950,11 +6974,11 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
 
   await bloco45('b', () => {
     const N = A('aparNorm'), CSS = A('aparenciaCSS');
-    t('45b: sem nada guardado o padrão é o MESMO em qualquer aparelho — imagens ligadas (topo e fundo), topo 70, fundo 14, fonte do sistema, só valores e títulos, tom padrão',
-      S34(N(undefined)) === S34(N({})) && S34(N(null)) === S34(N({})) && N({}).imagens === true && N({}).topo === true && N({}).fundo === true && N({}).opTopo === 70 && N({}).opFundo === 14 && N({}).fonte === 'sistema' && N({}).fonteEm === 'valores' && N({}).tom === 'padrao', S34(N({})));
+    t('45b: sem nada guardado o padrão é o MESMO em qualquer aparelho — imagens ligadas (topo e fundo), topo 70, fundo 14, fonte Outfit (padrão desde 05/12, time de design + QA), só valores e títulos, tom padrão',
+      S34(N(undefined)) === S34(N({})) && S34(N(null)) === S34(N({})) && N({}).imagens === true && N({}).topo === true && N({}).fundo === true && N({}).opTopo === 70 && N({}).opFundo === 14 && N({}).fonte === 'outfit' && N({}).fonteEm === 'valores' && N({}).tom === 'padrao', S34(N({})));
     const ruim = N({ opTopo: 500, opFundo: -3, fonte: 'comic-sans', tom: 'verde', fonteEm: 'x', imagens: false, arte: { 'pokemon:topo': 'floresta-sol', 'xx:topo': 'a', 'pokemon:lateral': 'b', 'onepiece:fundo': 5 } });
     t('45b: valores absurdos são corrigidos (intensidade do topo 500 vira 100, o fundo -3 vira 0, fonte/tom desconhecidos voltam ao padrão), "imagens: false" é respeitado e escolhas de jogo ou espaço que não existem são descartadas',
-      ruim.opTopo === 100 && ruim.opFundo === 0 && ruim.fonte === 'sistema' && ruim.tom === 'padrao' && ruim.fonteEm === 'valores' && ruim.imagens === false && S34(ruim.arte) === '{"pokemon:topo":"floresta-sol"}', S34(ruim));
+      ruim.opTopo === 100 && ruim.opFundo === 0 && ruim.fonte === 'outfit' && ruim.tom === 'padrao' && ruim.fonteEm === 'valores' && ruim.imagens === false && S34(ruim.arte) === '{"pokemon:topo":"floresta-sol"}', S34(ruim));
     t('45b: intensidade fora da faixa: topo mínimo 10, fundo máximo 40; texto numérico é aceito', N({ opTopo: 2 }).opTopo === 10 && N({ opFundo: 99 }).opFundo === 40 && N({ opTopo: '55' }).opTopo === 55, S34([N({ opTopo: 2 }).opTopo, N({ opFundo: 99 }).opFundo, N({ opTopo: '55' }).opTopo]));
     const est = N({});
     const pk = CSS(est, 'pokemon', false), op = CSS(est, 'onepiece', false), db = CSS(est, 'dragonball', false), yg = CSS(est, 'yugioh', false), ge = CSS(est, 'geral', false);
@@ -6964,8 +6988,9 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       !!op.topo && op.topo.url === 'temas/onepiece-going-merry.webp' && !!op.fundo && op.fundo.url === 'temas/onepiece-nami-corpo.webp' && op.ink === '#0F4452', S34([op.topo, op.fundo]));
     t('45b: Dragon Ball (padrão): topo e fundo = Shenlong e Goku (a versão SEM as esferas, a que o Felype escolheu)',
       !!db.topo && db.topo.tipo === 'mascara' && db.topo.url === 'temas/dragonball-shenlong.webp' && !!db.fundo && db.fundo.url === 'temas/dragonball-shenlong.webp' && db.ink === '#2A2F66', S34([db.topo, db.fundo]));
-    t('45b: Yu-Gi-Oh! e a visão geral ficam com o "meu desenho" (SVG) no topo e SEM fundo até chegarem as imagens',
-      yg.topo && yg.topo.tipo === 'svg' && yg.topo.url === 'temas/meu-yugioh.svg' && !yg.fundo && ge.topo && ge.topo.url === 'temas/meu-geral.svg' && !ge.fundo, S34([yg, ge]));
+    /* [05/12] o Yu-Gi-Oh! ganhou arte original ("Relicário", time de design): topo e fundo = ela; só a visão geral segue com o desenho SVG e sem fundo */
+    t('45b: Yu-Gi-Oh! (padrão): topo e fundo = Relicário; a visão geral fica com o "meu desenho" (SVG) no topo e SEM fundo',
+      yg.topo && yg.topo.tipo === 'mascara' && yg.topo.url === 'temas/yugioh-relicario.webp' && !!yg.fundo && yg.fundo.url === 'temas/yugioh-relicario.webp' && ge.topo && ge.topo.url === 'temas/meu-geral.svg' && !ge.fundo, S34([yg, ge]));
     const off = N({ imagens: false }), semTopo = N({ topo: false }), semFundo = N({ fundo: false });
     t('45b: "Mostrar imagens" desligado tira topo E fundo de TODOS os jogos', ['pokemon', 'onepiece', 'dragonball', 'yugioh', 'geral'].every(k => { const c = CSS(off, k, false); return !c.topo && !c.fundo; }), S34(CSS(off, 'pokemon', false)));
     t('45b: desligar só o topo deixa o fundo, e desligar só o fundo deixa o topo', !CSS(semTopo, 'pokemon', false).topo && !!CSS(semTopo, 'pokemon', false).fundo && !!CSS(semFundo, 'pokemon', false).topo && !CSS(semFundo, 'pokemon', false).fundo, '');
@@ -6993,7 +7018,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
 
   await bloco45('d', () => {
     const E = A('aparEscolha'), N = A('aparNorm');
-    t('45d: sem escolha guardada vale o padrão de cada jogo', E(N({}), 'pokemon', 'topo') === 'mew-arejado' && E(N({}), 'pokemon', 'fundo') === 'floresta-sol' && E(N({}), 'yugioh', 'fundo') === '' && E(N({}), 'dragonball', 'fundo') === 'shenlong', S34([E(N({}), 'pokemon', 'topo'), E(N({}), 'yugioh', 'fundo')]));
+    t('45d: sem escolha guardada vale o padrão de cada jogo', E(N({}), 'pokemon', 'topo') === 'mew-arejado' && E(N({}), 'pokemon', 'fundo') === 'floresta-sol' && E(N({}), 'yugioh', 'fundo') === 'relicario' && E(N({}), 'dragonball', 'fundo') === 'shenlong', S34([E(N({}), 'pokemon', 'topo'), E(N({}), 'yugioh', 'fundo')]));
     t('45d: a pessoa pode escolher "Nenhuma" (texto vazio) — e isso é diferente de não ter escolhido', E(N({ arte: { 'pokemon:fundo': '' } }), 'pokemon', 'fundo') === '' && E(N({}), 'pokemon', 'fundo') === 'floresta-sol', '');
     t('45d: escolha de imagem que não existe mais no tema volta ao padrão em vez de quebrar a tela', E({ arte: { 'pokemon:topo': 'imagem-apagada' } }, 'pokemon', 'topo') === 'mew-arejado', E({ arte: { 'pokemon:topo': 'imagem-apagada' } }, 'pokemon', 'topo'));
     t('45d: a escolha é POR JOGO e POR ESPAÇO (topo e fundo são independentes)', E(N({ arte: { 'pokemon:topo': 'mew-denso' } }), 'pokemon', 'topo') === 'mew-denso' && E(N({ arte: { 'pokemon:topo': 'mew-denso' } }), 'pokemon', 'fundo') === 'floresta-sol' && E(N({ arte: { 'pokemon:topo': 'mew-denso' } }), 'onepiece', 'topo') === 'going-merry', '');
@@ -7014,7 +7039,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       A('aparSel')('fonte', 'manrope'); A('aparSel')('tom', 'quente'); A('aparSel')('fonteEm', 'app');
       t('45e: fonte, "aplicar em" e tom do fundo gravam', g('APAR').fonte === 'manrope' && g('APAR').tom === 'quente' && g('APAR').fonteEm === 'app' && lido().fonte === 'manrope', S34(lido()));
       A('aparSel')('fonte', 'comic-sans');
-      t('45e: fonte que não existe é recusada (volta ao sistema), não quebra a tela', g('APAR').fonte === 'sistema', g('APAR').fonte);
+      t('45e: fonte que não existe é recusada (volta ao padrão, a Outfit), não quebra a tela', g('APAR').fonte === 'outfit', g('APAR').fonte);
       A('aparEsc')('pokemon', 'topo', 'mew-denso'); A('aparEsc')('pokemon', 'fundo', '');
       const c = A('aparenciaCSS')(g('APAR'), 'pokemon', false);
       t('45e: trocar a imagem de um jogo muda só aquele jogo e espaço (topo = Mew denso, fundo = nenhuma)', c.topo.url === 'temas/pokemon-mew-denso.webp' && !c.fundo && lido().arte['pokemon:topo'] === 'mew-denso' && lido().arte['pokemon:fundo'] === '', S34([c.topo, c.fundo, lido().arte]));
@@ -7023,7 +7048,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       A('aparNum')('opFundo', 33);
       t('45e: arrastar o controle de intensidade grava o valor sem precisar redesenhar o app', g('APAR').opFundo === 33 && lido().opFundo === 33, S34(lido()));
       A('aparNum')('fonte', 'x');
-      t('45e: o controle de intensidade só aceita as duas intensidades (não grava outro campo por engano)', g('APAR').fonte === 'sistema', g('APAR').fonte);
+      t('45e: o controle de intensidade só aceita as duas intensidades (não grava outro campo por engano)', g('APAR').fonte === 'outfit', g('APAR').fonte);
       A('aparReset')();
       t('45e: "Restaurar o padrão" volta TUDO ao padrão e grava', S34(g('APAR')) === S34(A('aparNorm')({})) && S34(lido()) === S34(A('aparNorm')({})), S34([g('APAR'), lido()]));
     } finally { volta(); }
@@ -7067,7 +7092,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       setg('APAR', A('aparNorm')({})); setg('tela', 'painel');
       setg('relJogo', 'Pokémon'); const h = A('temaTopoHTML')();
       t('45g: o Painel do Pokémon traz a faixa do tema com a arte padrão (máscara) e o nome do jogo', h.includes('class="temaTopo" data-tema="pokemon"') && h.includes('temas/pokemon-mew-arejado.webp') && h.includes('>Pokémon<') && h.includes('opacity:0.7'), h.slice(0, 300));
-      setg('relJogo', 'Yu-Gi-Oh'); const hd = A('temaTopoHTML')();
+      setg('relJogo', 'Yu-Gi-Oh'); setg('APAR', A('aparNorm')({ arte: { 'yugioh:topo': 'meu' } })); const hd = A('temaTopoHTML')(); setg('APAR', A('aparNorm')({}));
       t('45g: o Painel do Yu-Gi-Oh! usa o "meu desenho" como imagem (SVG) com a opacidade escolhida', hd.includes('data-tema="yugioh"') && hd.includes('<img class="arte svg" src="temas/meu-yugioh.svg"') && hd.includes('opacity:0.7'), hd.slice(0, 300));
       setg('relJogo', 'Dragon Ball'); const hdb = A('temaTopoHTML')();
       t('45g: o Painel do Dragon Ball traz o Shenlong (máscara) e o nome do jogo', hdb.includes('data-tema="dragonball"') && hdb.includes('temas/dragonball-shenlong.webp') && hdb.includes('>Dragon Ball<'), hdb.slice(0, 200));
@@ -7090,17 +7115,20 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       d.body = Object.assign({}, orig.body, { classList: { toggle: (c, on) => { fake.cls[c] = !!on; }, add: c => { fake.cls[c] = true; }, remove: c => { fake.cls[c] = false; } }, insertBefore: el => { fake.camada = el; }, firstChild: null });
       d.createElement = () => ({ style: { cssText: '' }, remove() { fake.camada = null; } });
       d.getElementById = id => (id === 'temaFundo' ? fake.camada : orig.geb(id));
-      setg('tela', 'painel'); setg('relJogo', 'Pokémon'); setg('APAR', A('aparNorm')({}));
+      setg('tela', 'painel'); setg('relJogo', 'Pokémon'); setg('APAR', A('aparNorm')({ fonte: 'sistema', fonteV: 2 }));
       A('aplicaAparencia')();
       t('45h: aplicar o tema do Pokémon põe a cor do jogo na raiz da página', fake.vars['--tema-ink'] === '#1D3470' && fake.vars['--tema-ac'] === '#2B4EA2', S34(fake.vars));
       t('45h: cria a camada de fundo com a imagem certa e a intensidade escolhida, e liga a marca de "fundo com tema" no corpo', !!fake.camada && fake.camada.style.cssText.includes('temas/pokemon-floresta-sol.webp') && fake.camada.style.cssText.includes('opacity:0.14') && fake.cls.comFundoTema === true, fake.camada && fake.camada.style.cssText.slice(0, 160));
+      /* [2ª leva 05/12] migração da letra: aparelho que gravou antes (sem fonteV) e ficou na "sistema" (o padrão de então) passa a Outfit UMA vez; quem escolher "sistema" depois (fonteV:2) fica com ela; quem tinha escolhido outra letra mantém */
+      t('45h-letra: gravação antiga com "sistema" vira Outfit; "sistema" escolhida depois da troca fica; Manrope escolhida antes fica',
+        A('aparNorm')({ fonte: 'sistema' }).fonte === 'outfit' && A('aparNorm')({ fonte: 'sistema', fonteV: 2 }).fonte === 'sistema' && A('aparNorm')({ fonte: 'manrope' }).fonte === 'manrope' && A('aparNorm')(A('aparNorm')({ fonte: 'sistema' })).fonte === 'outfit', '');
       t('45h: com a fonte do sistema nenhuma marca de fonte é ligada', fake.cls.fonteApp === false && fake.cls.fonteVal === false && fake.vars['--fonte'] && /apple-system/.test(fake.vars['--fonte']), S34([fake.cls, fake.vars['--fonte']]));
       setg('APAR', A('aparNorm')({ fonte: 'outfit', fonteEm: 'valores', tom: 'frio' })); A('aplicaAparencia')();
       t('45h: fonte nova em "só valores e títulos" liga fonteVal; o tom frio põe o fundo azulado', fake.cls.fonteVal === true && fake.cls.fonteApp === false && /Outfit/.test(fake.vars['--fonte']) && fake.vars['--bg'] === '#EEF3FA', S34([fake.cls, fake.vars]));
       setg('APAR', A('aparNorm')({ fonte: 'outfit', fonteEm: 'app' })); A('aplicaAparencia')();
       t('45h: "o app inteiro" liga fonteApp (e desliga fonteVal), e o tom padrão tira o fundo forçado', fake.cls.fonteApp === true && fake.cls.fonteVal === false && !('--bg' in fake.vars), S34([fake.cls, fake.vars]));
-      setg('relJogo', 'Yu-Gi-Oh'); setg('APAR', A('aparNorm')({})); A('aplicaAparencia')();
-      t('45h: jogo sem imagem de fundo (Yu-Gi-Oh!) remove a camada e a marca do corpo', fake.camada === null && fake.cls.comFundoTema === false, S34(fake.cls));
+      setg('relJogo', 'Yu-Gi-Oh'); setg('APAR', A('aparNorm')({ arte: { 'yugioh:fundo': '' } })); A('aplicaAparencia')();
+      t('45h: jogo sem imagem de fundo (Yu-Gi-Oh! com fundo "Nenhuma") remove a camada e a marca do corpo', fake.camada === null && fake.cls.comFundoTema === false, S34(fake.cls));
       setg('relJogo', 'Pokémon'); setg('APAR', A('aparNorm')({ imagens: false })); A('aplicaAparencia')();
       t('45h: "Mostrar imagens" desligado: nenhuma camada, nenhuma marca', fake.camada === null && fake.cls.comFundoTema === false, S34(fake.cls));
     } finally { d.documentElement = orig.de; d.body = orig.body; d.createElement = orig.ce; d.getElementById = orig.geb; setg('relJogo', ''); volta(); }
@@ -7153,10 +7181,60 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       const nb = (re, s) => (s.match(re) || []).length;
       const telas = { painel: 'Painel', consultar: 'Consultar', contas: 'Fluxo de caixa', estoque: 'Fluxo de estoque', relatorios: 'Relatório', lancar: 'Lançar', simular: 'Simular' };
       Object.keys(telas).forEach(tl => {
-        setg('tela', tl); const h = A('temaTopoHTML')(), alt = tl === 'painel' ? 170 : 120;
+        setg('tela', tl); const h = A('temaTopoHTML')(), alt = tl === 'painel' ? 96 : 40; /* [1ª leva 05/12, P7] Painel 96 px; telas de trabalho = faixa de 40 px fechada */
         t('45j: a testada aparece na tela "' + telas[tl] + '", com o nome da tela ("tela: Consultar": texto MAIS LONGO que o do menu de baixo, para o clique por texto cair no menu e não na testada), ' + alt + ' px de altura e, com o PADRÃO ligado, só 2 bolinhas (A = padrão, ✥ = editar) e a engrenagem ⚙',
           h.includes('class="temaTopo"') && h.includes('style="height:' + alt + 'px"') && h.includes('>tela: ' + telas[tl] + '<') && nb(/class="ttb/g, h) === 2 && /class="ttb on"[^>]*onclick="aparPadrao\(\)"/.test(h) && /class="ttb"[^>]*onclick="abrirEnquadrar\(\)">✥</.test(h) && h.includes('onclick="abrirAparencia()"') && !h.includes('class="ttGrade"'), h.slice(0, 160));
       });
+      /* [1ª leva 05/12, P7] fora do Painel a faixa nasce fechada (40 px); tocar no nome abre a faixa inteira (120 px) e mostra ▴; tocar de novo fecha */
+      setg('tela', 'consultar'); setg('temaAberto', false);
+      const hF = A('temaTopoHTML')(); setg('temaAberto', true); const hA = A('temaTopoHTML')(); setg('temaAberto', false);
+      t('45j-P7: faixa fechada tem a classe compacto, 40 px e a seta ▾ que abre; aberta perde o compacto, vai a 120 px e mostra ▴',
+        hF.includes('class="temaBloco compacto"') && hF.includes('height:40px') && /class="ttNome" onclick="temaAbre\(\)"/.test(hF) && hF.includes('>▾<')
+        && !hA.includes('compacto') && hA.includes('height:120px') && hA.includes('>▴<'), hF.slice(0, 200));
+      setg('tela', 'painel'); const hP = A('temaTopoHTML')();
+      t('45j-P7: no Painel não há seta nem toque no nome (o cartão fica sempre aberto) e ele leva a classe noPainel', hP.includes('temaBloco noPainel') && !hP.includes('ttSeta') && !hP.includes('temaAbre'), hP.slice(0, 160));
+      /* [2ª leva 05/12, P5] ACHAR ITEM: procura em todo o histórico de compras e agrupa pela situação de hoje (estoque, coleção, a caminho, vendido, aberto) */
+      {
+        const movsAntes = vm.runInContext('movs', ctx); const excAntes = vm.runInContext('excluidos', ctx);
+        setg('excluidos', {});
+        setg('movs', [
+          { id: 'A1', tipo: 'COMPRA', data: '2025-01-05', jogo: 'Pokémon', cat: 'Carta avulsa', codigo: 'Charizard 4/102', colecao: 'Base', qtd: 1, valor: 50, situacao: 'Em estoque', contraparte: 'João' },
+          { id: 'A2', tipo: 'COMPRA', data: '2026-11-20', jogo: 'Pokémon', cat: 'ETB', desc: 'ETB Charizard Chamas Obsidianas', colecao: 'Obsidian', qtd: 2, valor: 600, situacao: 'Pedido' },
+          { id: 'A3', tipo: 'COMPRA', data: '2026-03-01', jogo: 'Pokémon', cat: 'Carta avulsa', codigo: 'Charizard ex 125/197', colecao: 'Obsidian', qtd: 1, valor: 80, situacao: 'Vendido' },
+          { id: 'A4', tipo: 'COMPRA', data: '2026-02-01', jogo: 'Pokémon', cat: 'Booster', desc: 'Booster Charizard', qtd: 1, valor: 30, destino: 'Coleção' },
+          { id: 'A5', tipo: 'VENDA', data: '2026-03-02', jogo: 'Pokémon', desc: 'Charizard ex', valor: 120 },
+          { id: 'A6', tipo: 'COMPRA', data: '2026-02-02', jogo: 'Pokémon', cat: 'Carta avulsa', codigo: 'Charizard 4/102', qtd: 1, valor: 40, situacao: 'Em estoque' }]);
+        setg('excluidos', { A6: 1 });
+        const gA = A('acharItens')('charizard');
+        const rot = gA.map(x => x.rot + ':' + x.itens.map(m => m.id).join(','));
+        t('P5 achar: "charizard" acha nas 4 situações, inclusive o de 2025 (fora de qualquer período), em grupos na ordem estoque → coleção → a caminho → vendidos; a VENDA e o excluído ficam de fora',
+          JSON.stringify(rot) === JSON.stringify(['No estoque:A1', 'Na coleção:A4', 'A caminho:A2', 'Vendidos:A3']), JSON.stringify(rot));
+        t('P5 achar: todas as palavras, sem acento e sem caixa ("obsidian CHAMAS" acha só o ETB)', JSON.stringify(A('acharItens')('obsidian CHAMAS').map(x => x.itens.map(m => m.id))) === JSON.stringify([['A2']]), '');
+        t('P5 achar: pelo fornecedor ("joão" sem acento também) e texto vazio devolve nada', A('acharItens')('joao').length === 1 && A('acharItens')('   ').length === 0, '');
+        /* [2ª leva 05/12, P3] tabela do PC: 1 linha por compra, custo e vale por unidade, total no rodapé, ordena pela coluna */
+        setg('excluidos', {}); setg('consTabOrd', { k: 'qtd', d: -1 });
+        const htab = A('tabelaItensHTML')(g('movs').filter(m => m.tipo === 'COMPRA'));
+        const ordemIds = (htab.match(/verMov\('(A\d)'/g) || []).map(x => x.slice(8, 10));
+        t('P3 tabela: 1 linha por compra (a venda fica fora), ordenada pela Qtd (maior primeiro), custo/un do ETB = R$ 300,00 e o rodapé soma 6 unidades',
+          ordemIds.length === 5 && ordemIds[0] === 'A2' && htab.includes('R$ 300,00') && /<tfoot[^>]*><tr><td colspan="4">5 linhas · total<\/td><td class="num">6<\/td>/.test(htab) && htab.includes('aria-sort="descending"'), JSON.stringify(ordemIds));
+        setg('consTabOrd', { k: 'data', d: -1 });
+        /* [2ª leva 05/12] COMO USAR: regras do roteiro (03.1 seção 3.11) — frase curta, data de versão, toda tela do menu e do Lançar com passo a passo OU na lista que só pode diminuir */
+        {
+          const TOUR = g('TOUR'), SEM = g('TOUR_SEM'), ruins = [];
+          Object.keys(TOUR).forEach(k => { const ps = TOUR[k];
+            if (ps.length < (k === 'ficha' ? 3 : 4) || ps.length > 7) ruins.push(k + ': ' + ps.length + ' passos');
+            ps.forEach(pp => { if (pp.frase.length > 70 || pp.frase.split(/\s+/).length > 12) ruins.push(k + ' frase longa: ' + pp.frase);
+              if (pp.mais && pp.mais.length > 220) ruins.push(k + ' "ver mais" longo: ' + pp.nome);
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(pp.desde)) ruins.push(k + ' desde: ' + pp.desde); }); });
+          const telas = ['painel', 'consultar', 'contas', 'estoque', 'relatorios', 'simular', 'comprei', 'vendi', 'troquei', 'colecao', 'despesa', 'abrir', 'ficha'];
+          telas.forEach(k => { if (!TOUR[k] && SEM.indexOf(k) < 0) ruins.push('sem passo a passo e fora da lista: ' + k); });
+          t('Como usar: frases até 70 letras / 12 palavras, "ver mais" até 220, 4 a 7 passos (ficha 3+), toda tela coberta ou na lista que só diminui (hoje 7)', ruins.length === 0 && SEM.length <= 7, JSON.stringify(ruins));
+          setg('tela', 'lancar'); setg('tipoSel', 'COMPRA'); const k1 = A('telaTour')(); setg('tipoSel', 'VENDA'); const k2 = A('telaTour')(); setg('tela', 'painel'); const k3 = A('telaTour')();
+          t('Como usar: telaTour traduz o Lançar (Comprei → comprei, Vendi → vendi) e as telas do menu', k1 === 'comprei' && k2 === 'vendi' && k3 === 'painel', [k1, k2, k3].join(','));
+          setg('tipoSel', 'COMPRA');
+        }
+        setg('movs', movsAntes); setg('excluidos', excAntes);
+      }
       setg('tela', 'painel');
       const h0 = A('temaTopoHTML')();
       t('45j: com o padrão ligado a legenda diz "Padrão ligado: o tema segue o jogo filtrado" e a grade de jogos NÃO aparece', h0.includes('<span class="ttModo">Padrão ligado: o tema segue o jogo filtrado</span>') && !h0.includes('ttGrade'), h0.slice(-200));
@@ -7210,7 +7288,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       t('45k: a folha de enquadramento do TOPO tem os 3 controles (esquerda/direita, cima/baixo, zoom) e as abas; o "Voltar ao original" existe mas ESCONDIDO, porque o topo está no original (desfeito acima)', ['id="aparaj_x"', 'id="aparaj_y"', 'id="aparaj_z"', '>Topo<', '>Fundo<'].every(x => cap.includes(x)) && /id="aparAjVoltar" style="display:none"/.test(cap), cap.slice(0, 80));
       A('abrirEnquadrar')('fundo');
       t('45k: a folha do FUNDO não tem zoom (só esquerda/direita e cima/baixo) e, como o fundo TEM ajuste guardado, mostra "Voltar ao original"', cap.includes('id="aparaj_x"') && cap.includes('id="aparaj_y"') && !cap.includes('id="aparaj_z"') && /id="aparAjVoltar" style=""/.test(cap), '');
-      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh' })); A('abrirEnquadrar')('topo');
+      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh', arte: { 'yugioh:topo': 'meu', 'yugioh:fundo': '' } })); A('abrirEnquadrar')('topo');
       t('45k: com o "meu desenho" (SVG) a folha avisa que o enquadramento é fixo e não mostra controles', cap.includes('enquadramento dele é fixo') && !cap.includes('id="aparaj_x"'), cap.slice(0, 120));
     } finally { ctx.document.body.insertAdjacentHTML = ins; volta(); }
   });
@@ -7525,7 +7603,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       t('46j: com imagem sua no topo a folha mostra o nome dela e os 3 controles de enquadramento (imagem sua não é "fixa" como o SVG)', /Imagem do topo: <b>Mew meu<\/b>/.test(cap) && cap.includes('id="aparaj_x"') && cap.includes('id="aparaj_z"') && !cap.includes('enquadramento dele é fixo'), '');
       setg('APAR', N({ arte: { 'pokemon:topo': 'u:b2' } })); A('abrirEnquadrar')('topo');
       t('46j: o nome com HTML na folha também sai escapado', !/<b>Retrato<\/b>/.test(cap) && /&lt;b&gt;Retrato&lt;\/b&gt;/.test(cap), '');
-      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh' })); A('abrirEnquadrar')('topo');
+      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh', arte: { 'yugioh:topo': 'meu', 'yugioh:fundo': '' } })); A('abrirEnquadrar')('topo');
       t('46j: no "meu desenho" (SVG) o enquadramento segue fixo, mas a intensidade e a escolha de imagem própria continuam disponíveis (é por aí que o Yu-Gi-Oh! ganha imagem)', cap.includes('enquadramento dele é fixo') && /id="apar_opTopo"/.test(cap) && /\+ Usar uma imagem minha/.test(cap), '');
       A('aparNum')('opTopo', 40);
       t('46j: mexer na intensidade da folha grava no aparelho (40%)', g('APAR').opTopo === 40, String(g('APAR').opTopo));
@@ -8007,7 +8085,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       A('aparNum')('trPainel', 500);
       t('47g: o valor é preso em 80 (500 vira 80)', g('APAR').trPainel === 80 && fake.vars['--caixa'] === '20%', S34(g('APAR').trPainel));
       A('aparNum')('fonte', 'x');
-      t('47g: o controle de intensidade/transparência só aceita os 4 campos conhecidos', g('APAR').fonte === 'sistema', g('APAR').fonte);
+      t('47g: o controle de intensidade/transparência só aceita os 4 campos conhecidos', g('APAR').fonte === 'outfit', g('APAR').fonte);
       /* os controles na tela */
       d.documentElement = orig.de; d.body = orig.body; d.createElement = orig.ce; d.getElementById = orig.geb;
       let cap = ''; ctx.document.body.insertAdjacentHTML = (p, h) => { cap = h; };
@@ -8151,7 +8229,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       t('47j: com "Mostrar imagens" desligado a folha avisa que as imagens estão desligadas', /Está desligado: as imagens/.test(cap) && !/id="aparaj_x"/.test(cap), '');
       setg('APAR', N({})); A('abrirEnquadrar')('topo');
       t('47j: no Pokémon (tem imagem de fundo) a folha traz as Caixas translúcidas', /id="apar_trPainel"/.test(cap) && !/sem imagem de fundo agora/.test(cap), '');
-      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh' })); A('abrirEnquadrar')('topo');
+      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh', arte: { 'yugioh:topo': 'meu', 'yugioh:fundo': '' } })); A('abrirEnquadrar')('topo');
       t('47j: no Yu-Gi-Oh! (sem imagem de fundo) a folha NÃO mostra o controle de caixas, só explica por quê', !/id="apar_trPainel"/.test(cap) && /sem imagem de fundo agora/.test(cap), '');
       setg('APAR', N({ jogos: L47, temaModo: 'fixo', temaFixo: 'xlorc1' })); A('abrirEnquadrar')('fundo');
       t('47j: o mesmo num jogo criado sem imagem', !/id="apar_trPainel"/.test(cap) && /sem imagem de fundo agora/.test(cap), '');
@@ -8181,12 +8259,12 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       t('47k: mexer no zoom na folha faz o "Voltar ao original" aparecer na hora (antes só aparecia se a folha fosse fechada e reaberta)', el.style.display === '' && g('APAR').aj['pokemon:topo'].z === 160, S34([el.style.display, g('APAR').aj]));
       ctx.document.getElementById = geb;
       /* L5: sem controle de ajuste (meu desenho SVG, sem imagem, desligado) não há botão de voltar */
-      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh', aj: { 'yugioh:topo': { x: 5, y: 0, z: 100 } } })); A('abrirEnquadrar')('topo');
+      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh', arte: { 'yugioh:topo': 'meu', 'yugioh:fundo': '' }, aj: { 'yugioh:topo': { x: 5, y: 0, z: 100 } } })); A('abrirEnquadrar')('topo');
       t('47k: no "meu desenho" (SVG) não há "Voltar ao original", mesmo que haja ajuste guardado de antes (nenhum controle ajusta ali)', !/aparAjVoltar/.test(cap), '');
       /* L1: o texto do aviso diz o motivo verdadeiro */
       setg('APAR', N({ fundo: false })); A('abrirEnquadrar')('topo');
       t('47k: com o fundo das telas desligado, o aviso das caixas diz que o FUNDO está desligado (não que o Pokémon está sem imagem)', /o fundo das telas está desligado, então não há o que aparecer/.test(cap) && !/sem imagem de fundo agora/.test(cap), '');
-      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh' })); A('abrirEnquadrar')('topo');
+      setg('APAR', N({ temaModo: 'fixo', temaFixo: 'yugioh', arte: { 'yugioh:topo': 'meu', 'yugioh:fundo': '' } })); A('abrirEnquadrar')('topo');
       t('47k: ...e no Yu-Gi-Oh! (ligado, sem imagem de fundo) diz que o tema está sem imagem de fundo', /este tema está sem imagem de fundo agora/.test(cap), '');
       /* M3: a migração decide POR ESPAÇO; imagem e enquadramento vêm da mesma origem */
       const MJ = { xa: { nome: 'Pokémon Pocket', letra: 'P', cor: '#112233' } };
@@ -8595,14 +8673,14 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       try {
         M().push(compra34('c1', { colecao: 'Ninja Spinner' }), compra34('c2', { colecao: 'Caos Ascendente' }), compra34('c3', { colecao: 'Pitch black' }));
         setg('tela', 'consultar'); setg('consJogo', 'todos'); setg('consCol', ''); setg('consMenu', false); setg('consF', 'tudo');
-        const busca = q => { setg('consQ', q); setg('consFOpen', false); const h = A('vConsultar')(); return ['Ninja Spinner', 'Caos Ascendente', 'Pitch black'].filter(x => h.indexOf(' ' + x + ' · ') >= 0).join('|'); };
+        const busca = q => { setg('consQ', q); setg('consFOpen', false); const h = A('vConsultar')(); return ['Ninja Spinner', 'Caos Ascendente', 'Pitch black'].filter(x => h.indexOf(' ' + x + ' · ') >= 0 || h.indexOf('>' + x + ' · ') >= 0).join('|'); };
         t('48n: na Consulta, buscar pelo TÍTULO da coleção acha as traduções do mesmo set ("greninja" → Ninja Spinner e Caos Ascendente; "DARKRAI" → Pitch black), sem ligar para maiúscula',
           busca('greninja') === 'Ninja Spinner|Caos Ascendente' && busca('DARKRAI') === 'Pitch black' && busca('rayquaza') === '', S34([busca('greninja'), busca('DARKRAI'), busca('rayquaza')]));
         t('48n: a busca pelo nome da coleção continua achando ("ninja spinner" → só o Ninja Spinner) e sem busca aparecem os três', busca('ninja spinner') === 'Ninja Spinner' && busca('') === 'Ninja Spinner|Caos Ascendente|Pitch black', S34([busca('ninja spinner'), busca('')]));
         setg('jogos', ['Pokémon', 'One Piece']); setg('colsJ', { 'Pokémon': COLS48.slice(), 'One Piece': ['Ninja Spinner'] });
         setg('colsG', Object.assign(JSON.parse(JSON.stringify(G48)), { 'One Piece': { 'Ninja Spinner': '{"t":"Luffy"}' } }));
         M().push(compra34('c9', { colecao: 'Ninja Spinner', jogo: 'One Piece', cat: 'Booster Box' }));
-        const linhasNinja = q => { setg('consQ', q); setg('consFOpen', false); const h = A('vConsultar')(); return h.split(' Ninja Spinner · ').length - 1; };
+        const linhasNinja = q => { setg('consQ', q); setg('consFOpen', false); const h = A('vConsultar')(); return h.split(/[ >]Ninja Spinner · /).length - 1; };
         t('48n: o título da busca é o do JOGO do lançamento — duas coleções de mesmo nome em jogos diferentes não trocam de título ("greninja" acha só a do Pokémon; "luffy" só a do One Piece)', linhasNinja('greninja') === 1 && linhasNinja('luffy') === 1, S34([linhasNinja('greninja'), linhasNinja('luffy')]));
         setg('jogos', ['Pokémon']); setg('colsJ', { 'Pokémon': COLS48.slice() });
         setg('colsG', {});

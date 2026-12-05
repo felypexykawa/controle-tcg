@@ -485,11 +485,11 @@ nucleo('voltar-perde-emprestimo', "_perEmprestado=('perEmp' in s)?s.perEmp:null;
 nucleo('irconsultar-nao-devolve-periodo', "shift();devolvePeriodo();tela='consultar';consMenu=true;", "shift();tela='consultar';consMenu=true;")
 nucleo('setper-mantem-emprestimo', "function setPer(k){_perEmprestado=null;perSel=k;", "function setPer(k){perSel=k;")
 nucleo('vermov-zera-periodo-do-app', "  emprestaPeriodo('');expandId=id;", "  perDe='';perAte='';perSel='tudo';expandId=id;")
-nucleo('aviso-periodo-emprestado-some', "(_perEmprestado?'Tudo só nesta tela'+", "(false?'Tudo só nesta tela'+")
+nucleo('aviso-periodo-emprestado-some', ":_perEmprestado?'Tudo só nesta tela'+", ":false?'Tudo só nesta tela'+")   # [05/12] reapontado: as abas de situação dizem "hoje" antes
 # ---- v2.6d, rodada 7 de superficie: "Tudo só nesta tela", motivo so na aba que o toque abriu, barra sem o parentese repetido, mensagem
 # do vazio na aba Despesas, nome da soma e lado da diferenca no limite ----
 nucleo('aviso-motivo-em-outra-aba', "_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?", "_perEmprestado.motivo&&!consMenu?")
-nucleo('barra-repete-parentese', "${_perEmprestado?' · período Tudo':''}", "${_perEmprestado?' · período Tudo ('+_perEmprestado.motivo+' é o de hoje)':''}")
+nucleo('barra-repete-parentese', "${(_perEmprestado&&!consSituacao)?' · período Tudo':''}", "${(_perEmprestado&&!consSituacao)?' · período Tudo ('+_perEmprestado.motivo+' é o de hoje)':''}")   # [05/12] reapontado
 nucleo('despesa-vazio-sem-explicacao', "const nadaTxt=vazioSoCV.length?", "const nadaTxt=false?")
 # ---- v2.6d, revisor disco r7 M1: saidas do emprestimo (data De e Ate, vinculo dentro da Consulta emprestada, limpar da barra), valor do limite
 # preso e Lucro % e Vale − custo % sem folga ----
@@ -530,9 +530,12 @@ nucleo('menu-mostra-motivo', "_perEmprestado.aba===consF&&!consMenu?", "_perEmpr
 nucleo('vazio-nomeia-so-o-primeiro', "vazioSoCV.map(v=>'\"'+v+'\"').join(', ')", "vazioSoCV.slice(0,1).map(v=>'\"'+v+'\"').join(', ')")
 nucleo('topo-sem-conferencia-que-nao-fecha', "if(_falhaReal.length)lin(", "if(false)lin(")
 nucleo('emprestimo-sem-persel', "perDe='';perAte='';perSel='tudo';}", "perDe='';perAte='';}")
-nucleo('botao-so-nesta-tela-sem-emprestimo', "(_perEmprestado?'Tudo só nesta tela'+(_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''):perRotTxt())", "('Tudo só nesta tela'+(_perEmprestado&&_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''))")
-nucleo('barra-periodo-sem-emprestimo', "${_perEmprestado?' · período Tudo':''}", "${' · período Tudo'}")
-nucleo('segundo-emprestimo-apaga-motivo', "motivo:motivo||'',aba:aba||''};", "motivo:motivo||'',aba:aba||''};else{_perEmprestado.motivo=motivo||'';_perEmprestado.aba=aba||'';}")
+nucleo('botao-so-nesta-tela-sem-emprestimo', ":_perEmprestado?'Tudo só nesta tela'+(_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''):perRotTxt())", ":('Tudo só nesta tela'+(_perEmprestado&&_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':'')))")   # [05/12] reapontado
+nucleo('barra-periodo-sem-emprestimo', "${(_perEmprestado&&!consSituacao)?' · período Tudo':''}", "${' · período Tudo'}")   # [05/12] reapontado
+# [05/12, 1ª leva] APOSENTADA por equivalência: o motivo do empréstimo só nasce para as abas Estoque/Coleção (abrirConsultaPorDim, único chamador com motivo),
+# e essas abas passaram a dizer "hoje" sem o motivo (P1). Sobrescrever o motivo deixou de ter efeito visível — nenhuma tela o mostra mais, então nenhum teste pode pegar.
+# Se o motivo voltar a aparecer em alguma tela, religar esta linha.
+# nucleo('segundo-emprestimo-apaga-motivo', "motivo:motivo||'',aba:aba||''};", "motivo:motivo||'',aba:aba||''};else{_perEmprestado.motivo=motivo||'';_perEmprestado.aba=aba||'';}")
 nucleo('vazio-so-cliente', "[consCol,consCat,consPess].filter(v=>", "[consPess].filter(v=>")
 nucleo('vazio-sem-colecao', "v==='(sem coleção)'||v==='(sem tipo)'", "v==='(sem tipo)'")
 nucleo('vazio-sem-tipo', "||v==='(sem tipo)'||", "||")
@@ -891,7 +894,7 @@ nucleo('ux42-abrivel-aceita-carta', "function ehAbrivel(m){return !!m&&m.cat!=='
 nucleo('ux42-abrirtransf-sem-guarda', "if(!ehAbrivel(m)){toast('Carta avulsa não se abre — não tem nada dentro.');return;}_abrirId=id;", '_abrirId=id;', '42b')
 nucleo('ux42-lista-abrir-sem-filtro', "(sitDe(m)==='Em estoque'||sitDe(m)==='Coleção')&&ehAbrivel(m));}", "(sitDe(m)==='Em estoque'||sitDe(m)==='Coleção'));}", '42b')
 nucleo('ux42-abrir-tela-sem-filtro', 'const dispA=abrivelDisp();', "const dispA=movs.filter(m=>m.tipo==='COMPRA'&&(sitDe(m)==='Em estoque'||sitDe(m)==='Coleção'));", '42b')
-nucleo('ux42-botao-abrir-sempre', '${ehAbrivel(m)?`<button class="x" style="color:var(--purple)" onclick="abrirTransf(\'${m.id}\')">🔓 abrir</button>`:\'\'}', '${true?`<button class="x" style="color:var(--purple)" onclick="abrirTransf(\'${m.id}\')">🔓 abrir</button>`:\'\'}', '42f')
+nucleo('ux42-botao-abrir-sempre', '${ehAbrivel(m)?`<button class="x cont" style="color:var(--purple)" onclick="abrirTransf(\'${m.id}\')">🔓 abrir</button>`:\'\'}', '${true?`<button class="x cont" style="color:var(--purple)" onclick="abrirTransf(\'${m.id}\')">🔓 abrir</button>`:\'\'}', '42f')
 nucleo('ux42-link-direto-some-sem-preco', "if(!(m.codigoUrl||!m.codigo||!pl||ambig||semPrecoLiga))return '';", "if(!(m.codigoUrl||!m.codigo||!pl||ambig))return '';", '42f')
 nucleo('ux42-texto-sem-preco-ausente', "if(!vs.length&&pl.status!=='AMBIGUO'){const inf=", 'if(false){const inf=', '42f')
 nucleo('ux42-pend-sem-botoes-liga', "const acoes=x.motivo==='sem_preco'?[['🔗 colar o link da Liga'", "const acoes=x.motivo==='nunca'?[['🔗 colar o link da Liga'", '42f')
@@ -925,7 +928,7 @@ nucleo('ux43-rotulo-na-despesa', '${(m.tipo===\'COMPRA\'||venda)?`<div style="fo
 nucleo('ux43-sem-valor-atual', "${(m.tipo==='COMPRA'&&['Em estoque','Coleção','Pedido'].includes(sitDe(m)))?(function(){const vm=valorMercadoDe([m]);", '${false?(function(){const vm=valorMercadoDe([m]);', '43c')
 nucleo('ux43-valor-atual-no-vendido', "${(m.tipo==='COMPRA'&&['Em estoque','Coleção','Pedido'].includes(sitDe(m)))?(function(){const vm=valorMercadoDe([m]);", "${(m.tipo==='COMPRA')?(function(){const vm=valorMercadoDe([m]);", '43c')
 nucleo('ux43-valor-atual-sem-fonte', "const fonte=vm.comN?'preço atual da Liga':vm.porUltimo?'último preço visto na Liga':'sem preço da Liga: considero o custo';", "const fonte='';", '43c')
-nucleo('ux43-so-id-nao-isola', 'let ord=consSoId?movs.filter(m=>m.id===consSoId):doTipo.filter(m=>noPer(m.data));', 'let ord=doTipo.filter(m=>noPer(m.data));', '43d')
+nucleo('ux43-so-id-nao-isola', 'let ord=consSoId?movs.filter(m=>m.id===consSoId):((consSituacao||q)?doTipo.slice():doTipo.filter(m=>noPer(m.data)));', 'let ord=((consSituacao||q)?doTipo.slice():doTipo.filter(m=>noPer(m.data)));', '43d')   # [05/12] reapontado
 nucleo('ux43-pendencia-nao-isola', "function abrirCorrigirCodigo(id){_pendVolta=_pendFiltro;consVer='itens';verMov(id,true);}", "function abrirCorrigirCodigo(id){_pendVolta=_pendFiltro;consVer='itens';verMov(id);}", '43d')
 nucleo('ux43-sem-aviso-isolado', 'onclick="consSoId=\'\';render()">mostrando só este item · toque para ver a lista completa ✕', 'onclick="consSoId=\'\';render()">', '43d')
 nucleo('ux43-go-nao-limpa', "function go(t){consSoId='';navHist.push", 'function go(t){navHist.push', '43d')
@@ -1014,7 +1017,7 @@ nucleo('apar45-escuro-sem-tinta', 'ink:escuro?T.inkEsc:T.ink', 'ink:T.ink', '45b
 nucleo('apar45-escuro-op-topo-igual', 'est.opTopo*(escuro?.75:1)', 'est.opTopo*(1)', '45b')
 nucleo('apar45-tom-no-escuro', 'if(!escuro&&tom&&tom.bg)', 'if(tom&&tom.bg)', '45b')
 nucleo('apar45-norm-sem-clamp', 'Math.min(b,Math.max(a,Math.round(v)))', 'Math.round(v)', '45b')
-nucleo('apar45-fonte-invalida-aceita', 'fonte:FONTES.some(f=>f.id===o.fonte)?o.fonte:P.fonte', 'fonte:o.fonte||P.fonte', '45b')
+nucleo('apar45-fonte-invalida-aceita', '(FONTES.some(f=>f.id===o.fonte)?o.fonte:P.fonte)', '(o.fonte||P.fonte)', '45b')   # [05/12] reapontado: migração da letra
 nucleo('apar45-foco-consulta-vaza', "if(tela==='consultar'&&consJogo&&consJogo!=='todos')return consJogo;", "if(consJogo&&consJogo!=='todos')return consJogo;", '45c')
 nucleo('apar45-set-nao-grava', 'aparSalva();aplicaAparencia();render();}\nfunction aparLiga', 'aplicaAparencia();render();}\nfunction aparLiga', '45e')
 nucleo('apar45-modal-fundo-aceita-svg', "slot==='topo'||T.artes[k].arq", 'true', '45f')
@@ -1180,7 +1183,7 @@ nucleo('jogos47-legenda-sem-nome', "'Padrão desligado: tema fixo'+(T?' · '+T.r
 nucleo('jogos47-faixa-sem-letra', "const arte=!c.topo?`<div class=\"ttLetra\"", "const arte=!c.topo?`<div class=\"ttX\"", '47f')
 nucleo('jogos47-faixa-some-sem-imagem', "const alt=aparAltBanner(),c=aparenciaCSS(A,temaAtual(),aparEscuro(),alt);\n", "const alt=aparAltBanner(),c=aparenciaCSS(A,temaAtual(),aparEscuro(),alt);if(!c.topo)return '';\n", '47f')
 nucleo('jogos47-faixa-ignora-imagens-off', "if(!A.imagens||!A.topo)return '';", "if(!A.topo)return '';", '45g 47f')
-nucleo('jogos47-faixa-nome-sem-escape', "<b>${aparH(c.rot)}</b>", "<b>${c.rot}</b>", '47f')
+nucleo('jogos47-faixa-nome-sem-escape', ">${aparH(c.rot)}</b>", ">${c.rot}</b>", '47f')   # [05/12] reapontado: o <b> ganhou atributos
 nucleo('jogos47-grade-letra-sem-escape', "`aparTema('${k}')`,aparH(T.letra));}).join('')", "`aparTema('${k}')`,T.letra);}).join('')", '47f')
 nucleo('jogos47-grade-sem-criados', "+aparChaves(A).map(function(k){const T=aparTemaDe(A,k);return aparBolinha(", "+Object.keys(TEMAS).map(function(k){const T=aparTemaDe(A,k);return aparBolinha(", '47f')
 nucleo('jogos47-bolinha-escura-no-escuro', "function aparCorBolinha(T){return aparEscuro()?T.inkEsc:T.ink;}", "function aparCorBolinha(T){return T.ink;}", '47f')
@@ -1461,8 +1464,8 @@ nucleo('col48n-setinfo-lista-sem-guarda', r'''if(dl)dl.innerHTML=colTitsHTML(j);
 nucleo('col48n-atualiza-sem-venda', r'''['f_col','n_col','r_col','v_col'].forEach(''', r'''['f_col','n_col','r_col'].forEach(''', '48n')
 nucleo('col48n-infoany-vaza-jogo', r'''function infoColAny(c,jogoPref){if(jogoPref&&jogoPref!=='todos')return infoCol(jogoPref,c);''', r'''function infoColAny(c,jogoPref){if(jogoPref&&colsG&&colsG[jogoPref]&&colsG[jogoPref][c]!=null)return infoCol(jogoPref,c);''', '48n')
 nucleo('col48n-infoany-todos-vira-jogo', r'''if(jogoPref&&jogoPref!=='todos')return infoCol(jogoPref,c);''', r'''if(jogoPref)return infoCol(jogoPref,c);''', '48n')
-nucleo('col48n-busca-sem-titulo', r'''m.colecao,infoCol(m.jogo||'Pokémon',m.colecao||'').titulo,m.cat,''', r'''m.colecao,m.cat,''', '48n')
-nucleo('col48n-busca-titulo-de-outro-jogo', r'''infoCol(m.jogo||'Pokémon',m.colecao||'').titulo,m.cat,''', r'''infoColAny(m.colecao||'').titulo,m.cat,''', '48n')
+nucleo('col48n-busca-sem-titulo', r'''semAcento([m.desc,m.codigo,m.colecao,infoCol(m.jogo||'Pokémon',m.colecao||'').titulo,m.cat,''', r'''semAcento([m.desc,m.codigo,m.colecao,m.cat,''', '48n')   # [05/12] reapontado: o Achar repete a mesma lista de campos
+nucleo('col48n-busca-titulo-de-outro-jogo', r'''semAcento([m.desc,m.codigo,m.colecao,infoCol(m.jogo||'Pokémon',m.colecao||'').titulo,m.cat,''', r'''semAcento([m.desc,m.codigo,m.colecao,infoColAny(m.colecao||'').titulo,m.cat,''', '48n')   # [05/12] reapontado
 nucleo('col48n-cat-sem-green-ninja', r''''Mega Greninja','Green Ninja']}''', r''''Mega Greninja']}''', '48n')
 nucleo('col48n-cat-sem-mega-evolucao-com-espaco', r'''['Mega Gard/Lucario',['Mega Evolução','Português']]''', r'''['Mega Gard/Lucario']''', '48n')
 nucleo('col48n-cat-sem-team-rocket', r''',['Glory of Team Rocket','Japonês']''', r'''''', '48n')

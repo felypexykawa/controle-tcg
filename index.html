@@ -7,16 +7,20 @@
 <meta name="theme-color" content="#11161d" media="(prefers-color-scheme: dark)">
 <title>Controle TCG</title>
 <style>
-:root{--navy:#1F3864;--blue:#3a6fc4;--green:#2E7D32;--red:#C0392B;--amber:#B9770E;--purple:#7d3c98;
-  --bg:#F4F5F7;--card:#fff;--card2:#fafbfc;--line:#E3E6EA;--inp:#fff;--inpb:#cfd5dd;--txt:#1c2430;--mut:#6b7480;
+:root{--navy:#1F3864;--blue:#3a6fc4;--green:#2E7D32;--red:#C0392B;--amber:#946008;--purple:#7d3c98;
+  --bg:#F4F5F7;--card:#fff;--card2:#fafbfc;--line:#E3E6EA;--inp:#fff;--inpb:#cfd5dd;--txt:#1c2430;--mut:#5a636e;
   --okbg:#E7F4EA;--nobg:#FBEAEA;--infobg:#EAF1FB;--ink:var(--txt)}
 @media(prefers-color-scheme:dark){:root{--navy:#11161d;--blue:#5b8fe0;--green:#5bc46a;--red:#e8736a;--amber:#e0a93c;--purple:#bd8be0;
   --bg:#0d1117;--card:#161b22;--card2:#1b212b;--line:#2a313c;--inp:#0d1117;--inpb:#384150;--txt:#e6edf3;--mut:#9aa4b2;
-  --okbg:#13241a;--nobg:#2a1718;--infobg:#15233a}}
+  --okbg:#13241a;--nobg:#2a1718;--infobg:#15233a}
+  /* [1ª leva 05/12, C5/C9] no escuro o botão principal (fundo #11161d sobre o cartão #161b22, ~1,05:1) sumia no cartão,
+     e o "Lançar" do cabeçalho tinha texto branco sobre azul claro a 3,26:1: os dois passam a usar o azul que dá 4,94:1 com
+     o texto e 3,5:1 contra o cartão. No claro, cinza secundário e âmbar subiram de 4,34:1 e 3,37:1 para mais de 4,5:1. */
+  .btn:not(.g){background:#3a6fc4}header .htop.main{background:#3a6fc4}body #toast{background:#1f7a33}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:74px;font-size:15px}
 header{background:var(--navy);color:#fff;padding:13px 16px;position:sticky;top:0;z-index:5}
-header h1{font-size:16px;font-weight:600}header .sub{font-size:12px;opacity:.75;margin-top:1px}
+header h1{font-size:16px;font-weight:600;white-space:nowrap}header .sub{font-size:12px;opacity:.75;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header>div[style*='flex:1']{min-width:0} /* [2ª leva 05/12] com o botão Achar o subtítulo quebrava em 2 linhas a 375 */
 .htop{background:rgba(255,255,255,.13);border:none;color:#fff;border-radius:9px;padding:6px 9px;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;line-height:1.1}
 .htop svg{width:19px;height:19px}.htop.main{background:var(--blue)}.htop.on{outline:2px solid rgba(255,255,255,.6)}
 .wrap{padding:14px;max-width:560px;margin:0 auto}
@@ -41,6 +45,68 @@ header h1{font-size:16px;font-weight:600}header .sub{font-size:12px;opacity:.75;
 @supports (background:color-mix(in srgb,red 50%,transparent)){body.comFundoTema :where(.card,.item,.mini):where(:not([style*="sticky"])){background:color-mix(in srgb,var(--card) var(--caixa,90%),transparent)}}
 .aparL{display:flex;align-items:center;gap:6px;cursor:pointer}
 .ttCfg{right:8px}
+/* [2ª leva 05/12] Como usar: botão na faixa do tema (à esquerda do ⚙), balão/folha do passo a passo */
+.ttAjuda{position:absolute;right:46px;top:6px;height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.85);color:#1f4f99;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ttAjuda .q{display:inline-flex;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.ttAjuda.novo::before{content:'';width:8px;height:8px;border-radius:50%;background:#2a5cad}
+.temaBloco.compacto .ttAjuda{top:5px}.ajudaSo{position:relative;height:36px;margin-bottom:8px}.ajudaSo .ttAjuda{right:0;top:2px}
+@media(max-width:639px){.ttAjuda{height:32px}.temaBloco.compacto .ttAjuda{top:4px}}
+#tourCamada{position:fixed;inset:0;z-index:80}
+#tourRecorte{position:fixed;border-radius:10px;box-shadow:0 0 0 3px #fff,0 0 0 4px #1c2430;transition:all .2s;pointer-events:none;display:none}
+.tourV{position:fixed;background:rgba(0,0,0,.55)}
+#tourBalao{position:fixed;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25);padding:16px;z-index:81}
+#tourBalao.solto{width:320px;max-width:calc(100vw - 24px);border-radius:12px}
+#tourBalao.folha{left:0!important;right:0;bottom:0;top:auto;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:45vh;overflow:auto}
+#tourBalao.folha.topo{top:0;bottom:auto;border-radius:0 0 16px 16px}
+.tbTopo{display:flex;align-items:center;gap:8px}.tbTopo b{font-size:14px;flex:1}.tbCont{font-size:13px;color:#1f4f99;font-weight:600}
+.tbX{width:40px;height:40px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--ink);margin:-10px -10px -10px 0}
+.tbFrase{font-size:16px;line-height:1.4;margin-top:6px}.tbMais{margin-top:6px;font-size:14px}.tbVer{color:#1f4f99;text-decoration:underline;cursor:pointer;display:inline-block;padding:8px 0}
+.tbPe{display:flex;justify-content:space-between;margin-top:12px;gap:10px}.tbPe button{min-width:96px;height:40px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+.tbVolta{background:none;border:1.5px solid #2a5cad;color:#1f4f99}.tbVolta:disabled{opacity:.4;cursor:default}.tbProx{background:#2a5cad;border:none;color:#fff}
+#tourBalao button:focus-visible,#tourBalao .tbVer:focus-visible{outline:2px solid #2a5cad;outline-offset:2px}
+@media(max-width:639px){.tbPe button{height:44px}}
+@media(prefers-color-scheme:dark){.tourV{background:rgba(0,0,0,.7)}.tbCont,.tbVer{color:#8fb6f0}.tbVolta{border-color:#8fb6f0;color:#8fb6f0}.tbProx{background:#8fb6f0;color:#0d1117}.ttAjuda{background:rgba(0,0,0,.45);color:#8fb6f0}}
+@media(prefers-reduced-motion:reduce){#tourRecorte{transition:none}}
+/* [2ª leva 05/12, P3] modo tabela do PC */
+.wrap.largo{max-width:1180px}
+.vistaTog{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.vistaTog button{padding:6px 12px;font-size:13px;cursor:pointer;color:var(--blue);background:none;border:none;font-family:inherit}.vistaTog button.on{background:#2a5cad;color:#fff;font-weight:600}
+.tabItens{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:visible}
+.tabItens table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.tabItens th{position:sticky;top:var(--hh,0px);z-index:2;background:var(--card2);text-align:left;font-weight:700;font-size:12px;padding:8px;cursor:pointer;user-select:none;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabItens td{padding:0 8px;height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}
+.tabItens td.num,.tabItens th[style*="right"]{text-align:right}.tabItens .cod{color:var(--mut);font-size:12px}
+.tabItens tbody tr:nth-child(even){background:color-mix(in srgb,var(--card2) 45%,transparent)}.tabItens tbody tr{cursor:pointer}.tabItens tbody tr:hover,.tabItens tbody tr:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.tabItens tfoot td{font-weight:700;background:var(--card2);height:36px}
+/* [2ª leva 05/12, P8] Comprei: o resto mora em "mais detalhes"; o salvar fica preso acima do rodapé, com faixa opaca (sem repetir o C7) */
+.maisDet{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}.maisDet>summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:13px;list-style:none}.maisDet>summary::-webkit-details-marker{display:none}
+.salvaFixo{position:sticky;bottom:62px;z-index:3;background:var(--card);padding:8px 0 4px;margin-top:6px;box-shadow:0 -8px 8px -8px rgba(0,0,0,.3)}.salvaFixo .btn{margin:0}
+/* [2ª leva 05/12, letra dos números, parecer da QA] algarismos de largura igual: a vírgula fica no mesmo lugar em toda a coluna */
+body,.v,.num,td.num{font-variant-numeric:tabular-nums} /* na página inteira: vale para a lista, as tabelas e o modo "o app inteiro" (ajuste 1 da QA) sem tocar na marcação */
+@media(max-width:340px){.mini .v{font-size:17px}}
+/* [2ª leva 05/12, P6] ficha do item: vender cheio, coleção/abrir em contorno, o resto atrás de "mais ▾" */
+.x.prim{background:var(--green);color:#fff!important;border-radius:8px;padding:6px 14px;font-weight:700}.x.cont{border:1.5px solid currentColor;border-radius:8px;padding:5px 12px}
+.maisItem>summary{list-style:none;display:inline-block;cursor:pointer}.maisItem>summary::-webkit-details-marker{display:none}.maisItem[open]>summary{color:var(--mut)!important}
+.sitFrase{font-size:14px;padding:2px 0 4px}
+/* [2ª leva 05/12, P5] "Achar" no cabeçalho: no PC parece um campo de 280 px; no celular, ícone + palavra */
+.acLongo{display:none}
+@media(min-width:1024px){#btnAchar{flex-direction:row;width:280px;justify-content:flex-start;gap:8px;padding:9px 12px;font-size:13px;font-weight:400;background:rgba(255,255,255,.16)}#btnAchar .acCurto{display:none}#btnAchar .acLongo{display:inline;opacity:.85}}
+#achar{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start}
+#achar .acBox{background:var(--bg);width:100%;max-width:640px;height:100%;overflow:auto;padding:12px 14px 30px}
+@media(min-width:700px){#achar .acBox{height:auto;max-height:82vh;margin-top:60px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}}
+#achar input{font-size:16px}
+.acGr{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px}
+.acLin{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:5px;cursor:pointer}
+.acLin:hover,.acLin.sel{outline:2px solid var(--blue)}.acLin .n{font-weight:700}.acLin .m{font-size:12.5px;color:var(--mut);margin-top:2px}
+.acSit{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--card2);color:var(--ink);white-space:nowrap}
+.ib{margin:2px 0 4px}.ib>summary{list-style:none;cursor:pointer;color:var(--blue);font-size:12px;display:inline-block;padding:3px 0}.ib>summary::-webkit-details-marker{display:none}.ib[open]>summary{color:var(--mut)}
+.ferr{margin-top:10px}.ferr>summary{list-style:none}.ferr>summary::-webkit-details-marker{display:none}.ferr[open]>summary{font-weight:600}
+.lnk.perigo{color:var(--red);margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+/* [1ª leva 05/12, P7] faixa compacta */
+.ttNome{cursor:pointer}.ttSeta{font-style:normal;font-size:12px;opacity:.7;cursor:pointer}
+.temaBloco.compacto .temaTopo .tt{top:50%;transform:translateY(-50%);flex-direction:row;align-items:center;gap:6px;max-width:70%}
+.temaBloco.compacto .tt b{font-size:15px}.temaBloco.compacto .tt span,.temaBloco.compacto .ttSel,.temaBloco.compacto .ttModo,.temaBloco.compacto .ttGrade{display:none}
+.temaBloco.compacto .ttAj{top:4px;width:30px;height:30px}.temaBloco.compacto .ttLetra{font-size:34px;right:48px}
+.temaBloco.noPainel .tt>span,.temaBloco.noPainel .ttModo{display:none}
 .temaBloco .temaTopo{margin-bottom:6px}
 .ttModo{font-size:11px;opacity:.85;line-height:1.25;margin-top:2px}
 .ttGrade{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -70,7 +136,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .row2{display:flex;gap:10px}.row2>div{flex:1}
 .btn{width:100%;background:var(--navy);color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:600;margin-top:15px;cursor:pointer}
 .btn.g{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-.calc{background:var(--infobg);border-radius:10px;padding:10px;margin-top:12px;font-size:13px;color:var(--blue)}
+.calc{background:var(--infobg);border-radius:10px;padding:10px;margin-top:12px;font-size:13px;color:var(--blue)}.calc:empty{display:none} /* [1ª leva 05/12, C6] a pílula vazia parecia barra quebrada */
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .item .ttl{font-size:14px;font-weight:500}.item .meta{font-size:12px;color:var(--mut);margin-top:2px}
 .item .obs{font-size:12px;color:var(--amber);margin-top:3px;font-style:italic}
@@ -110,10 +176,10 @@ body.ptable .wrap{display:none!important}#printTable{display:block!important}}
 </style>
 </head>
 <body>
-<header style="display:flex;align-items:center;gap:8px"><button id="btnVoltar" onclick="voltar()" title="voltar" aria-label="voltar" style="display:none;background:none;border:none;color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 4px">‹</button><div style="flex:1"><h1>🃏 Controle TCG</h1><div class="sub">seu controle, no seu bolso <span id="buildTag" style="opacity:.5"></span> <span id="syncDot" style="font-size:10px"></span></div></div><button class="htop" data-t="simular" onclick="go('simular')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h8"/></svg>Simular</button><button class="htop main" data-t="lancar" onclick="go('lancar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Lançar</button></header>
+<header style="display:flex;align-items:center;gap:8px"><button id="btnVoltar" onclick="voltar()" title="voltar" aria-label="voltar" style="display:none;background:none;border:none;color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 4px">‹</button><div style="flex:1"><h1>🃏 Controle TCG</h1><div class="sub">seu controle, no seu bolso <span id="buildTag" style="opacity:.5"></span> <span id="syncDot" style="font-size:10px"></span></div></div><button class="htop" id="btnAchar" data-tour="achar-item" onclick="abrirAchar()" title="Achar um item em qualquer situação (atalho: /)" aria-label="Achar item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="acCurto">Achar</span><span class="acLongo">achar item (nome, código, coleção)</span></button><button class="htop" data-t="simular" onclick="go('simular')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h8"/></svg>Simular</button><button class="htop main" data-t="lancar" onclick="go('lancar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Lançar</button></header>
 <div class="wrap" id="view"></div>
 <div id="toast"></div>
-<nav>
+<nav data-tour="menu">
   <button data-t="painel" class="on" onclick="go('painel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10zm10 8h8V3h-8v18zM3 21h8v-6H3v6z"/></svg>Painel</button>
   <button data-t="consultar" onclick="irConsultar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Consultar</button>
   <button data-t="contas" onclick="go('contas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Fluxo de caixa</button>
@@ -606,7 +672,7 @@ function perRotTxt(){return perSel==='custom'?((perDe?perDe.split('-').reverse()
 /* Sticky + rola pro topo ao abrir: sem isso, quem tá rolado lá embaixo aperta o filtro
    e o painel dele abre lá em cima (onde o card mora no fluxo normal do documento), longe
    da vista — precisa voltar a mão pra achar. Felype pediu 2026-08-10. */
-function fBtnMini(aberto,resumo,click){return `<div class="mini click" style="position:sticky;top:var(--hh,0px);z-index:4;margin-bottom:8px;padding:9px 12px;box-shadow:0 6px 8px -6px rgba(0,0,0,.35);${aberto?'outline:1.5px solid var(--blue)':''}" onclick="${click}${aberto?'':";window.scrollTo({top:0,behavior:'smooth'})"}"><div class="k">🔎 Filtros ${aberto?'▾':'▸'}</div><div class="s">${resumo||'tudo'}</div></div>`;}
+function fBtnMini(aberto,resumo,click){return `<div class="mini click" style="position:sticky;top:var(--hh,0px);z-index:4;margin-bottom:8px;padding:9px 12px;box-shadow:0 -4px 0 0 var(--bg),0 8px 0 0 var(--bg),0 14px 8px -6px rgba(0,0,0,.35);${aberto?'outline:1.5px solid var(--blue)':''}" onclick="${click}${aberto?'':";window.scrollTo({top:0,behavior:'smooth'})"}"><div class="k">🔎 Filtros ${aberto?'▾':'▸'}</div><div class="s">${resumo||'tudo'}</div></div>`;}
 function togSel(id){if(selIds[id])delete selIds[id];else selIds[id]=1;render();}
 let fxSelMode=false,fxSel={},ctConta='';
 function togFxSel(id){if(fxSel[id])delete fxSel[id];else fxSel[id]=1;render();}
@@ -1842,7 +1908,7 @@ function gravaLocal(chave,valor){
   return false;}
 const save=()=>{limpaEstado();gravaLocal(MK,JSON.stringify(movs));backup();_provaCache=null;if(USAR_NUVEM){marcaPendNuvem();if(_syncReady)salvarNuvem();}};
 const saveL=()=>{limpaEstado();gravaLocal('tcg_cats',JSON.stringify(cats));gravaLocal('tcg_cols',JSON.stringify(cols));gravaLocal('tcg_pess',JSON.stringify(pess));gravaLocal('tcg_pgs',JSON.stringify(pgs));gravaLocal('tcg_jogos',JSON.stringify(jogos));gravaLocal('tcg_despcats',JSON.stringify(despCats));gravaLocal('tcg_colsj',JSON.stringify(colsJ));gravaLocal('tcg_colsg',JSON.stringify(colsG));gravaLocal('tcg_contasb',JSON.stringify(contasBanc));if(USAR_NUVEM){marcaPendNuvem();if(_syncReady)salvarNuvem();}};
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600);}
+function toast(t,ms){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),ms||1600);}   /* ms: o aviso da 2ª leva fica 5 s */
 const sitDe=m=>m.situacao||(m.destino==='Coleção'?'Coleção':'Em estoque');
 /* id único: base36 do relógio + 5 chars aleatórios — dois aparelhos lançando no mesmo milissegundo não colidem */
 function novoId(pfx){return (pfx||'m')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -2762,7 +2828,7 @@ let _telaLoginNoAr=false;
    "meu desenho" são SVGs prontos. (14/10) A "testada" (faixa do tema) aparece em TODA tela; o tema se escolhe em 1 toque na própria testada (ou segue o filtro de jogo, ou muda a cada tela,
    ou muda com o tempo); o enquadramento (esquerda/direita, cima/baixo, zoom) é ajustável por jogo. */
 const APAR_KEY='tcg_aparencia';
-const APAR_PADRAO={imagens:true,topo:true,fundo:true,opTopo:70,opFundo:14,trPainel:10,trOutras:10,fonte:'sistema',fonteEm:'valores',tom:'padrao',temaModo:'auto',temaFixo:'pokemon',padraoSem:'',temaMin:30,aj:{},arte:{},jogos:{}};
+const APAR_PADRAO={imagens:true,topo:true,fundo:true,opTopo:70,opFundo:14,trPainel:10,trOutras:10,fonte:'outfit',fonteV:2,fonteEm:'valores',tom:'padrao',temaModo:'auto',temaFixo:'pokemon',padraoSem:'',temaMin:30,aj:{},arte:{},jogos:{}};
 const APAR_MAX_JOGOS=12,APAR_COR_PADRAO='#5a4fcf';
 const FONTES=[
   {id:'sistema',rot:'Sistema (a de sempre)',css:'-apple-system,Segoe UI,Roboto,Arial,sans-serif',gf:''},
@@ -2807,7 +2873,7 @@ const TEMAS={
       meu:{rot:'Meu desenho',svg:'meu-dragonball.svg'}},
     padrao:{topo:'shenlong',fundo:'shenlong'}},
   yugioh:{rot:'Yu-Gi-Oh!',sub:'relicário',letra:'Y',casa:['yu-gi','yu gi','yugi'],ink:'#1C2B4A',inkEsc:'#b4c4e6',ac:'#23498A',bg1:'#FBF8EF',bg2:'#EBDDBA',
-    artes:{meu:{rot:'Meu desenho',svg:'meu-yugioh.svg'}},padrao:{topo:'meu',fundo:''}}
+    artes:{relicario:{rot:'Relicário (pirâmide e cartas)',arq:'yugioh-relicario.webp',topo:{h:520,r:-10,t:-156},fundo:{py:35}},meu:{rot:'Meu desenho',svg:'meu-yugioh.svg'}},padrao:{topo:'relicario',fundo:'relicario'}}  /* [05/12] arte original do time de design (sem arte nem logo da série) */
 };
 function aparNorm(o){o=(o&&typeof o==='object')?o:{};const P=APAR_PADRAO,n=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d;};
   /* jogos CRIADOS pela pessoa (Lorcana, Naruto, Magic...): chave "x…" + nome, letra da bolinha e uma cor; as cinco cores do tema saem dessa cor (aparCoresDe) */
@@ -2826,7 +2892,8 @@ function aparNorm(o){o=(o&&typeof o==='object')?o:{};const P=APAR_PADRAO,n=(v,a,
   const aj={};Object.keys(oj).forEach(k=>{const m=/^(\w+):(topo|fundo)$/.exec(k),v=oj[k];if(m&&chavesOk.includes(m[1])&&v&&typeof v==='object'){const a={x:n(v.x,-300,300,0),y:n(v.y,-300,300,0),z:n(v.z,50,250,100)};if(a.x||a.y||a.z!==100)aj[k]=a;}});
   return {imagens:o.imagens!==false,topo:o.topo!==false,fundo:o.fundo!==false,opTopo:n(o.opTopo,10,100,P.opTopo),opFundo:n(o.opFundo,0,40,P.opFundo),
     trPainel:n(o.trPainel,0,80,P.trPainel),trOutras:n(o.trOutras,0,80,P.trOutras),
-    fonte:FONTES.some(f=>f.id===o.fonte)?o.fonte:P.fonte,fonteEm:o.fonteEm==='app'?'app':'valores',tom:TONS.some(t=>t.id===o.tom)?o.tom:P.tom,
+    /* [2ª leva 05/12] Outfit vira o padrão (time de design + QA). Aparelho que gravou a aparência antes (fonteV ausente) tinha 'sistema' só porque era o padrão: passa para Outfit uma vez; quem escolher 'sistema' depois disso fica com ela */
+    fonte:(o.fonteV!==2&&(!o.fonte||o.fonte==='sistema'))?P.fonte:(FONTES.some(f=>f.id===o.fonte)?o.fonte:P.fonte),fonteV:2,fonteEm:o.fonteEm==='app'?'app':'valores',tom:TONS.some(t=>t.id===o.tom)?o.tom:P.tom,
     temaModo:TEMA_MODOS.some(m=>m[0]===o.temaModo)?o.temaModo:P.temaModo,temaFixo:chavesOk.includes(trad(o.temaFixo))?trad(o.temaFixo):(chavesOk.includes(trad(o.padraoSem))?trad(o.padraoSem):P.temaFixo),padraoSem:chavesOk.includes(trad(o.padraoSem))?trad(o.padraoSem):'',temaMin:TEMA_MINS.includes(+o.temaMin)?+o.temaMin:P.temaMin,aj,arte,jogos};}
 let APAR=aparNorm(get(APAR_KEY,{}));
 function aparSalva(){gravaLocal(APAR_KEY,JSON.stringify(APAR));}
@@ -3008,7 +3075,10 @@ function temaAtual(){const A=APAR;
   const f=jogoFoco();return f?temaChave(f):A.temaFixo;}
 function aparEscolha(est,chave,slot){const T=aparTemaDe(est,chave);if(!T)return '';const k=chave+':'+slot;if(est.arte&&Object.prototype.hasOwnProperty.call(est.arte,k)){const v=est.arte[k];return (v===''||Object.prototype.hasOwnProperty.call(T.artes,v)||aparMeu(v))?v:T.padrao[slot];}return T.padrao[slot];}
 function aparAjDe(est,chave,slot){const e=est.arte&&est.arte[chave+':'+slot];if(typeof e==='string'&&e.slice(0,2)==='u:'&&!aparMeu(e))return {x:0,y:0,z:100};const a=est.aj&&est.aj[chave+':'+slot];return a?{x:a.x,y:a.y,z:a.z}:{x:0,y:0,z:100};}
-function aparAltBanner(){return tela==='painel'?170:120;}
+/* [1ª leva 05/12, P7] Painel ~96 px sem texto de configuração; telas de trabalho = faixa de 40 px (toque no nome abre a faixa inteira) */
+let temaAberto=false;
+function aparAltBanner(){return tela==='painel'?96:(temaAberto?120:40);}
+function temaAbre(){temaAberto=!temaAberto;aparRefazFaixa();}
 /* PURA: tudo o que a tela precisa para desenhar o tema, sem tocar no DOM (testável). alt = altura da testada em px (170 no Painel, 120 nas outras telas: o recorte escala junto) */
 function aparenciaCSS(est,chave,escuro,alt){let T=aparTemaDe(est,chave);if(!T){T=TEMAS.geral;chave='geral';}const f=(alt||170)/170;
   const r={chave,rot:T.rot,sub:T.sub,letra:T.letra,ink:escuro?T.inkEsc:T.ink,ac:T.ac,bg1:T.bg1,bg2:T.bg2,fundo:null,topo:null,fonte:FONTES.find(x=>x.id===est.fonte)||FONTES[0],tomBg:'',alt:Math.round(170*f)};
@@ -3061,7 +3131,8 @@ function temaGradeHTML(){const A=APAR,modo=A.temaModo;
 /* a testada: a faixa do tema no alto de TODA tela. Sem imagem de topo (jogo criado por você, ou "Nenhuma") a faixa continua — com a inicial grande de marca-d'água —, senão não haveria onde trocar o tema */
 function temaTopoHTML(){const A=APAR;if(!A.imagens||!A.topo)return '';const alt=aparAltBanner(),c=aparenciaCSS(A,temaAtual(),aparEscuro(),alt);
   const arte=!c.topo?`<div class="ttLetra" aria-hidden="true">${aparH(c.letra)}</div>`:(c.topo.tipo==='mascara'?`<div class="arte" style="${aparMascaraCSS(c.topo)}"></div>`:`<img class="arte svg" src="${c.topo.url}" alt="" style="opacity:${c.topo.op}">`);
-  return `<div class="temaBloco"><div class="temaTopo" data-tema="${c.chave}" style="height:${alt}px">${arte}<div class="tt"><b>${aparH(c.rot)}</b><span>${TELAS_ROT[tela]?'tela: '+TELAS_ROT[tela]:''}</span><div class="ttSel" role="group" aria-label="Padrão e edição do tema">${temaBotoesHTML(c.chave)}</div><span class="ttModo">${aparH(aparModoTexto())}</span></div><button class="ttAj ttCfg" onclick="abrirAparencia()" title="Aparência: intensidade, imagens, jogos, fonte e tom do fundo" aria-label="Abrir a aparência">⚙</button></div>${A.temaModo!=='auto'?temaGradeHTML():''}</div>`;}
+  const compacto=tela!=='painel'&&!temaAberto,podeAbrir=tela!=='painel';
+  return `<div class="temaBloco${compacto?' compacto':''}${tela==='painel'?' noPainel':''}"><div class="temaTopo" data-tema="${c.chave}" style="height:${alt}px">${arte}<div class="tt"><b${podeAbrir?` class="ttNome" onclick="temaAbre()" title="${temaAberto?'Fechar':'Abrir'} as opções do tema" role="button"`:''}>${aparH(c.rot)}</b>${podeAbrir?`<i class="ttSeta" onclick="temaAbre()" aria-hidden="true">${temaAberto?'▴':'▾'}</i>`:''}<span>${TELAS_ROT[tela]?'tela: '+TELAS_ROT[tela]:''}</span><div class="ttSel" role="group" aria-label="Padrão e edição do tema">${temaBotoesHTML(c.chave)}</div><span class="ttModo">${aparH(aparModoTexto())}</span></div>${tourBotaoHTML()}<button class="ttAj ttCfg" onclick="abrirAparencia()" title="Aparência: intensidade, imagens, jogos, fonte e tom do fundo" aria-label="Abrir a aparência">⚙</button></div>${A.temaModo!=='auto'?temaGradeHTML():''}</div>`;}
 function aparRetocaTopo(){try{const c=aparenciaCSS(APAR,temaAtual(),aparEscuro(),aparAltBanner());document.querySelectorAll('.temaTopo .arte').forEach(e=>{if(c.topo&&c.topo.tipo==='mascara')e.style.cssText=aparMascaraCSS(c.topo);});}catch(e){}}
 function aparRedesenha(){let y=0;try{const n=document.querySelector('#modal > div');y=n?n.scrollTop:0;}catch(e){}fecharModal();abrirAparencia(true);try{const n=document.querySelector('#modal > div');if(n)n.scrollTop=y;}catch(e){}}
 /* UMA porta para trocar o modo do tema (botão A, grade, "+ Novo jogo", ✥ do jogo, lista "Como escolher o tema"): ao SAIR do automático guarda o tema de quando não há filtro (padraoSem) e fixa o que está valendo agora (a tela não pula); ao ENTRAR nele devolve esse tema. Antes só o botão A fazia isso — as outras portas perdiam o tema "sem filtro" (revisor 14/10) */
@@ -3198,8 +3269,182 @@ function aparJogoExclui(id){const d=(APAR.jogos&&Object.prototype.hasOwnProperty
   aparSalva();fecharModal();aplicaAparencia();render();if(_aparJogoVolta==='apar')abrirAparencia(true);toast('Jogo excluído ✓');}
 function render(){guardaBaldeItem();guardaBaldePend();if(_telaLoginNoAr)return;agendaRascunho();aplicaAparencia();
   if(papelAtual()==='lancamento'){if(tela!=='lancar')tela='lancar';if(navHist.length)navHist=[];}
-  const V={painel:vPainel,lancar:vLancar,consultar:vConsultar,simular:vSimular,relatorios:vRelatorios,contas:vContas,estoque:vEstoque};document.getElementById('view').innerHTML=temaTopoHTML()+(V[tela]||vPainel)();document.querySelectorAll('nav button,.htop').forEach(b=>b.classList.toggle('on',b.dataset.t===tela));const bv=document.getElementById('btnVoltar');if(bv)bv.style.display=navHist.length?'block':'none';if(tela==='simular')simCalc();}
+  try{const w=document.querySelector('.wrap');if(w)w.classList.remove('largo');}catch(e){}   /* [2ª leva 05/12, P3] só a tabela alarga a coluna; toda tela começa estreita */
+  const V={painel:vPainel,lancar:vLancar,consultar:vConsultar,simular:vSimular,relatorios:vRelatorios,contas:vContas,estoque:vEstoque};document.getElementById('view').innerHTML=(temaTopoHTML()||(tourBotaoHTML()?'<div class="ajudaSo">'+tourBotaoHTML()+'</div>':''))+(V[tela]||vPainel)();document.querySelectorAll('nav button,.htop').forEach(b=>b.classList.toggle('on',b.dataset.t===tela));const bv=document.getElementById('btnVoltar');if(bv)bv.style.display=navHist.length?'block':'none';if(tela==='simular')simCalc();}
 
+/* [2ª leva 05/12, P5] ACHAR ITEM de qualquer tela: procura em todo o histórico de compras (mesma regra de texto da busca da Consultar:
+   todas as palavras, sem acento, nos mesmos campos) e agrupa pela SITUAÇÃO de hoje — a pergunta da Laura é justamente "onde está isso?". */
+const ACHAR_GRUPOS=[['Em estoque','No estoque','ESTOQUE'],['Coleção','Na coleção','COLECAO'],['Pedido','A caminho','PEDIDO'],['Vendido','Vendidos','COMPRA'],['Aberto','Abertos','COMPRA'],['Trocado','Trocados','COMPRA']];
+function acharItens(texto){
+  const sa=s=>(''+(s||'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const termos=sa(texto).split(/\s+/).filter(Boolean);
+  if(!termos.length)return [];
+  const achados=movs.filter(m=>m.tipo==='COMPRA'&&!(typeof estaExcluido==='function'&&estaExcluido(m.id))).filter(m=>{
+    const alvo=sa([m.desc,m.codigo,m.colecao,infoCol(m.jogo||'Pokémon',m.colecao||'').titulo,m.cat,m.jogo,m.contraparte,m.obs,m.idioma].join(' '));
+    return termos.every(t=>alvo.includes(t));});
+  const cmp=(a,b)=>(a.data||'')<(b.data||'')?1:-1;
+  return ACHAR_GRUPOS.map(([sit,rot,aba])=>({sit,rot,aba,itens:achados.filter(m=>sitDe(m)===sit).sort(cmp)}))
+    .concat([{sit:'outra',rot:'Outros',aba:'COMPRA',itens:achados.filter(m=>!ACHAR_GRUPOS.some(g=>g[0]===sitDe(m))).sort(cmp)}])
+    .filter(g=>g.itens.length);}
+let _acharQ='',_acharSel=0;
+function abrirAchar(){if(document.getElementById('achar'))return;
+  document.body.insertAdjacentHTML('beforeend',`<div id="achar" role="dialog" aria-modal="true" aria-label="Achar item" onclick="if(event.target.id==='achar')fecharAchar()"><div class="acBox">
+    <div style="display:flex;gap:8px;align-items:center"><input id="acharQ" type="search" autocomplete="off" placeholder="nome, código, coleção, fornecedor…" value="${_eH(_acharQ)}" oninput="_acharQ=this.value;_acharSel=0;acharDesenha()" onkeydown="acharTecla(event)" style="flex:1;margin:0"><button class="btn g" style="width:auto;margin:0;padding:10px 12px" onclick="fecharAchar()">fechar</button></div>
+    <div id="acharRes"></div></div></div>`);
+  acharDesenha();const i=document.getElementById('acharQ');if(i){i.focus();try{i.select();}catch(e){}}}
+function fecharAchar(){const e=document.getElementById('achar');if(e)e.remove();}
+function acharDesenha(){const el=document.getElementById('acharRes');if(!el)return;
+  const q=_acharQ.trim();
+  if(!q){el.innerHTML='<div class="ctx" style="margin-top:12px">Digite parte do nome, o código, a coleção ou o fornecedor. O resultado diz onde o item está hoje: no estoque, na coleção, a caminho, vendido ou aberto.</div>';return;}
+  const gs=acharItens(q);
+  if(!gs.length){el.innerHTML=`<div class="ctx" style="margin-top:12px">Nada com “${_eH(q)}” nas compras. Confira a grafia, ou procure em <span class="lnk" onclick="acharVerTodos('tudo')">Tudo</span> (vendas e despesas).</div>`;return;}
+  let k=0;
+  el.innerHTML=`<div class="meta" style="margin-top:10px">${gs.map(g=>g.rot+' ('+g.itens.length+')').join(' · ')}</div>`+gs.map(g=>{
+    const lin=g.itens.slice(0,8).map(m=>{const i=k++;const carta=/carta/i.test(m.cat||'')&&!!m.codigo;const nome=carta?m.codigo:(m.desc||m.cat||'item');
+      const det=[(carta?'':(m.codigo?'#'+m.codigo:'')),m.colecao||'',(+m.qtd>1?'×'+m.qtd:''),dataBRde(m.data),m.contraparte||''].filter(Boolean).join(' · ');
+      return `<div class="acLin${i===_acharSel?' sel':''}" data-i="${i}" onclick="acharAbre('${m.id}')"><div style="min-width:0"><div class="n">${_eH(nome)}</div><div class="m">${_eH(det)}</div></div><div style="text-align:right;flex:none"><span class="acSit">${_eH(g.rot.replace(/s$/,'').replace(/^No |^Na /,''))}</span><div style="font-weight:700;margin-top:3px">${fmt(+m.valor||0)}</div></div></div>`;}).join('');
+    return `<div class="acGr">${g.rot} (${g.itens.length})</div>${lin}${g.itens.length>8?`<div class="lnk" onclick="acharVerTodos('${g.aba}')">ver todos os ${g.itens.length} →</div>`:''}`;}).join('');}
+/* [2ª leva 05/12, P6] a ficha responde "qual a situação disso?" em 1 linha; lote dividido diz o destino de cada pedaço */
+function fraseSituacao(m){const sit=sitDe(m),q=+m.qtd||1,un=q>0?(+m.valor||0)/q:0;
+  const SIT={'Em estoque':'📦 '+q+' no estoque','Coleção':'⭐ '+q+' na coleção','Pedido':'🚚 '+q+' a caminho','Vendido':'💰 vendido ('+q+')','Aberto':'🔓 aberto ('+q+')','Trocado':'🔄 trocado ('+q+')'};
+  const partes=[SIT[sit]||sit,m.data?'comprado '+dataBRde(m.data):'',m.contraparte||'',(q>1?'custo '+fmt(un)+'/un':'custo '+fmt(+m.valor||0))].filter(Boolean);
+  let lote='';
+  if(m.loteOrigem||movs.some(x=>x.loteOrigem===m.id)){const raiz=raizDe(m)||m;const fam=movs.filter(x=>x.tipo==='COMPRA'&&(raizDe(x)||x).id===raiz.id&&!caixaRedistribuida(x));
+    if(fam.length>1){const cont={};let tot=0;fam.forEach(x=>{const k=sitDe(x),n=+x.qtd||1;cont[k]=(cont[k]||0)+n;tot+=n;});
+      const ROT=[['Aberto','aberto'],['Vendido','vendido'],['Em estoque','no estoque'],['Coleção','na coleção'],['Pedido','a caminho'],['Trocado','trocado']];
+      lote=`<div class="meta" style="margin-top:3px">🧩 do lote de ${tot}: ${ROT.filter(r=>cont[r[0]]).map(r=>cont[r[0]]+' '+r[1]+(cont[r[0]]>1&&!/^(no|na|a) /.test(r[1])?'s':'')).join(', ')} · <span class="lnk" onclick="verLote('${m.id}')">ver os pedaços (${fam.length})</span></div>`;}}
+  return `<div class="sitFrase" style="flex-basis:100%"><b>${_eH(partes.join(' · '))}</b>${lote}</div>`;}
+let consVista=(function(){try{return localStorage.getItem('tcg_vista')||'tabela';}catch(e){return 'tabela';}})(),consTabOrd={k:'data',d:-1};
+function consVistaSet(v){consVista=v;try{localStorage.setItem('tcg_vista',v);}catch(e){}render();}
+function consTabSort(k){consTabOrd=consTabOrd.k===k?{k,d:-consTabOrd.d}:{k,d:(k==='data'||k==='qtd'||k==='un'||k==='vale')?-1:1};render();}
+function tabelaItensHTML(lista){
+  const lin=lista.filter(m=>m.tipo==='COMPRA').map(m=>{const q=+m.qtd||1,carta=/carta/i.test(m.cat||'')&&!!m.codigo,vm=valorMercadoDe([m]);
+    return {m,nome:carta?m.codigo:(m.desc||m.cat||'item'),cod:carta?'':(m.codigo||''),col:m.colecao||'',tipo:m.cat||'',idi:(m.idioma&&m.idioma!=='—')?m.idioma:'',qtd:q,un:(+m.valor||0)/q,vale:vm.val/q,valeLiga:vm.comN>0,valeTot:vm.val,data:m.data||'',forn:m.contraparte||''};});
+  const k=consTabOrd.k,d=consTabOrd.d;
+  lin.sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==='number'?(x-y):String(x).localeCompare(String(y),'pt-BR',{numeric:true}))*d;});
+  const C=[['nome','Item','25%',0],['col','Coleção','15%',0],['tipo','Tipo','10%',0],['idi','Idioma','8%',0],['qtd','Qtd','5%',1],['un','Custo/un','9%',1],['vale','Vale/un','9%',1],['data','Comprado em','10%',0],['forn','Fornecedor','',0]];
+  const th=C.map(([c,r,w,n])=>`<th style="${w?'width:'+w+';':''}${n?'text-align:right;':''}" onclick="consTabSort('${c}')" title="ordenar por ${r.toLowerCase()}" aria-sort="${k===c?(d>0?'ascending':'descending'):'none'}">${r}${k===c?(d>0?' ▲':' ▼'):''}</th>`).join('');
+  const tr=lin.map(L=>`<tr tabindex="0" onclick="verMov('${L.m.id}',true)" onkeydown="tabTecla(event,this,'${L.m.id}')"><td title="${_eH(L.nome)}"><b>${_eH(L.nome)}</b>${L.cod?' <span class="cod">#'+_eH(L.cod)+'</span>':''}</td><td title="${_eH(L.col)}">${_eH(L.col)}</td><td>${_eH(L.tipo)}</td><td>${_eH(L.idi)}</td><td class="num">${L.qtd}</td><td class="num">${fmt(L.un)}</td><td class="num"${L.valeLiga?'':' style="color:var(--mut)" title="sem preço na Liga: mostra o custo"'}>${fmt(L.vale)}</td><td>${dataBRde(L.data)}</td><td title="${_eH(L.forn)}">${_eH(L.forn)}</td></tr>`).join('');
+  const tq=lin.reduce((s,L)=>s+L.qtd,0),tc=lin.reduce((s,L)=>s+(+L.m.valor||0),0),tv=lin.reduce((s,L)=>s+L.valeTot,0);
+  return `<div class="tabItens"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody><tfoot data-tour="consultar-total"><tr><td colspan="4">${lin.length} ${lin.length===1?'linha':'linhas'} · total</td><td class="num">${tq}</td><td class="num" title="custo total">${fmt(tc)}</td><td class="num" title="vale total (Liga; sem preço = custo)">${fmt(tv)}</td><td colspan="2"></td></tr></tfoot></table></div><div class="meta" style="margin-top:6px">Toque no título da coluna para ordenar; Enter ou clique abre a ficha do item. Setas ↑↓ andam pelas linhas.</div>`;}
+function tabTecla(e,tr,id){if(e.key==='Enter'){verMov(id,true);return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const o=e.key==='ArrowDown'?tr.nextElementSibling:tr.previousElementSibling;if(o)o.focus();}}
+/* [2ª leva 05/12] COMO USAR: passo a passo visual por tela (pedido do Felype: "um modo visual que demonstre o passo a passo de oq tem e
+   como usar naquela tela. em portugues simples. como em um tutorial"). Especificação: design-rodadas/controle-tcg/rodada-leva2-tutorial-20261205,
+   03.1 seções 3.1-3.12. Nunca abre sozinho; tela nova ou alterada só ganha o "novo" no botão. O "já vi" fica NESTE aparelho (tcg_tour_visto). */
+const TOUR_D='2026-12-05';
+const TP=(alvo,nome,frase,mais,so,pai)=>{const o={alvo,nome,frase,desde:TOUR_D};if(mais)o.mais=mais;if(so)o.so=so;if(pai)o.pai=pai;return o;};
+const TOUR={
+  painel:[TP('#btnAchar','Achar item','Ache qualquer item pelo nome, de qualquer tela.','Mostra onde ele está hoje: estoque, coleção, a caminho ou vendido. No PC, a tecla / abre a busca.'),
+    TP('[data-tour="painel-cartoes"]','Onde está o dinheiro','Quanto comprou, vendeu e o que está parado.','Comprado e vendido seguem o período do filtro. Estoque e Coleção mostram o que existe hoje. Toque num cartão para ver os itens.'),
+    TP('[data-tour="painel-resultado"]','Resultado','O bruto é tudo que é seu; o líquido já virou dinheiro.','O "ⓘ o que é" embaixo de cada número explica a conta.'),
+    TP('[data-tour="painel-pendencias"]','Pendências','Coisas que precisam da sua mão aparecem aqui.'),
+    TP('.ferr','Ferramentas','Imprimir, backup e aparência ficam guardados aqui.','"limpar tudo" fica por último, em vermelho, para não tocar sem querer.'),
+    TP('header .htop.main','Lançar','Toque aqui para registrar compra, venda, troca ou abertura.'),
+    TP('nav','Menu','Use o menu de baixo para trocar de tela.')],
+  consultar:[TP('[data-tour="consultar-abas"]','Situação','Escolha o que ver: estoque, coleção, a caminho, vendas.','Estoque, Coleção e Pedidos mostram o que existe hoje, sem filtro de data.'),
+    TP('.mini.click[style*="sticky"]','Filtros','Filtre por jogo, coleção, tipo ou pessoa.'),
+    TP('#consBusca','Buscar','Digite parte do nome, código ou coleção.','A busca procura em todo o histórico, mesmo fora do período.'),
+    TP('[data-tour="consultar-vista"]','Tabela ou lista','No PC, veja tudo em colunas ou em cartões.','O app lembra a sua escolha neste computador.','pc'),
+    TP('.tabItens thead tr','Ordenar','Clique no título da coluna para ordenar.','Clique de novo para inverter. As setas do teclado andam pelas linhas.','pc'),
+    TP('.tabItens tbody tr, #view .item[id^="mv-"]','Item','Toque no item para ver a situação e vender.'),
+    TP('[data-tour="consultar-total"]','Total','Quantos itens e quanto custaram.','Soma só o que a lista mostra agora, com os filtros.')],
+  ficha:[TP('.sitFrase','Situação','Esta frase diz onde o item está agora.','Se o item veio de um lote dividido, diz o que aconteceu com cada pedaço.'),
+    TP('.x.prim','Vender','Toque para registrar a venda deste item.','A venda já abre com o item escolhido.'),
+    TP('.x.cont','Coleção e abrir','Mande para a coleção ou registre que abriu.'),
+    TP('.maisItem','Mais','Vincular, fotos, editar e excluir ficam aqui.','Excluir fica por último, em vermelho, para não tocar sem querer.')],
+  comprei:[TP('#f_cat','Tipo','Escolha o que comprou: carta, booster, caixa…'),
+    TP('#f_col','Coleção','Escolha a coleção do jogo.','Se não estiver na lista, use "➕ adicionar novo…" no fim dela.'),
+    TP('#f_qtd','Quantidade e valor','Quantos comprou e quanto pagou no total.','O app divide o total pela quantidade e acha o custo de cada um.',null,'.row2'),
+    TP('#f_cp','Fornecedor e conta','De quem comprou e de onde saiu o dinheiro.',null,null,'.row2'),
+    TP('#f_sit','Situação','Marque se já chegou ou se está a caminho.'),
+    TP('.maisDet','Mais detalhes','Idioma, pagamento, condição e observação ficam aqui.','Jogo e idioma já vêm com os da última compra.'),
+    TP('.salvaFixo','Salvar','Salve; o formulário fica pronto para a próxima.')],
+  vendi:[TP('#vdetog','De onde sai','Escolha se a carta sai do estoque ou da coleção.'),
+    TP('#f_val','Valor','Informe por quanto vendeu.'),
+    TP('#cntog','Canal','Pix na hora, ou pelo app com taxa e prazo.','Com taxa, o app desconta do valor que você recebe.'),
+    TP('#f_cp','Cliente','Diga para quem vendeu.'),
+    TP('#f_conta','Onde recebeu','Escolha a conta onde o dinheiro entra.'),
+    TP('.salvaFixo','Salvar','Salve para o item sair do estoque.')],
+  despesa:[TP('#nattog','Tipo de despesa','Ordinária é gasto do dia a dia; material é insumo.'),
+    TP('#f_val','Valor','Informe quanto custou.'),
+    TP('#stattog','Situação','Marque se já pagou ou se ainda vai pagar.'),
+    TP('#f_conta','Conta','Escolha de onde saiu o dinheiro.'),
+    TP('.salvaFixo','Salvar','Salve a despesa.')]
+};
+const TOUR_SEM=['troquei','abrir','colecao','contas','estoque','relatorios','simular'];   /* ainda sem passo a passo: só pode diminuir */
+function telaTour(){if(tela==='lancar')return ({COMPRA:'comprei',VENDA:'vendi',TROCA:'troquei',CONSUMO:'colecao',DESPESA:'despesa',ABRIR:'abrir'})[tipoSel]||'';
+  if(tela==='consultar'&&expandId&&movs.some(m=>m.id===expandId&&m.tipo==='COMPRA'))return 'ficha';return tela;}   /* [QA 05/12, A5] pelo estado, não pelo DOM de antes do render */
+function tourVisto(){try{return JSON.parse(localStorage.getItem('tcg_tour_visto')||'{}')||{};}catch(e){return {};}}
+function tourTemNovo(k){const T=TOUR[k];if(!T)return false;const v=tourVisto()[k];return !v||T.some(p=>p.desde>v);}
+function tourBotaoHTML(){const k=telaTour();if(!TOUR[k])return '';const novo=tourTemNovo(k);
+  return `<button class="ttAjuda${novo?' novo':''}" onclick="event.stopPropagation();abrirTour()" title="Mostra, parte por parte, o que tem nesta tela e como usar" aria-label="Como usar esta tela${novo?' (novo)':''}"><span class="q">?</span> Como usar${novo?' · novo':''}</button>`;}
+let _tour=null;
+function tourElem(p){const vw=innerWidth;if(p.so==='pc'&&vw<1024)return null;if(p.so==='cel'&&vw>=640)return null;
+  const el=[...document.querySelectorAll(p.alvo)].find(e=>e.getClientRects().length>0&&!e.closest('#tourCamada'));if(!el)return null;return p.pai?(el.closest(p.pai)||el):el;}
+function abrirTour(){const k=telaTour();if(!TOUR[k]||_tour)return;fecharAchar&&fecharAchar();
+  const v=tourVisto()[k];let passos=TOUR[k].filter(p=>tourElem(p));let novidades=false;
+  if(v){const nv=passos.filter(p=>p.desde>v);if(nv.length&&nv.length<passos.length){passos=nv;novidades=true;}}
+  _tour={k,passos,i:0,novidades,viu:false,volta:document.activeElement};
+  document.body.insertAdjacentHTML('beforeend',`<div id="tourCamada"><div class="tourV"></div><div class="tourV"></div><div class="tourV"></div><div class="tourV"></div><div id="tourRecorte"></div><div id="tourBalao" role="dialog" aria-modal="true" aria-labelledby="tourNome" aria-describedby="tourFrase" tabindex="-1"></div><div id="tourVoz" aria-live="polite" style="position:absolute;left:-9999px"></div></div>`);
+  ['header','#view','nav'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=true;});
+  document.getElementById('tourCamada').addEventListener('click',e=>{if(e.target.id==='tourCamada'||e.target.id==='tourRecorte'||e.target.classList.contains('tourV')){const b=document.getElementById('tourProx');if(b)b.focus();}});
+  document.addEventListener('keydown',tourTecla,true);addEventListener('resize',tourMostra);
+  try{history.pushState({tour:1},'');}catch(e){}addEventListener('popstate',tourPop);
+  tourMostra();}
+function tourPop(){if(_tour)fecharTour(true);}   /* [QA 05/12, A6] voltar do celular conta como visto (3.5) */
+function tourTecla(e){if(!_tour)return;if(e.key==='Escape'){e.preventDefault();fecharTour();}
+  else if(e.key==='ArrowRight'){e.preventDefault();tourIr(1);}else if(e.key==='ArrowLeft'){e.preventDefault();tourIr(-1);}
+  else if(e.key==='Tab'){const b=document.getElementById('tourBalao');const f=[...b.querySelectorAll('button,[tabindex="0"]')].filter(x=>!x.disabled);if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();}}
+function tourIr(d){if(!_tour)return;const n=_tour.i+d;if(n<0)return;if(n>=_tour.passos.length){fecharTour(true,true);return;}_tour.i=n;tourMostra();}
+function tourVerTudo(){if(!_tour)return;_tour.passos=TOUR[_tour.k].filter(p=>tourElem(p));_tour.novidades=false;_tour.i=0;tourMostra();}
+function tourMostra(){if(!_tour)return;const b=document.getElementById('tourBalao'),r=document.getElementById('tourRecorte');if(!b)return;
+  const N=_tour.passos.length;
+  if(!N){r.style.display='none';document.querySelectorAll('#tourCamada .tourV').forEach((v,i)=>{v.style.cssText=i?'display:none':'left:0;top:0;width:100vw;height:100vh';});b.className='solto';b.innerHTML=`<div class="tbTopo"><b id="tourNome">Como usar</b><button class="tbX" onclick="fecharTour()" aria-label="Fechar o passo a passo">✕</button></div><div id="tourFrase" class="tbFrase">Nada para mostrar nesta tela ainda.</div><div class="tbPe"><span></span><button id="tourProx" class="tbProx" onclick="fecharTour()">Fechar</button></div>`;document.getElementById('tourProx').focus();return;}
+  const p=_tour.passos[_tour.i],el=tourElem(p);_tour.viu=true;
+  if(!el){tourIr(1);return;}
+  const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches,cel=innerWidth<640;
+  el.scrollIntoView({block:cel?'start':'center',behavior:'auto'});
+  if(cel){const hh=((document.querySelector('header')||{}).offsetHeight||0)+56,q0=el.getBoundingClientRect();if(q0.top<hh)window.scrollBy(0,q0.top-hh);
+    const nb=(document.querySelector('nav')||{}).offsetHeight||0,q1=el.getBoundingClientRect();if(q1.bottom>innerHeight-nb)window.scrollBy(0,Math.min(q1.bottom-(innerHeight-nb)+8,q1.top-hh));}   /* [QA 05/12, B2] no fim da página o recuo empurrava o alvo para baixo do menu */
+  const cont=(_tour.novidades?'Novidade ':'')+(_tour.i+1)+' de '+N,ult=_tour.i===N-1;
+  b.innerHTML=`<div class="tbTopo"><b id="tourNome">${_eH(p.nome)}</b><span class="tbCont">${cont}</span><button class="tbX" onclick="fecharTour()" aria-label="Fechar o passo a passo">✕</button></div>
+    <div id="tourFrase" class="tbFrase">${_eH(p.frase)}</div>${p.mais?`<div class="tbMais"><span class="tbVer" tabindex="0" role="button" aria-expanded="false" onclick="const m=this.nextElementSibling,ab=m.hidden;m.hidden=!ab;this.textContent=ab?'ver menos':'ver mais';this.setAttribute('aria-expanded',ab)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">ver mais</span><div hidden>${_eH(p.mais)}</div></div>`:''}
+    <div class="tbPe">${(_tour.novidades&&ult)?`<button class="tbVolta" onclick="tourVerTudo()">Ver tudo</button>`:`<button class="tbVolta" onclick="tourIr(-1)" ${_tour.i===0?'disabled':''}>Voltar</button>`}<button id="tourProx" class="tbProx" onclick="tourIr(1)">${ult?'Concluir':'Próximo'}</button></div>`;
+  document.getElementById('tourVoz').textContent='Passo '+(_tour.i+1)+' de '+N+'. '+p.nome+'. '+p.frase;
+  const posiciona=()=>{if(!_tour)return;const q=el.getBoundingClientRect(),f=6;
+    r.style.display='block';r.style.transition=reduz?'none':'';r.style.left=(q.left-f)+'px';r.style.top=(q.top-f)+'px';r.style.width=(q.width+2*f)+'px';r.style.height=(q.height+2*f)+'px';
+    /* o escuro em volta = 4 faixas (cima, baixo, esquerda, direita); a sombra gigante não pintava no tema claro (medido 05/12) */
+    const L=Math.max(0,q.left-f),T=Math.max(0,q.top-f),R=Math.min(innerWidth,q.right+f),Bo=Math.min(innerHeight,q.bottom+f),V=document.querySelectorAll('#tourCamada .tourV');
+    [[0,0,innerWidth,T],[0,Bo,innerWidth,innerHeight-Bo],[0,T,L,Bo-T],[R,T,innerWidth-R,Bo-T]].forEach((a,i)=>{const v=V[i];if(!v)return;v.style.left=a[0]+'px';v.style.top=a[1]+'px';v.style.width=Math.max(0,a[2])+'px';v.style.height=Math.max(0,a[3])+'px';});
+    if(cel){b.className='folha';const emBaixo=q.top+q.height/2>innerHeight*0.55;b.classList.toggle('topo',emBaixo);b.style.left=b.style.top='';return;}
+    b.className='solto';const bw=Math.min(320,innerWidth-24),bh=b.offsetHeight;let left=Math.min(Math.max(12,q.left),innerWidth-bw-12),top;
+    if(q.bottom+f+12+bh<innerHeight)top=q.bottom+f+12;else if(q.top-f-12-bh>0)top=q.top-f-12-bh;
+    else{top=Math.max(12,Math.min(innerHeight-bh-12,q.top));left=q.right+f+12+bw<innerWidth?q.right+f+12:Math.max(12,q.left-f-12-bw);}
+    b.style.left=left+'px';b.style.top=top+'px';};
+  b.style.visibility='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>{posiciona();b.style.visibility='';const pr=document.getElementById('tourProx');if(pr)pr.focus();}));}
+function fecharTour(marca,concluiu){if(!_tour)return;const t=_tour;_tour=null;
+  if(marca!==false&&t.viu){const v=tourVisto();v[t.k]=TOUR_D;try{localStorage.setItem('tcg_tour_visto',JSON.stringify(v));}catch(e){}}
+  const c=document.getElementById('tourCamada');if(c)c.remove();['header','#view','nav'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=false;});
+  document.removeEventListener('keydown',tourTecla,true);removeEventListener('resize',tourMostra);removeEventListener('popstate',tourPop);
+  if(concluiu)toast('Reveja quando quiser em Como usar');
+  document.querySelectorAll('.ttAjuda.novo').forEach(b=>{if(!tourTemNovo(telaTour())){b.classList.remove('novo');b.innerHTML='<span class="q">?</span> Como usar';}});
+  const vb=document.querySelector('.ttAjuda');if(vb)vb.focus();}
+document.addEventListener('keydown',function(e){if(e.key!=='?'||e.ctrlKey||e.metaKey||e.altKey||_tour)return;const a=document.activeElement,tg=a&&a.tagName;
+  if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(a&&a.isContentEditable))return;if(document.getElementById('modal')||document.getElementById('achar'))return;e.preventDefault();abrirTour();});
+/* aviso único na 1ª abertura depois da 2ª leva (decisão reversível do diretor de arte) */
+setTimeout(function(){try{if(!localStorage.getItem('tcg_aviso_leva2')){localStorage.setItem('tcg_aviso_leva2','1');toast('Telas novas. Toque em Como usar para ver o passo a passo.',5000);}}catch(e){}},2500);
+function dataBRde(iso){return iso?String(iso).slice(8,10)+'/'+String(iso).slice(5,7)+'/'+String(iso).slice(0,4):'';}
+function acharAbre(id){fecharAchar();verMov(id,true);}
+function acharVerTodos(aba){const q=_acharQ.trim();fecharAchar();navHist.push(snap());if(navHist.length>40)navHist.shift();
+  tela='consultar';consMenu=false;consF=aba;consJogo='';consCol='';consCat='';consPess='';consConta='';consSoId='';consQ=q;expandId=null;render();}
+function acharTecla(e){const ls=[...document.querySelectorAll('#acharRes .acLin')];
+  if(e.key==='Escape'){fecharAchar();return;}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!ls.length)return;_acharSel=Math.max(0,Math.min(ls.length-1,_acharSel+(e.key==='ArrowDown'?1:-1)));ls.forEach((x,i)=>x.classList.toggle('sel',i===_acharSel));ls[_acharSel].scrollIntoView({block:'nearest'});return;}
+  if(e.key==='Enter'){const l=ls[_acharSel]||ls[0];if(l)l.click();}}
+document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,tg=a&&a.tagName;
+  if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(a&&a.isContentEditable))return;if(document.getElementById('modal'))return;e.preventDefault();abrirAchar();});
+/* [1ª leva 05/12, proposta item 8/9] explicação longa vira 1 linha "ⓘ" que abre no toque (details nativo: sem JS, sem id gerado — lição da skill 33) */
+function ibHTML(rot,txt){return `<details class="ib"><summary>ⓘ ${rot}</summary><div class="ctx">${txt}</div></details>`;}
 function vPainel(){
   if(movs.length===0)return `<div class="card"><div class="empty">Sem lançamentos ainda.<br>Comece lançando — ou <b>traga seus dados de um backup</b>:</div><div class="btn" style="margin-top:8px" onclick="importarBackup()">⬆ Importar backup (.json)</div>${USAR_NUVEM?'':`<div class="btn g" style="margin-top:6px" onclick="carregarAcervo()">📥 Carregar histórico da planilha</div>`}</div>`;
   const r=motor(true);const per=perDe||perAte;
@@ -3231,9 +3476,9 @@ function vPainel(){
        a conta completa dele), outra vez fechando o líquido sozinho (só essas 3, é a
        conta completa dele) — repetição intencional, não bug. Espelha a montagem que
        o Felype mandou pronta. */
-    return `<div class="card"><div class="head">Resultado</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">📊 Resultado bruto</span><span style="font-size:24px;font-weight:700;color:${bruto>=0?'var(--green)':'var(--red)'}">${fmt(bruto)}</span></div>
-    <div class="ctx" style="margin-top:2px">Tudo que é seu hoje: o dinheiro que já entrou/saiu mais o que ainda está com você a custo (estoque, coleção, a caminho) — vira dinheiro conforme vende.${per?' <b>Atenção:</b> estoque/coleção/a caminho são o total de HOJE (não do período filtrado).':''}${margem?' Margem do que já saiu: <b>'+margem+'</b>.':''}</div>
+    return `<div class="card" data-tour="painel-resultado"><div class="head">Resultado</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">📊 Resultado bruto</span><span class="v" style="white-space:nowrap;font-size:24px;font-weight:700;color:${bruto>=0?'var(--green)':'var(--red)'}">${fmt(bruto)}</span></div>
+    ${(per||margem)?`<div class="ctx" style="margin-top:2px">${per?'<b>Atenção:</b> estoque/coleção/a caminho são o total de HOJE (não do período filtrado). ':''}${margem?'Margem do que já saiu: <b>'+margem+'</b>.':''}</div>`:''}${ibHTML('o que é o bruto','Tudo que é seu hoje: o dinheiro que já entrou/saiu mais o que ainda está com você a custo (estoque, coleção, a caminho) — vira dinheiro conforme vende.')}
     <div style="margin-top:6px">
     ${lin('comprei (mercadoria)',r.investido,`consF='COMPRA';go('consultar')`,'-')}
     ${r.despTotal!==0?lin('despesas',r.despTotal,`consF='DESPESA';go('consultar')`,'-'):''}
@@ -3245,36 +3490,37 @@ function vPainel(){
     <div style="border-top:2px solid var(--line);margin:8px 0 2px"></div>
     <div style="margin:10px 0 2px;padding:9px 10px;background:var(--card2);border-radius:10px">
       <div style="font-size:11px;color:var(--mut);margin-bottom:4px">desse bruto, o que já é dinheiro de verdade:</div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">💰 Resultado líquido <span style="font-weight:400;color:var(--mut);font-size:11px">(caixa)</span></span><span style="font-size:22px;font-weight:700;color:${caixa>=0?'var(--green)':'var(--red)'}">${fmt(caixa)}</span></div>
-      <div class="ctx" style="margin-top:2px">Só o que entrou de venda menos o que saiu em compra e despesa. Parcelas futuras e repasses do app já contam aqui; o que ainda vai cair/vencer está em Contas, mais acima.</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">💰 Resultado líquido <span style="font-weight:400;color:var(--mut);font-size:11px">(caixa)</span></span><span class="v" style="white-space:nowrap;font-size:22px;font-weight:700;color:${caixa>=0?'var(--green)':'var(--red)'}">${fmt(caixa)}</span></div>
+      ${ibHTML('o que é o líquido','Só o que entrou de venda menos o que saiu em compra e despesa. Parcelas futuras e repasses do app já contam aqui; o que ainda vai cair/vencer está em Contas, logo abaixo.')}
       <div style="margin-top:6px">
       ${lin('comprei (mercadoria)',r.investido,`consF='COMPRA';go('consultar')`,'-')}
       ${r.despTotal!==0?lin('despesas',r.despTotal,`consF='DESPESA';go('consultar')`,'-'):''}
       ${lin('vendi (líquido)',r.vendasLiq,`consF='VENDA';go('consultar')`,'+')}
       </div>
     </div></div>`;})();
-  return `<div class="mini click" style="position:sticky;top:var(--hh,0px);z-index:4;margin-bottom:10px;padding:9px 12px;box-shadow:0 6px 8px -6px rgba(0,0,0,.35);${relFOpen?'outline:1.5px solid var(--blue)':''}" onclick="relFOpen=!relFOpen;render();${relFOpen?'':"window.scrollTo({top:0,behavior:'smooth'})"}"><div class="k">🔎 Filtro ${relFOpen?'▾':'▸'}</div><div class="s">${filtroResumoTxt()}</div></div>
+  return `<div class="mini click" style="position:sticky;top:var(--hh,0px);z-index:4;margin-bottom:10px;padding:9px 12px;box-shadow:0 -4px 0 0 var(--bg),0 8px 0 0 var(--bg),0 14px 8px -6px rgba(0,0,0,.35);${relFOpen?'outline:1.5px solid var(--blue)':''}" onclick="relFOpen=!relFOpen;render();${relFOpen?'':"window.scrollTo({top:0,behavior:'smooth'})"}"><div class="k">🔎 Filtro ${relFOpen?'▾':'▸'}</div><div class="s">${filtroResumoTxt()}</div></div>
     ${relFOpen?filtrosRelCard():''}
     <div class="sec">Onde está o dinheiro</div>
-    <div class="grid2">
+    <div class="grid2" data-tour="painel-cartoes">
       <div class="mini click" onclick="consF='COMPRA';go('consultar')"><div class="k">Investido total ${per?'(período)':''}</div><div class="v">${fmt(r.investido+r.despTotal)}</div>${r.despTotal>0?`<div style="font-size:11px;color:var(--mut);margin-top:4px;line-height:1.7">📦 ${fmt(r.investido)} <span style="opacity:.7">mercadoria</span><br>🧾 ${fmt(r.despTotal)} <span style="opacity:.7">infraestrutura</span></div>`:`<div class="s">o que comprou →</div>`}</div>
       <div class="mini click" onclick="consF='VENDA';go('consultar')"><div class="k">Vendido ${per?'(período)':'(tudo)'}</div><div class="v" style="color:var(--green)">${fmt(r.vendasLiq)}</div><div class="s">líquido →</div></div>
       <div class="mini click" onclick="consF='ESTOQUE';go('consultar')"><div class="k">Estoque pra vender</div><div class="v" style="color:var(--blue)">${fmt(r.estoque)}</div><div class="s">a custo · hoje →</div>${(function(){const ev=valorMercadoDe(r.disp);if(!ev.comN&&!ev.semN)return '';const tot=ev.comN+ev.semN;const detalhe=ev.semN>0?` · ${ev.comN}/${tot} com preço da Liga${ev.porCusto?', '+ev.porCusto+' pelo custo':''}${ev.porUltimo?', '+ev.porUltimo+' pelo último visto':''}`:'';return `<div style="font-size:11px;color:var(--green);margin-top:3px">vale ~${fmt(ev.val)}${detalhe}</div><div style="font-size:10px;color:var(--mut)">preços da Liga ${precosLigaQuando()||'ainda não coletados'}</div>`;})()}</div>
       <div class="mini click" onclick="consF='COLECAO';go('consultar')"><div class="k">Coleção</div><div class="v" style="color:var(--purple)">${fmt(r.colCusto)}</div><div class="s">a custo · hoje →</div>${(function(){const cv=valorMercadoDe(r.colItens);if(!cv.comN&&!cv.semN)return '';const tot=cv.comN+cv.semN;const detalhe=cv.semN>0?` · ${cv.comN}/${tot} com preço da Liga${cv.porCusto?', '+cv.porCusto+' pelo custo':''}${cv.porUltimo?', '+cv.porUltimo+' pelo último visto':''}`:'';return `<div style="font-size:11px;color:var(--green);margin-top:3px">vale ~${fmt(cv.val)}${detalhe}</div><div style="font-size:10px;color:var(--mut)">preços da Liga ${precosLigaQuando()||'ainda não coletados'}</div>`;})()}</div>
       ${r.pedido>0?`<div class="mini click" onclick="consF='PEDIDO';go('consultar')"><div class="k">🚚 A caminho</div><div class="v" style="color:var(--amber)">${fmt(r.pedido)}</div><div class="s">pedido feito, ainda não chegou →</div></div>`:''}
       ${contasBanc.length?`<div class="mini click" onclick="go('contas')" title="Compra parcelada conta inteira no dia da compra e venda no app conta no dia da venda. O card 'Nas contas (físico hoje)' só conta o dinheiro que já saiu e entrou de verdade."><div class="k">💼 Saldo em contas (por emissão)</div><div class="v" style="color:${contasBanc.reduce((s,cb)=>s+saldoConta(cb),0)>=0?'var(--green)':'var(--red)'}">${fmt(contasBanc.reduce((s,cb)=>s+saldoConta(cb),0))}</div><div class="s">${contasBanc.length} conta${contasBanc.length===1?'':'s'} · detalhe no Fluxo →</div></div>`:''}</div>
+    ${resultadoHTML}
     <div class="sec">Contas <span style="text-transform:none;font-weight:400">(o que falta pagar e receber)</span></div>
     <div class="grid2">
       <div class="mini click" onclick="go('contas')"><div class="k">A pagar (parcelas e despesas)</div><div class="v" style="color:var(--red)">${fmt(apT)}</div><div class="s">${apMes>0?fmt(apMes)+' vence até o fim do mês':'nada vence este mês'}${apAtras>0?' · '+fmt(apAtras)+' já passou da data':''} →</div></div>
       <div class="mini click" onclick="go('contas')"><div class="k">A receber (app)</div><div class="v" style="color:var(--amber)">${fmt(arT)}</div><div class="s">${arMes>0?fmt(arMes)+' cai este mês':'nada cai este mês'} →</div></div></div>
     ${contasBanc.length?(function(){const tf=contasBanc.reduce((s,cb)=>s+saldoFisicoConta(cb),0);return `<div class="grid2" style="margin-top:8px"><div class="mini click" onclick="go('contas')" title="O dinheiro que já saiu e entrou de verdade: parcela paga ou já vencida conta no dia dela, e venda do app só depois do dia do repasse."><div class="k">💼 Nas contas (físico hoje)</div><div class="v" style="color:${tf>=0?'var(--green)':'var(--red)'}">${fmt(tf)}</div><div class="s">${contasBanc.length} conta${contasBanc.length>1?'s':''} · toque p/ ver por conta →</div></div><div class="mini click" onclick="abrirTransferencia()"><div class="k">↔ Transferir / aportar</div><div class="v" style="font-size:15px;padding-top:4px">entre contas · dinheiro pessoal</div><div class="s">registrar movimento →</div></div></div>`;})():''}
-    <div class="lnk" onclick="abrirPendencias()">⚠️ pendências — o que precisa da sua mão${(function(){const R=pendenciasResumo();if(!R.pronto||!_precosTentado)return ' <span style="color:var(--mut)">· conferindo…</span>';if(!R.total)return ' <span style="color:var(--green)">· tudo certo ✓</span>';return ` <b style="color:${R.grave?'var(--red)':'var(--amber)'}">· ${R.total} achado${R.total>1?'s':''}</b>${R.n1toque?` <span style="color:var(--mut)">· ${R.n1toque} resolve em 1 toque</span>`:''}`;})()}</div>
+    <div class="lnk" data-tour="painel-pendencias" onclick="abrirPendencias()">⚠️ pendências — o que precisa da sua mão${(function(){const R=pendenciasResumo();if(!R.pronto||!_precosTentado)return ' <span style="color:var(--mut)">· conferindo…</span>';if(!R.total)return ' <span style="color:var(--green)">· tudo certo ✓</span>';return ` <b style="color:${R.grave?'var(--red)':'var(--amber)'}">· ${R.total} achado${R.total>1?'s':''}</b>${R.n1toque?` <span style="color:var(--mut)">· ${R.n1toque} resolve em 1 toque</span>`:''}`;})()}</div>
+    <details class="ferr"><summary class="lnk">🧰 ferramentas <span style="color:var(--mut)">· imprimir, backup, aparência</span></summary>
     <div class="lnk" onclick="imprimir()">🖨 imprimir este resumo</div>
     <div class="lnk" onclick="abrirBackup()">💾 backup · restaurar · exportar</div>
     <div class="lnk" onclick="abrirAparencia()" title="Imagens dos jogos, fonte e tom do fundo (vale só para este aparelho)">🎨 aparência · imagens · fonte</div>
     ${USAR_NUVEM&&_userEmail?`<div class="lnk" onclick="sairConta()">🚪 sair da conta (${_userEmail})</div>`:''}
-    ${resultadoHTML}
-    <div class="lnk" onclick="limparTudo()">limpar tudo</div>`;
+    <div class="lnk perigo" onclick="limparTudo()">limpar tudo</div></details>`;
 }
 
 /* o valor JÁ gravado no lançamento que não está na lista (conta que nunca entrou em "formas de pagamento", fornecedor apagado…) entra como opção
@@ -3317,20 +3563,24 @@ function vLancar(){
   if(t==='COMPRA'){
     campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${compraModo==='item'||editId?'on':''}" onclick="compraModo='item';render()">1 item</div><div class="o ${compraModo==='nota'&&!editId?'on':''}" onclick="if(!editId){compraModo='nota';render()}">Nota · vários + frete</div></div>`;
     if(compraModo==='nota'&&!editId){campos+=notaForm();}
-    else{campos+=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${(e?.jogo||'Pokémon')===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>
-      <label>Coleção / set <span style="color:var(--mut);font-size:10px">(do jogo selecionado)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(e?.jogo||'Pokémon',e?.colecao)}</select>
+    else{const ultC=e?null:movs.filter(m=>m.tipo==='COMPRA').reduce((a,m)=>(!a||(m.data||'')>=(a.data||''))?m:a,null),   /* [QA 05/12, A9] a de data mais recente; empate = a lançada por último */
+      jPad=e?.jogo||ultC?.jogo||'Pokémon',iPad=e?.idioma||ultC?.idioma||'Inglês';   /* [2ª leva 05/12, P8] Jogo e Idioma já vêm com os da última compra */
+      const maisAberto=localStorage.getItem('tcg_compraMais')==='1'||!!(e&&(e.pgTipo==='Parcelado'||(e.condicao&&e.condicao!=='—')||e.obs||(+e.boosters&&+e.boosters!==(CATB[e.cat]||0))));
+      campos+=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${jPad===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>
+      <label>Coleção / set <span style="color:var(--mut);font-size:10px">(do jogo selecionado)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(jPad,e?.colecao)}</select>
       <label>Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="escanearCod('f_cod','f_idi','f_obs','','ligaHintCod')">📷 escanear</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="colarLinkLiga('f_cod','f_obs','ligaHintCod')">🔗 colar link</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block;color:var(--mut)" onclick="abrirPadroesCod()">❔ padrões</span></label><input id="f_cod" value="${(e?.codigo||'').replace(/"/g,'&quot;')}" placeholder="ex: 245/198 · JP/C: ver ❔" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div>
-      <div class="row2"><div><label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${e?.idioma===x?'selected':''}>${x}</option>`).join('')}</select></div>
-        <div><label>Quantidade</label><input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}" oninput="bcalc()"></div></div>
-      <label>Condição <span style="color:var(--mut);font-size:10px">(afeta o preço na Liga — opcional)</span></label><select id="f_cond">${CONDS.map(([v,l])=>`<option value="${v}" ${(e?.condicao||'—')===v?'selected':''}>${l}</option>`).join('')}</select>
-      <div class="row2"><div><label>Valor total (R$)</label><input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}" oninput="bcalc()"></div>
+      <div class="row2"><div><label>Quantidade</label><input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}" oninput="bcalc()"></div>
+        <div><label>Valor total (R$)</label><input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}" oninput="bcalc()"></div></div>
+      <div class="row2"><div><label>Fornecedor</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte)}</select></div><div><label>Conta / forma de pagamento <span style="color:var(--mut);font-size:10px">(de onde saiu)</span></label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?.conta)}</select></div></div>
+      <label>Situação</label><select id="f_sit">${[['Em estoque','Em estoque'],['Pedido','🚚 Pedido · a caminho'],['Vendido','Vendido'],['Coleção','Coleção']].map(([v,l])=>`<option value="${v}" ${(e?.situacao||(e?.destino==='Coleção'?'Coleção':'Em estoque'))===v?'selected':''}>${l}</option>`).join('')}</select>
+      <details class="maisDet" ${maisAberto?'open':''} ontoggle="try{localStorage.setItem('tcg_compraMais',this.open?'1':'0')}catch(e){}"><summary>mais detalhes ▾ <span style="color:var(--mut);font-weight:400">· idioma, pagamento, condição, boosters, observação</span></summary>
+      <div class="row2"><div><label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${iPad===x?'selected':''}>${x}</option>`).join('')}</select></div>
         <div><label>Boosters / un.</label><input id="f_boo" type="number" inputmode="numeric" value="${e?.boosters??(CATB[e?.cat]||0)}"></div></div>
       <label>Pagamento</label><div class="toggle" id="pgtog"><div class="o ${pgTipo==='À vista'?'on':''}" data-v="À vista" onclick="togPg('À vista')">À vista</div><div class="o ${pgTipo==='Parcelado'?'on':''}" data-v="Parcelado" onclick="togPg('Parcelado')">Parcelado</div></div>
       <div id="parcDiv" style="display:${pgTipo==='Parcelado'?'block':'none'}"><div class="row2"><div><label>Nº de parcelas</label><input id="f_nparc" type="number" inputmode="numeric" value="${e?.nParc??2}"></div><div><label>1ª vence em</label><input id="f_venc1" type="date" value="${e?.venc1||hoje}"></div></div></div>
-      <label>Fornecedor</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte)}</select>
-      <label>Conta / forma de pagamento <span style="color:var(--mut);font-size:10px">(de onde saiu)</span></label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?.conta)}</select>
-      <label>Situação</label><select id="f_sit">${[['Em estoque','Em estoque'],['Pedido','🚚 Pedido · a caminho'],['Vendido','Vendido'],['Coleção','Coleção']].map(([v,l])=>`<option value="${v}" ${(e?.situacao||(e?.destino==='Coleção'?'Coleção':'Em estoque'))===v?'selected':''}>${l}</option>`).join('')}</select>
+      <label>Condição <span style="color:var(--mut);font-size:10px">(afeta o preço na Liga — opcional)</span></label><select id="f_cond">${CONDS.map(([v,l])=>`<option value="${v}" ${(e?.condicao||'—')===v?'selected':''}>${l}</option>`).join('')}</select>
       <label>Observação (opcional)</label><input id="f_obs" value="${(e?.obs||'').replace(/"/g,'&quot;')}">
+      </details>
       <div class="calc" id="calc"></div>`;}
   } else if(t==='VENDA'){
     campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${vendaModo==='item'||editId?'on':''}" onclick="vendaModo='item';render()">1 item</div><div class="o ${vendaModo==='varios'&&!editId?'on':''}" onclick="if(!editId){vendaModo='varios';render()}">Vários itens</div></div>`;
@@ -3394,7 +3644,7 @@ function vLancar(){
     ${ehNota||ehVV||t==='ABRIR'?'':`<label>Data de emissão</label><input id="f_data" type="date" value="${e?.data||hoje}">`}${campos}
     ${(pode||ehNota||ehVV)?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
     ${(editId&&e&&(e.notaId||e.vendaId||e.trocaId))?`<button class="btn g" style="margin-bottom:8px" onclick="abrirFotosGrupo('${e.notaId||e.vendaId||e.trocaId}','📷 Fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)')">📷 fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)</button>`:''}
-    ${ehNota?`<button class="btn" onclick="salvarNota()">Salvar nota · ${notaItens.length} ${notaItens.length===1?'item':'itens'}</button>`:ehVV?`<button class="btn" onclick="salvarVendaVarios()">Salvar venda · ${vendaItens.length} ${vendaItens.length===1?'item':'itens'}</button>`:t==='TROCA'?`<button class="btn" onclick="salvarTroca()">Registrar troca</button>`:(pode?`<button class="btn" onclick="salvar()">${e?'Salvar alteração':'Salvar e lançar outro'}</button>`:'')}
+    ${ehNota?`<button class="btn" onclick="salvarNota()">Salvar nota · ${notaItens.length} ${notaItens.length===1?'item':'itens'}</button>`:ehVV?`<button class="btn" onclick="salvarVendaVarios()">Salvar venda · ${vendaItens.length} ${vendaItens.length===1?'item':'itens'}</button>`:t==='TROCA'?`<button class="btn" onclick="salvarTroca()">Registrar troca</button>`:(pode?`<div class="salvaFixo"><button class="btn" onclick="salvar()">${e?'Salvar alteração':'Salvar e lançar outro'}</button></div>`:'')}
     ${e?`<button class="btn g" onclick="editId=null;go('consultar')">Cancelar</button>`:''}
     ${USAR_NUVEM&&_userEmail&&papelAtual()==='lancamento'?`<div class="lnk" style="margin-top:10px" onclick="sairConta()">🚪 sair da conta (${_userEmail})</div>`:''}</div>`;
 }
@@ -3648,11 +3898,16 @@ function salvarTroca(){
 function simParaTroca(){const v=simVals();trocaDei=[{desc:'material da simulação',custo:Math.round(v.custoMat*100)/100}];trocaDin=v.din||0;trocaRecebi=[{desc:'carta',valorMercado:v.V,colecao:'',sit:'Em estoque'}];deiModo='avulso';tipoSel='TROCA';go('lancar');toast('Troca pré-preenchida — ajuste e registre');}
 
 function vConsultar(){
+  /* [1ª leva 05/12/2026, P1/P2 da proposta de interface — queixa da Laura: "dificil ... achar casos do estoque"]
+     Estoque, Coleção e Pedidos são o que está ali HOJE, não "o que comprei no período": o período não se aplica
+     a essas abas (com os dados de 14/09, o padrão "30 dias" mostrava 32 de 67 itens e a busca respondia
+     "Nada nesse filtro" para item que existia). E busca digitada procura no histórico inteiro em qualquer aba. */
+  const consSituacao=consF==='ESTOQUE'||consF==='PEDIDO'||consF==='COLECAO';
   const jogosUsados=[...new Set(movs.map(m=>m.jogo||'Pokémon'))];
   const segJogo=jogosUsados.length>1?`<div class="seg" style="margin-top:6px">${[['todos','Todos']].concat(jogosUsados.map(j=>[j,j])).map(([k,l])=>`<button class="${consJogo===k?'on':''}" onclick="consJogo='${k}';render()">${l}</button>`).join('')}</div>`:'';
   /* periodo emprestado: "Tudo só nesta tela" diz que o resto do app segue no periodo que a pessoa escolheu; o motivo so na aba que o toque
      abriu (le-como-felype r7, 3) */
-  const resCons=[(_perEmprestado?'Tudo só nesta tela'+(_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''):perRotTxt()),(consJogo&&consJogo!=='todos')?consJogo:'',consCol,consCat,consPess,consConta].filter(Boolean).join(' · ');
+  const resCons=[((consSituacao&&!consMenu)?'hoje':_perEmprestado?'Tudo só nesta tela'+(_perEmprestado.motivo&&_perEmprestado.aba===consF&&!consMenu?' ('+_perEmprestado.motivo+' é o de hoje)':''):perRotTxt()),(consJogo&&consJogo!=='todos')?consJogo:'',consCol,consCat,consPess,consConta].filter(Boolean).join(' · ');
   /* o vazio tambem e opcao do filtro, com o mesmo rotulo do Relatorio: aberta pelo toque numa linha vazia, a Consulta mostrava o campo em
      "todos" com a lista filtrada (le-como-felype r5). So compra e venda tem o vazio (e o que o Relatorio agrupa). */
   const cvF=m=>m.tipo==='COMPRA'||m.tipo==='VENDA';
@@ -3666,23 +3921,23 @@ function vConsultar(){
   /* [Felype 22/08 23h] "em qual aba estamos?" — a barra de Filtros e a do título são as duas fixas no
      mesmo topo, e ao rolar a de Filtros cobre a do título. A aba passa a abrir o resumo da barra de
      Filtros, que é a que sobrevive à rolagem. */
-  const fCons=fBtnMini(consFOpen,(consMenu||!TITF[consF]?'':TITF[consF]+' · ')+resCons,'consFOpen=!consFOpen;render()')+(consFOpen?`${selPeriodo()}
+  const fCons=fBtnMini(consFOpen,(consMenu||!TITF[consF]?'':TITF[consF]+' · ')+resCons,'consFOpen=!consFOpen;render()')+(consFOpen?`${(consSituacao&&!consMenu)?'<div class="meta" style="margin:4px 0 8px">Esta aba mostra o que está aí hoje: o período não se aplica.</div>':selPeriodo()}
     <div class="row2"><div><label style="margin-top:0">Jogo</label><select onchange="consJogo=this.value||'todos';consCol='';render()"><option value="">todos</option>${optC(jogosUsados,(consJogo==='todos'?'':consJogo))}</select></div>
       <div><label style="margin-top:0">Coleção</label><select onchange="consCol=this.value;render()"><option value="">todas</option>${optColFiltro(colsUc,consCol,consJogo)}</select></div></div>
     <label>Tipo de produto</label><select onchange="consCat=this.value;render()"><option value="">todos</option>${optC(catsUc,consCat)}</select>
     <div class="row2"><div><label>Cliente / fornecedor</label><select onchange="consPess=this.value;render()"><option value="">todos</option>${optC(pessUc,consPess)}</select></div>
       <div><label>Conta</label><select onchange="consConta=this.value;render()"><option value="">todas</option>${optC(ctasUc,consConta)}</select></div></div>
-    ${filtroAtivo?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer;margin-top:8px" onclick="consJogo='todos';consCol='';consPess='';consConta='';consCat='';devolvePeriodo();render()">filtrando: ${[(consJogo!=='todos'?consJogo:''),consCol,consCat,consPess,consConta].filter(Boolean).join(' · ')}${_perEmprestado?' · período Tudo':''} — limpar ✕</div>`:''}
+    ${filtroAtivo?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer;margin-top:8px" onclick="consJogo='todos';consCol='';consPess='';consConta='';consCat='';devolvePeriodo();render()">filtrando: ${[(consJogo!=='todos'?consJogo:''),consCol,consCat,consPess,consConta].filter(Boolean).join(' · ')}${(_perEmprestado&&!consSituacao)?' · período Tudo':''} — limpar ✕</div>`:''}
     <button class="btn g" style="margin:8px 0" onclick="consFOpen=false;render()">fechar filtros</button>`:'');
   if(consMenu){
     const cards=[['tudo','🗂','Tudo','todos os lançamentos'],['COMPRA','🛒','Compras','o que você comprou'],['VENDA','💰','Vendas','o que você vendeu'],['ESTOQUE','📦','Estoque','parado pra vender'],['PEDIDO','🚚','Pedidos','comprado, a caminho'],['COLECAO','⭐','Coleção','o que foi pra coleção'],['TROCA','🔄','Trocas','o que saiu e entrou por troca'],['DESPESA','🧾','Despesas','custos do negócio'],['CADASTRO','👤','Cadastros','clientes, contas, coleções']];
     const grid=cards.map(([k,ic,t,d])=>`<div class="mini click" style="text-align:center;padding:15px 8px" onclick="verFiltro('${k}')"><div style="font-size:25px;line-height:1">${ic}</div><div style="font-weight:700;margin-top:6px">${t}</div><div class="s" style="margin-top:1px">${d}</div></div>`).join('');
-    return `${fCons}<div class="ctx">O que você quer consultar?</div><div class="grid2">${grid}</div>`;
+    return `${fCons}<div class="ctx">O que você quer consultar?</div><div class="grid2" data-tour="consultar-abas">${grid}</div>`;
   }
   /* TITF passou a ser definido antes de fCons (a barra de Filtros mostra a aba) */
   /* [revisão C 23/08, N2] esta barra deixou de ser fixa: a barra de Filtros (fixa, logo abaixo) já leva o
      nome da aba — duas fixas no mesmo topo se cobriam e o nome aparecia duas vezes */
-  const voltar=`<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;padding:6px 0 2px"><span class="lnk" onclick="consMenu=true;consQ='';render()">← filtros</span><span style="font-weight:800;font-size:16px">${TITF[consF]||''}</span></div>`;
+  const voltar=`<div data-tour="consultar-abas" style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;padding:6px 0 2px"><span class="lnk" onclick="consMenu=true;consQ='';render()">← filtros</span><span style="font-weight:800;font-size:16px">${TITF[consF]||''}</span></div>`;
   if(consF==='CADASTRO')return voltar+vCadastros();
   if(movs.length===0)return `<div class="card"><div class="empty">Nada lançado ainda.</div></div>`;
   const q=consQ.toLowerCase();
@@ -3693,7 +3948,7 @@ function vConsultar(){
   /* com mais de um vazio escolhido a frase nomeia todos: nomeando um so, a pessoa tirava esse e a lista continuava vazia (le-como-felype r8, 4) */
   const vazioSoCV=consF==='DESPESA'?[consCol,consCat,consPess].filter(v=>v==='(sem coleção)'||v==='(sem tipo)'||v==='(sem cliente/fornecedor)'):[];
   const nadaTxt=vazioSoCV.length?'Nada nesse filtro: '+vazioSoCV.map(v=>'"'+v+'"').join(', ').replace(/, ([^,]*)$/,' e $1')+(vazioSoCV.length>1?' só procuram compras e vendas.':' só procura compras e vendas.'):'Nada nesse filtro.';
-  let ord=consSoId?movs.filter(m=>m.id===consSoId):doTipo.filter(m=>noPer(m.data));
+  let ord=consSoId?movs.filter(m=>m.id===consSoId):((consSituacao||q)?doTipo.slice():doTipo.filter(m=>noPer(m.data)));
   /* BUSCA POR DIGITAÇÃO (Felype 2026-08-12: "ainda estou sem campo de busca por digitação;
      no computador uso Ctrl+F, no celular é impraticável"). O motor de busca já existia — consQ
      filtrava e havia até o aviso "filtrando: X" — mas NUNCA existiu campo pra digitar: consQ só
@@ -3738,7 +3993,9 @@ function vConsultar(){
   const gTot={},gN={},gTC={},gTV={},gTD={},gTT={};ord.forEach(m=>{const k=gKey(m),v=naSoma(m);gTot[k]=(gTot[k]||0)+v;gN[k]=(gN[k]||0)+1;if(m.tipo==='COMPRA')gTC[k]=(gTC[k]||0)+v;else if(m.tipo==='VENDA')gTV[k]=(gTV[k]||0)+v;else if(m.tipo==='DESPESA')gTD[k]=(gTD[k]||0)+v;else if(m.tipo==='TRANSF')gTT[k]=(gTT[k]||0)+v;});
   const gNC={};if(consF==='COMPRA')ord.forEach(m=>{if(entraNoComprei(m)){const k=gKey(m);gNC[k]=(gNC[k]||0)+1;}});
   _gKeys=Object.keys(gTot);let _lastK=null;
-  const escondidos=doTipo.length-ord.length;
+  /* sem busca, a faixa conta só o que o PERÍODO esconde; antes contava também o que a busca não achou ("+67" para 4 achados) */
+  const escondidos=(consSoId||consSituacao||q)?0:doTipo.length-ord.length;
+  const achadosForaPer=(q&&!consSituacao&&(perDe||perAte))?ord.filter(m=>!noPer(m.data)).length:0;
   const ST={'Em estoque':['c','📦 estoque'],'Vendido':['v','✓ vendido'],'Coleção':['k','★ coleção'],'Pedido':['c','🚚 pedido'],'Aberto':['c','🔓 aberto'],'Trocado':['c','🔄 trocado']};
   const vdN={};movs.forEach(x=>{if(x.tipo==='VENDA'&&x.vendaId)vdN[x.vendaId]=(vdN[x.vendaId]||0)+1;});
   const temPed=new Set(movs.filter(x=>x.loteOrigem).map(x=>x.loteOrigem));                 /* lotes que já soltaram pedaço */
@@ -3763,6 +4020,13 @@ function vConsultar(){
           <button class="x" onclick="excluir('${m.id}')">🗑 excluir</button></div>`:''}
       </div>`;}
     const prod=((m.colecao?m.colecao+' · ':'')+(m.cat||''))||'(sem produto)';
+    /* [1ª leva 05/12, P4] o NOME é o que a Laura procura: vira a 1ª linha, em negrito (antes era a data). Carta avulsa
+       com código: o nome é o código ("Eevee (133/165)") e a coleção desce para a 2ª linha; lacrado: "coleção · tipo".
+       Na 2ª linha: quantidade, idioma, data e fornecedor. O selo da situação só aparece onde não é óbvio (fora das
+       abas Estoque/Coleção/Pedidos), e o selo de tipo só em "Tudo". */
+    const ehCartaCod=/carta/i.test(m.cat||'')&&!!m.codigo;
+    const nomeLinha=ehCartaCod?m.codigo:prod;
+    const detLinha=[ehCartaCod?(m.colecao||''):(m.codigo?'#'+m.codigo:''),m.qtd>1?'×'+m.qtd:'',(m.idioma&&m.idioma!=='—')?m.idioma:''].filter(Boolean).join(' · ')||(ehCartaCod?(m.cat||''):'');
     /* [Felype 22/08 23h] "nenhuma linha diz se é compra ou venda; parece tudo venda ou tudo compra" —
        chip de tipo em TODA linha, com o mesmo vocabulário do menu (🛒 Compras / 💰 Vendas / 🧾 Despesas);
        pedaço de lote se declara na linha (antes só expandido); compra vendida com venda ligada diz
@@ -3785,14 +4049,15 @@ function vConsultar(){
     return head+`<div class="item" style="display:block" id="mv-${m.id}">
       <div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="${selMode&&m.tipo==='COMPRA'?`togSel('${m.id}')`:`toggleExp('${m.id}')`}">
         ${selMode&&m.tipo==='COMPRA'?`<div style="flex:none;align-self:center;font-size:19px;color:${selIds[m.id]?'var(--blue)':'var(--mut)'}">${selIds[m.id]?'☑':'☐'}</div>`:''}${th?`<img src="${th}" style="width:36px;height:36px;object-fit:cover;border-radius:7px;flex:none;align-self:center" onclick="event.stopPropagation();abrirFotos('${thId}')">`:''}<div style="flex:1">
-          <div class="ttl"><b>${dataBR}</b>${m.notaId?' <span style="color:var(--blue);font-size:10px">🧾nota</span>':''}${multi?` <span style="color:var(--blue);font-size:10px;cursor:pointer" onclick="event.stopPropagation();verVenda('${m.vendaId}')">🧾venda ×${vdN[m.vendaId]}</span>`:''}${m.obs?` · <span style="color:var(--amber);font-style:italic;font-weight:400">${m.obs}</span>`:''}</div>
-          <div class="meta">${tipoChip}${prod}${m.codigo?` <span style="color:var(--mut)">#${m.codigo}</span>`:''}${m.qtd>1?` <span style="color:var(--mut)">×${m.qtd}</span>`:''}${pedacoTag} · ${m.contraparte||'—'} ${st?`<span class="tag ${st[0]}">${st[1]}</span>`:''}${vincCompra}${loteTag}${venda?(m.origemId?' <span class="tag v">🔗 vinculada</span>':m.semOrigem==='historico'?' <span class="tag" style="background:var(--card2);color:var(--mut)">📜 histórica</span>':' <span class="tag c">sem vínculo</span>'):''} <span class="chev" style="color:var(--mut);font-size:13px">${expandId===m.id?'▾':'›'}</span></div>
+          <div class="ttl"><b>${nomeLinha}</b>${m.notaId?' <span style="color:var(--blue);font-size:10px">🧾nota</span>':''}${multi?` <span style="color:var(--blue);font-size:10px;cursor:pointer" onclick="event.stopPropagation();verVenda('${m.vendaId}')">🧾venda ×${vdN[m.vendaId]}</span>`:''}${m.obs?` · <span style="color:var(--amber);font-style:italic;font-weight:400">${m.obs}</span>`:''}</div>
+          <div class="meta">${consF==='tudo'?tipoChip:''}${[detLinha,dataBR,m.contraparte||'—'].filter(Boolean).join(' · ')}${pedacoTag} ${(st&&!consSituacao)?`<span class="tag ${st[0]}">${st[1]}</span>`:''}${vincCompra}${loteTag}${venda?(m.origemId?' <span class="tag v">🔗 vinculada</span>':m.semOrigem==='historico'?' <span class="tag" style="background:var(--card2);color:var(--mut)">📜 histórica</span>':' <span class="tag c">sem vínculo</span>'):''} <span class="chev" style="color:var(--mut);font-size:13px">${expandId===m.id?'▾':'›'}</span></div>
         </div>
         <div style="text-align:right;white-space:nowrap">${(m.tipo==='COMPRA'||venda)?`<div style="font-size:10px;font-weight:400;color:var(--mut);line-height:1.1">${venda?'venda':'custo'}</div>`:''}<div style="font-weight:700">${fmt(total)}</div>
-          <div style="font-size:11px;font-weight:600;color:${venda?'var(--green)':'var(--red)'}">${pg}</div></div>
+          ${consSituacao?'':`<div style="font-size:11px;font-weight:600;color:${venda?'var(--green)':'var(--red)'}">${pg}</div>`}</div>
       </div>
       ${expandId===m.id?`<div style="display:flex;gap:14px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap">
-        ${m.tipo==='COMPRA'&&sitDe(m)==='Pedido'?`<button class="x" style="color:var(--green)" onclick="chegouPedido('${m.id}')">✓ chegou — entrar no estoque</button>`:''}${m.tipo==='COMPRA'&&sitDe(m)==='Em estoque'?`<button class="x" style="color:var(--green)" onclick="venderDe('${m.id}')">💰 vender</button><button class="x" style="color:var(--amber)" onclick="guardarDe('${m.id}')">⭐ coleção</button>`:''}${m.tipo==='COMPRA'&&sitDe(m)==='Coleção'?`<button class="x" style="color:var(--green)" onclick="venderDe('${m.id}')">💰 vender da coleção</button>`:''}${m.tipo==='COMPRA'&&(sitDe(m)==='Em estoque'||sitDe(m)==='Coleção')?`${ehAbrivel(m)?`<button class="x" style="color:var(--purple)" onclick="abrirTransf('${m.id}')">🔓 abrir</button>`:''}<button class="x" style="color:var(--blue)" onclick="abrirVinculo('${m.id}','deCompra')">🔗 vincular a uma venda já lançada</button>`:''}${m.tipo==='COMPRA'&&sitDe(m)==='Pedido'?`<button class="x" style="color:var(--blue)" onclick="abrirVinculo('${m.id}','deCompra')">🔗 vincular a uma venda já lançada</button>`:''}${venda&&!m.origemId&&m.semOrigem!=='historico'?`<button class="x" style="color:var(--blue)" onclick="procurarOrigem('${m.id}')">🔍 procurar origem sozinho</button><button class="x" style="color:var(--blue)" onclick="abrirVinculo('${m.id}','deVenda')">🔗 de onde saiu? (estoque · coleção · pedido)</button><button class="x" style="color:var(--mut)" onclick="marcarHistorica('${m.id}')">📜 marcar como histórica</button>`:''}${venda&&m.semOrigem==='historico'?`<button class="x" style="color:var(--mut)" onclick="desmarcarHistorica('${m.id}')">↩ desfazer "histórica"</button>`:''}${m.notaId?`<button class="x" style="color:var(--blue)" onclick="abrirNota('${m.notaId}')">🧾 ver nota</button><button class="x" onclick="separarDaNota('${m.id}')">✂ tirar da nota</button>`:''}
+        ${m.tipo==='COMPRA'?fraseSituacao(m):''}
+        ${m.tipo==='COMPRA'&&sitDe(m)==='Pedido'?`<button class="x" style="color:var(--green)" onclick="chegouPedido('${m.id}')">✓ chegou — entrar no estoque</button>`:''}${m.tipo==='COMPRA'&&sitDe(m)==='Em estoque'?`<button class="x prim" onclick="venderDe('${m.id}')">💰 vender</button><button class="x cont" style="color:var(--amber)" onclick="guardarDe('${m.id}')">⭐ coleção</button>`:''}${m.tipo==='COMPRA'&&sitDe(m)==='Coleção'?`<button class="x prim" onclick="venderDe('${m.id}')">💰 vender da coleção</button>`:''}${m.tipo==='COMPRA'&&(sitDe(m)==='Em estoque'||sitDe(m)==='Coleção')?`${ehAbrivel(m)?`<button class="x cont" style="color:var(--purple)" onclick="abrirTransf('${m.id}')">🔓 abrir</button>`:''}`:''}${venda&&!m.origemId&&m.semOrigem!=='historico'?`<button class="x" style="color:var(--blue)" onclick="procurarOrigem('${m.id}')">🔍 procurar origem sozinho</button><button class="x" style="color:var(--blue)" onclick="abrirVinculo('${m.id}','deVenda')">🔗 de onde saiu? (estoque · coleção · pedido)</button><button class="x" style="color:var(--mut)" onclick="marcarHistorica('${m.id}')">📜 marcar como histórica</button>`:''}${venda&&m.semOrigem==='historico'?`<button class="x" style="color:var(--mut)" onclick="desmarcarHistorica('${m.id}')">↩ desfazer "histórica"</button>`:''}${m.notaId?`<button class="x" style="color:var(--blue)" onclick="abrirNota('${m.notaId}')">🧾 ver nota</button><button class="x" onclick="separarDaNota('${m.id}')">✂ tirar da nota</button>`:''}
         ${venda&&m.origemId&&m.custoOrigem!=null?(function(){const custo=+m.custoOrigem||0,receb=Math.round(total*(1-(+m.taxa||0)/100)*100)/100,lucro=Math.round((receb-custo)*100)/100,pct=custo>0?Math.round(lucro/custo*1000)/10:null,pctTxt=pct!=null?' ('+(pct>=0?'+':'')+pct+'%)':'';
           return `<span class="meta" style="flex-basis:100%">💰 comprei por <b>${fmt(custo)}</b> · vendi líquido por <b>${fmt(receb)}</b> · lucro <b style="color:${lucro>=0?'var(--green)':'var(--red)'}">${fmt(lucro)}${pctTxt}</b></span>`;})():''}
         ${venda&&m.origemId?vinculoInfoVenda(m)+`<button class="x" onclick="desvincular('${m.id}')">✂ desvincular</button>`:''}
@@ -3836,8 +4101,10 @@ function vConsultar(){
         ${(m.tipo==='COMPRA'&&['Em estoque','Coleção','Pedido'].includes(sitDe(m)))?(function(){const vm=valorMercadoDe([m]);
           const fonte=vm.comN?'preço atual da Liga':vm.porUltimo?'último preço visto na Liga':'sem preço da Liga: considero o custo';
           return `<span class="meta" style="flex-basis:100%">💰 valor atual: <b>${fmt(vm.val)}</b> <span style="color:var(--mut)">· ${fonte}${(+m.qtd||1)>1?' · '+(+m.qtd)+' un':''}${(vm.comN||vm.porUltimo)?' · custo '+fmt(+m.valor||0):''}</span></span>`;})():''}
-        ${(!m.codigo&&!m.codigoUrl&&!m.codigoNA)?`<span class="meta" style="flex-basis:100%">💡 Sem código — normal em cartas antigas. Busque à mão na Liga do jogo desta carta pelo nome (formato <b>Nome (código-se-tiver)</b>) e cole o link em 🔗.</span>${(m.tipo==='COMPRA'&&m.cat==='Single/Carta')?`<button class="x" style="color:var(--blue)" onclick="marcarLoteSemCodigo('${m.id}')">📚 é lote de cartas avulsas (sem código único)</button>`:''}`:''}
+        ${(!m.codigo&&!m.codigoUrl&&!m.codigoNA&&/carta/i.test(m.cat||''))?`<span class="meta" style="flex-basis:100%">💡 Sem código — normal em cartas antigas. Busque à mão na Liga do jogo desta carta pelo nome (formato <b>Nome (código-se-tiver)</b>) e cole o link em 🔗.</span>${(m.tipo==='COMPRA'&&m.cat==='Single/Carta')?`<button class="x" style="color:var(--blue)" onclick="marcarLoteSemCodigo('${m.id}')">📚 é lote de cartas avulsas (sem código único)</button>`:''}`:''}
         ${m.codigoNA==='lote'?`<span class="meta" style="flex-basis:100%">📚 Lote de cartas avulsas — sem código único, fora das pendências de código.</span><button class="x" style="color:var(--mut)" onclick="desmarcarLoteSemCodigo('${m.id}')">↩ não é lote</button>`:''}
+        <details class="maisItem" style="flex-basis:100%"><summary class="x" style="color:var(--blue)">mais ▾</summary><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px">
+        ${m.tipo==='COMPRA'&&['Em estoque','Coleção','Pedido'].includes(sitDe(m))?`<button class="x" style="color:var(--blue)" onclick="abrirVinculo('${m.id}','deCompra')">🔗 vincular a uma venda já lançada</button>`:''}
         ${(m.notaId||m.vendaId||m.trocaId)?`<button class="x" style="color:var(--purple)" onclick="abrirFotosGrupo('${m.notaId||m.vendaId||m.trocaId}','📷 Fotos da ${m.notaId?'nota':m.vendaId?'venda':'troca'} (comprovante)')">📷 fotos da ${m.notaId?'nota':m.vendaId?'venda':'troca'} (comprovante)</button>`:''}
         ${(function(){const nP=+m.nFotos||0;
           if(!venda||!m.origemId)return `<button class="x" style="color:var(--purple)" onclick="abrirFotos('${m.id}')">📷 fotos${nP>0?' ('+nP+')':''}</button>`;
@@ -3846,9 +4113,10 @@ function vConsultar(){
           return (nO>0?`<button class="x" style="color:var(--purple)" onclick="abrirFotos('${og.id}')">📷 fotos do item (${nO})</button>`:'')+`<button class="x" style="color:var(--purple)" onclick="abrirFotos('${m.id}')">📷 foto própria${nP>0?' ('+nP+')':''}</button>`;})()}
         <button class="x" onclick="abrir('${m.id}')" style="color:var(--blue)">✏️ editar</button>
         ${venda?`<button class="x" style="color:var(--green)" onclick="devolver('${m.id}')">↩ devolução</button>`:''}
-        <button class="x" onclick="excluir('${m.id}')">🗑 excluir</button></div>`:''}
+        <button class="x" style="color:var(--red);margin-left:auto" onclick="excluir('${m.id}')">🗑 excluir</button></div></details></div>`:''}
     </div>`;}).join(''):`<div class="empty">${nadaTxt}</div>`;
-  const aviso=(escondidos>0&&(perDe||perAte))?`<div class="soon" style="cursor:pointer" onclick="setPer('tudo')">+${escondidos} lançamento${escondidos>1?'s':''} fora deste período · toque pra ver tudo</div>`:'';
+  const aviso=(escondidos>0&&(perDe||perAte))?`<div class="soon" style="cursor:pointer" onclick="setPer('tudo')">+${escondidos} lançamento${escondidos>1?'s':''} fora deste período · toque pra ver tudo</div>`
+    :(achadosForaPer>0?`<div class="soon">A busca procura em todo o histórico: ${ord.length} achado${ord.length>1?'s':''}, ${achadosForaPer} de antes do período escolhido.</div>`:'');
   const chip=consSoId?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer" onclick="consSoId='';render()">mostrando só este item · toque para ver a lista completa ✕</div>`:(consQ?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer" onclick="consQ='';render()">filtrando: "${consQ}" · limpar ✕</div>`:'');
   const totConsulta=ord.reduce((s,v)=>s+naSoma(v),0);
   const nSemVinc=consF==='VENDA'?ord.filter(v=>v.tipo==='VENDA'&&!v.origemId&&v.semOrigem!=='historico').length:0;
@@ -3862,8 +4130,9 @@ function vConsultar(){
      existem na tela (revisão C 23/08, A3: "comprado R$ 0 · vendido R$ 0" numa tela só de despesas era
      afirmação falsa por omissão; despesa e transferência também aparecem, cada uma com o seu nome) */
   const partesTudo=[totC?`🛒 comprado <b>${fmt(totC)}</b>${nNoComprei!==ord.length?' em '+nNoComprei+(nNoComprei===1?' lançamento':' lançamentos'):''}`:'',totV?`💰 vendido <b>${fmt(totV)}</b>`:'',totD?`🧾 despesas <b>${fmt(totD)}</b>`:'',totT?`↔ transferido <b>${fmt(totT)}</b>`:''].filter(Boolean).join(' · ');
-  const totBar=ord.length?(consF==='tudo'?`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}</span><span style="font-size:12px;text-align:right">${partesTudo}${notaComprei?`<span style="display:block;font-size:10px;color:var(--mut)">${notaComprei}</span>`:''}</span></div>`:`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}${rotuloTot?' · '+rotuloTot:''}</span>${rotuloTot?`<span style="text-align:right"><b style="font-size:15px">${fmt(totConsulta)}</b>${(notaComprei||notaLiq)?`<span style="display:block;font-size:10px;font-weight:400;color:var(--mut)">${notaComprei||notaLiq}</span>`:''}</span>`:''}</div>`):'';
-  const ordBar=ord.length?`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><select style="flex:1" onchange="consOrd=this.value;consGrupoFech={};render()">${[['emissao','Ordenar por: data de emissão'],['jogo','Ordenar por: jogo'],['pessoa','Ordenar por: cliente / fornecedor'],['conta','Ordenar por: conta']].map(([v,l])=>`<option value="${v}" ${consOrd===v?'selected':''}>${l}</option>`).join('')}</select><span class="lnk" style="flex:none" onclick="selMode=!selMode;selIds={};render()">${selMode?'✕ cancelar':'🧾 juntar'}</span><span class="lnk" style="flex:none" onclick="togTodosGrupos()">${Object.keys(consGrupoFech).length?'expandir tudo':'recolher tudo'}</span></div>`:'';
+  const totBar0=ord.length?(consF==='tudo'?`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}</span><span style="font-size:12px;text-align:right">${partesTudo}${notaComprei?`<span style="display:block;font-size:10px;color:var(--mut)">${notaComprei}</span>`:''}</span></div>`:`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}${rotuloTot?' · '+rotuloTot:''}</span>${rotuloTot?`<span style="text-align:right"><b style="font-size:15px">${fmt(totConsulta)}</b>${(notaComprei||notaLiq)?`<span style="display:block;font-size:10px;font-weight:400;color:var(--mut)">${notaComprei||notaLiq}</span>`:''}</span>`:''}</div>`):'';
+  const totBar=totBar0?totBar0.replace(/^<div /,'<div data-tour="consultar-total" '):'';
+  const ordBar=ord.length?`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><select style="flex:1" onchange="consOrd=this.value;consGrupoFech={};render()">${[['emissao','Ordenar: data'],['jogo','Ordenar: jogo'],['pessoa','Ordenar: cliente / fornecedor'],['conta','Ordenar: conta']] /* [1ª leva 05/12, C8] texto curto: a 375 px cortava em "data de emi" */.map(([v,l])=>`<option value="${v}" ${consOrd===v?'selected':''}>${l}</option>`).join('')}</select><span class="lnk" style="flex:none" onclick="selMode=!selMode;selIds={};render()">${selMode?'✕ cancelar':'🧾 juntar'}</span><span class="lnk" style="flex:none" onclick="togTodosGrupos()">${Object.keys(consGrupoFech).length?'expandir tudo':'recolher tudo'}</span></div>`:'';
   const selBar=selMode?`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--infobg);color:var(--blue)"><span>${Object.keys(selIds).length} marcado(s) — soltas + item de 1 nota: entram nela · de 2+ notas: fundem</span><button class="x" style="color:var(--blue);font-weight:700;flex:none" onclick="juntarNota()">🧾 juntar</button></div>`:'';
   const ctxTroca=consF==='TROCA'?`<div class="ctx">Cada troca em duas pontas: itens com <span class="tag c">🔄 trocado</span> = o que <b>saiu</b> (seu material dado); itens com "(🔄 troca: dei ...)" na descrição = o que <b>entrou</b>, já com o custo do que você deu rateado.</div>`:'';
   /* Compras e Pedidos veem por NOTA por padrão (a compra do jeito que o dono compra: 1 nota =
@@ -3985,7 +4254,13 @@ function vConsultar(){
     <input id="consBusca" type="text" enterkeyhint="search" autocomplete="off" placeholder="🔎 buscar carta, código, coleção…" value="${(consQ||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="buscaCons(this)" style="flex:1">
     ${consQ?`<span class="lnk" style="flex:none" onclick="consQ='';render()">limpar ✕</span>`:''}
   </div>`;
-  return `${voltar}${fCons}${buscaBar}${chip}${aviso}${ctxTroca}${segVer}${modoAgrupado?'':ordBar}${modoAgrupado?'':selBar}${semVincBar}${totBar}${modoAgrupado?vistaNotas:lista}<div class="acoes">${ord.length?`<button class="btn g" onclick="imprimir()">🖨 Imprimir</button>`:''}<button class="btn g" onclick="exportarPlanilha()">⬇ Planilha completa (Excel)</button></div>`;
+  /* [2ª leva 05/12, P3] no PC (1024 px ou mais), Estoque / Coleção / Pedidos podem virar TABELA: 1 linha por item, colunas ordenáveis, total no rodapé */
+  const podeTabela=consSituacao&&!consSoId&&ord.length>0&&typeof innerWidth!=='undefined'&&innerWidth>=1024;
+  const usaTabela=podeTabela&&consVista==='tabela';
+  if(usaTabela){try{const w=document.querySelector('.wrap');if(w)w.classList.add('largo');}catch(e){}}
+  const vistaBar=podeTabela?`<div class="vistaTog" data-tour="consultar-vista" role="group" aria-label="Ver como"><button class="${usaTabela?'on':''}" aria-pressed="${usaTabela}" onclick="consVistaSet('tabela')" title="ver como tabela: 1 linha por item">▦ tabela</button><button class="${usaTabela?'':'on'}" aria-pressed="${!usaTabela}" onclick="consVistaSet('lista')" title="ver como lista de cartões">☰ lista</button></div>`:'';
+  if(usaTabela)return `${voltar}${fCons}${buscaBar}${chip}${aviso}${vistaBar}${tabelaItensHTML(ord)}<div class="acoes"><button class="btn g" onclick="imprimir()">🖨 Imprimir</button><button class="btn g" onclick="exportarPlanilha()">⬇ Planilha completa (Excel)</button></div>`;
+  return `${voltar}${fCons}${buscaBar}${chip}${aviso}${ctxTroca}${segVer}${vistaBar}${modoAgrupado?'':ordBar}${modoAgrupado?'':selBar}${semVincBar}${totBar}${modoAgrupado?vistaNotas:lista}<div class="acoes">${ord.length?`<button class="btn g" onclick="imprimir()">🖨 Imprimir</button>`:''}<button class="btn g" onclick="exportarPlanilha()">⬇ Planilha completa (Excel)</button></div>`;
 }
 /* filtro das linhas do Fluxo (compartilhado com a tabela de impressão) */
 function okCtBase(x){return (!ctPess||(x.m.contraparte||'—')===ctPess)&&(!ctJogo||(x.m.jogo||'')===ctJogo)&&(!ctConta||(x.m.conta||'')===ctConta)&&(!ctCat||(x.nota?movs.some(mm=>mm.notaId===x.nota.id&&(mm.cat||'')===ctCat):(x.m.cat||'')===ctCat));}
@@ -5036,6 +5311,7 @@ function salvar(){
     }
   }
   let obj={id:editId||novoId(),tipo:tipoSel,data:g('f_data'),qtd:+g('f_qtd')||1,valor:val};
+  let _baixaVenda=null;   /* [QA 05/12, A3] a baixa do estoque só roda DEPOIS dos avisos que dá para cancelar: antes, Cancelar deixava o item "Vendido" sem venda */
   if(tipoSel==='COMPRA'){const cat=g('f_cat');if(!cat||cat==='__add__'){alert('Escolha o tipo de produto.');return;}
     const sit=g('f_sit')||'Em estoque';
     Object.assign(obj,{cat,codigo:g('f_cod')||'',jogo:g('f_jogo')||'Pokémon',colecao:(g('f_col')&&g('f_col')!=='__add__')?g('f_col'):'',idioma:g('f_idi'),condicao:(g('f_cond')&&g('f_cond')!=='—')?g('f_cond'):'',boosters:+g('f_boo')||0,contraparte:(g('f_cp')&&g('f_cp')!=='__add__')?g('f_cp'):'',situacao:sit,destino:sit==='Coleção'?'Coleção':'Vender',destIni:sit==='Coleção'?'Coleção':'Em estoque',taxa:0,pgTipo,nParc:pgTipo==='Parcelado'?(+g('f_nparc')||1):0,venc1:pgTipo==='Parcelado'?g('f_venc1'):'',conta:(g('f_conta')&&g('f_conta')!=='__add__')?g('f_conta'):'',obs:g('f_obs')||''});
@@ -5049,15 +5325,16 @@ function salvar(){
       const dispI=boo?(+it.qtd||1)*bpu:(+it.qtd||1),vUnitI=(+it.valor||0)/dispI,qv=Math.min(+g('f_qtd')||1,dispI);
       const jg=it.jogo||'Pokémon',ct=boo?'Booster':(it.cat||''),cl=it.colecao||'',idi=it.idioma||'',cnd=it.condicao||'';
       const ex={dataVenda:g('f_data'),dataSaida:g('f_data')};
-      const pedV=boo?baixarBoosters(it.id,qv,'Vendido',ex):baixarLote(it.id,qv,'Vendido',ex);
+      _baixaVenda=()=>{const pedV=boo?baixarBoosters(it.id,qv,'Vendido',ex):baixarLote(it.id,qv,'Vendido',ex);
+        if(pedV&&pedV.id!==it.id)pedV.vendaRef=obj.id;};   /* dono do pedaço gravado na hora (detector de órfãos fica determinístico) */
       Object.assign(obj,comum,{qtd:qv,jogo:jg,cat:ct,colecao:cl,idioma:idi,condicao:cnd,codigo:it.codigo||'',vendaDe:eraPedido?'pedido':vendaDe,origemId:it.id,custoOrigem:Math.round(vUnitI*qv*100)/100,vendaTipo:vendaDe==='colecao'?'colecao':'material'});
-      if(pedV&&pedV.id!==it.id)pedV.vendaRef=obj.id; /* dono do pedaço gravado na hora (detector de órfãos fica determinístico) */
     } else {Object.assign(obj,comum,{jogo:g('f_jogo')||'Pokémon',cat:g('f_cat')||'',colecao:(g('f_col')&&g('f_col')!=='__add__')?g('f_col'):'',idioma:g('f_idi')||'',codigo:g('f_cod')||'',vendaTipo:e?.vendaTipo||'material'});}}
   if(tipoSel==='VENDA'&&!editId&&!obj.origemId&&!confirm('✍ Venda AVULSA — sem escolher o item do estoque/coleção/pedido.\n\nAssim o app NÃO dá baixa no material e não calcula lucro. Use só se o material não está cadastrado no app.\n\nOK = salvar avulsa mesmo · Cancelar = voltar e escolher em "De onde sai a carta?"'))return;
   if(!editId&&(tipoSel==='COMPRA'||tipoSel==='VENDA')&&!avisaSemConta(obj.conta,tipoSel==='VENDA'?'Venda':'Compra'))return;
   if(tipoSel==='VENDA'&&!editId){const og=obj.origemId?movs.find(z=>z.id===obj.origemId):null;
     const temF=_fotosPend.length>0||(og&&(((+og.nFotos)||0)>0||og.fotoThumb));
     if(!temF&&!confirm('📷 Essa venda vai ficar SEM foto (e o item de origem também não tem).\n\nOK = salvar sem foto · Cancelar = voltar pra anexar em "📷 fotos do lançamento".'))return;}
+  if(_baixaVenda)_baixaVenda();
   if(editId){const i=movs.findIndex(m=>m.id===editId);
     /* ENSAIO ANTES DE GRAVAR: a MESMA `aplicaEdicaoCompra` roda numa cópia (com uma cópia rasa de `obj`, que nunca é tocada) e o dono vê
        os números antes de decidir. Cancelar não grava nada e deixa o formulário aberto. */
@@ -7127,11 +7404,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='22/10 01h34';
+const BUILD_TAG='05/12 10h50';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1792643646696;
+const BUILD_TS=1796478604626;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).

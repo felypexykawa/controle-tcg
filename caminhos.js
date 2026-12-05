@@ -170,7 +170,7 @@ async function achar(p, texto, dica) {
   const h = await p.evaluateHandle((t) => {
     const visivel = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
     const cand = [];
-    document.querySelectorAll('button,div,span,a,label,li').forEach(e => {
+    document.querySelectorAll('button,div,span,a,label,li,summary').forEach(e => {   /* summary: o menu "ferramentas" e os balões ⓘ do Painel (1ª leva 05/12) */
       if (!visivel(e)) return;
       const txt = (e.innerText || '').replace(/\s+/g, ' ').trim();
       if (!txt || txt.indexOf(t) < 0) return;
@@ -192,6 +192,13 @@ async function achar(p, texto, dica) {
 async function centralizar(el, p) {
   await el.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' }));
   await p.waitForTimeout(80);
+}
+
+/* [1ª leva 05/12, P7] fora do Painel a faixa do tema nasce fechada (40 px): o dono toca na seta ▾ para ver as bolinhas.
+   Clique REAL na seta, como o dedo; com a faixa já aberta (ou no Painel) não faz nada. */
+async function abrirFaixa(p) {
+  const s = await p.$('.temaBloco.compacto .ttSeta');
+  if (s) { await s.evaluate(e => e.scrollIntoView({ block: 'center' })); await s.click({ force: true }); await p.waitForTimeout(150); }
 }
 
 async function clicar(p, texto, dica) {
@@ -351,6 +358,10 @@ async function varrerControles(p) {
     await clicar(p, tela, 'aba do rodape/cabecalho');
     await p.waitForTimeout(350);
     const crus = await p.evaluate(() => {
+      /* [1ª leva 05/12] controle guardado atrás de um toque (menu "ferramentas", balão ⓘ, faixa do tema fechada) continua
+         existindo: abre tudo antes de contar, para mudar de LUGAR não ser lido como sumiço — e apagar de verdade continuar barrado */
+      document.querySelectorAll('details').forEach(d => { d.open = true; });
+      try { if (typeof temaAberto !== 'undefined' && !temaAberto && typeof temaAbre === 'function') temaAbre(); } catch (e) {}
       const visivel = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
       const lista = [];
       document.querySelectorAll('button,select,input,[onclick]').forEach(e => {
@@ -524,6 +535,7 @@ module.exports = {
         t.ok(!!alvo, 'nao achei o ALFA na tela do aparelho A pra excluir');
         await A.evaluate(id => document.getElementById('mv-' + id).querySelector('div').click(), alvo.id);
         await A.waitForTimeout(300);
+        await clicar(A, 'mais ▾', 'o "mais" da ficha do item (2ª leva 05/12: editar, fotos e excluir moram nele)'); await A.waitForTimeout(150);
         await clicar(A, '🗑 excluir');
         await clicar(A, '🗑 Apagar', 'botao de confirmacao do modal de exclusao');
         await A.waitForTimeout(700);
@@ -647,6 +659,8 @@ module.exports = {
           ['Relatório', async () => { await clicar(p, 'Relatório', 'aba do rodape/cabecalho'); await p.waitForTimeout(400); }],
           ['Backup', async () => {
             await clicar(p, 'Painel'); await p.waitForTimeout(300);
+            /* [1ª leva 05/12] backup, imprimir, aparência e limpar tudo moraram para o menu "ferramentas" do Painel */
+            await clicar(p, '🧰 ferramentas', 'menu ferramentas no fim do Painel'); await p.waitForTimeout(200);
             await clicar(p, 'backup · restaurar · exportar', 'acesso ao backup no Painel'); await p.waitForTimeout(400); }]
         ];
         for (const [porta, abrir] of portas) {
@@ -693,7 +707,7 @@ module.exports = {
         const f1 = { name: 'Meu_Desenho-1.png', mimeType: 'image/png', buffer: pngDesenho(200, 150) };
 
         /* 1) pela testada: o botao de enquadrar abre a folha e, nela, "+ Usar uma imagem minha" abre a janela de arquivos */
-        await clicar(p, '✥', 'botao de enquadrar na testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'botao de enquadrar na testada');
         const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 8000 }), clicar(p, '+ Usar uma imagem minha', 'botao da folha do enquadramento')]);
         await chooser.setFiles(f1);
         await esperaOu(p, () => /blob:/.test((() => { const e = document.querySelector('.temaTopo .arte'); return e ? (getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage || '') : ''; })()), null,
@@ -788,7 +802,7 @@ module.exports = {
         const exige = async (f, oque) => { const r = await naVistaDaFolha(p, f); t.ok(r.achou, oque + ': ' + r.motivo); t.ok(r.dentro, oque + ' fica ESCONDIDO abaixo da dobra (topo ' + r.topo + ' / base ' + r.base + ' numa folha de ' + r.folha + ' px, conteudo de ' + r.conteudo + ' px)');  t.ok(r.livre !== false, oque + ' esta COBERTO por outro elemento no centro (' + r.cobertoPor + ') — o toque cairia nele (revisor 14/10: barra fixa por cima dos botoes)'); };
 
         /* 1) a folha do enquadramento (aberta pelo botao da testada) */
-        await clicar(p, '✥', 'botao de enquadrar na testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'botao de enquadrar na testada');
         await exige({ id: 'apar_opTopo' }, 'a Intensidade na folha do enquadramento');
         await exige({ id: 'apar_trPainel' }, 'as Caixas translucidas na folha do enquadramento (revisor 14/10: ficavam abaixo da dobra)');
         await exige({ tag: 'label', texto: '+ Usar uma imagem minha' }, 'o botao "+ Usar uma imagem minha" na folha do enquadramento');
@@ -830,7 +844,7 @@ module.exports = {
         const mascaraBlob = () => { const e = document.querySelector('.temaTopo .arte'); const cs = e ? getComputedStyle(e) : null; return !!cs && /blob:/.test(cs.webkitMaskImage || cs.maskImage || ''); };
 
         /* 1) adiciono na janela A; a B fica sabendo sem recarregar (lista e testada) */
-        await clicar(a, '✥', 'botao de enquadrar na testada (janela A)');
+        await abrirFaixa(a); await clicar(a, '✥', 'botao de enquadrar na testada (janela A)');
         const [chooser] = await Promise.all([a.waitForEvent('filechooser', { timeout: 8000 }), clicar(a, '+ Usar uma imagem minha', 'botao da folha do enquadramento (janela A)')]);
         await chooser.setFiles({ name: 'Duas.png', mimeType: 'image/png', buffer: pngDesenho(200, 150) });
         await noAr(a, () => Object.keys(MEUS).length === 1, 'janela A: a imagem nao entrou');
@@ -871,7 +885,7 @@ module.exports = {
       async rodar(t) {
         const p = t.p;
         await esperarApp(p);
-        await clicar(p, '✥', 'botao de enquadrar na testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'botao de enquadrar na testada');
         const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 8000 }), clicar(p, '+ Usar uma imagem minha', 'botao da folha do enquadramento')]);
         await chooser.setFiles({ name: 'Enorme.png', mimeType: 'image/png', buffer: pngBranco(7200, 7200) });
         await esperaOu(p, () => /megapixels/.test((document.getElementById('toast') || {}).textContent || ''), null,
@@ -954,7 +968,7 @@ module.exports = {
         await clicar(p, 'Fechar');
 
         /* 6) editar e excluir pela folha de EDITAR O TEMA (✥ da testada): onde o jogo se cria, tambem se edita e se exclui */
-        await clicar(p, '✥', 'bolinha de editar a testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'bolinha de editar a testada');
         await p.waitForSelector('#aparEnq', { timeout: 5000 });
         t.contem(await p.evaluate(() => document.querySelector('#modal').innerText), 'sem imagem', 'a folha do jogo criado sem imagem avisa que nao ha o que ajustar');
         const pronto = await p.evaluate(() => { const b = [...document.querySelectorAll('#modal button')].find(x => x.innerText.trim() === 'Pronto'); if (!b) return null; const r = b.getBoundingClientRect(); return { topo: Math.round(r.top), base: Math.round(r.bottom), alt: window.innerHeight }; });
@@ -967,7 +981,7 @@ module.exports = {
         await esperaOu(p, () => (document.querySelector('.temaTopo .tt b') || {}).innerText === 'Lorcana TCG', null, 'o nome novo nao apareceu na testada');
         g = await guardado();
         t.igual(Object.values(g.jogos)[0].nome, 'Lorcana TCG', 'o nome editado foi guardado');
-        await clicar(p, '✥', 'bolinha de editar a testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'bolinha de editar a testada');
         await p.waitForSelector('#aparEnq', { timeout: 5000 });
         await clicar(p, '🗑 Excluir jogo');
         await esperaOu(p, () => (document.querySelector('.temaTopo .tt b') || {}).innerText === 'Pokémon', null, 'depois de excluir o jogo em uso o tema nao voltou ao Pokemon');
@@ -1127,7 +1141,7 @@ module.exports = {
         t.ok(perto(p0.alfa, 0.9), 'a caixa do Painel por padrao devia ter 90% de cor; veio ' + p0.alfa);
 
         /* 2) pela folha de editar o tema, no Painel: 50% */
-        await clicar(p, '✥', 'bolinha de editar a testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'bolinha de editar a testada');
         await p.waitForSelector('#apar_trPainel', { timeout: 5000 });
         await ajusta('trPainel', 50);
         await p.waitForTimeout(200);
@@ -1142,7 +1156,7 @@ module.exports = {
         const c0 = await alfaCaixa('#view .item');
         t.ok(c0 && !c0.semCaixa, 'a lista da Consulta precisa ter pelo menos um item (a lista de lancamentos e feita de .item, que tambem e caixa)');
         t.ok(c0 && perto(c0.alfa, 0.9), 'na Consulta o item da lista devia continuar com 90% de cor (o nivel do Painel nao vale ali); veio ' + (c0 && c0.alfa));
-        await clicar(p, '✥', 'bolinha de editar a testada');
+        await abrirFaixa(p); await clicar(p, '✥', 'bolinha de editar a testada');
         await p.waitForSelector('#apar_trOutras', { timeout: 5000 });
         t.igual(await p.evaluate(() => !!document.getElementById('apar_trPainel')), false, 'na Consulta a folha nao pode mostrar o controle do Painel');
         await ajusta('trOutras', 20);
