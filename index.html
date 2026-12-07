@@ -2872,8 +2872,8 @@ const TEMAS={
       'shenlong-cartas':{rot:'Shenlong e Goku (esferas viram cartas e moedas)',arq:'dragonball-shenlong-cartas.webp',topo:{h:745,r:-65,t:-95},fundo:{py:20}},
       meu:{rot:'Meu desenho',svg:'meu-dragonball.svg'}},
     padrao:{topo:'shenlong',fundo:'shenlong'}},
-  yugioh:{rot:'Yu-Gi-Oh!',sub:'relicário',letra:'Y',casa:['yu-gi','yu gi','yugi'],ink:'#1C2B4A',inkEsc:'#b4c4e6',ac:'#23498A',bg1:'#FBF8EF',bg2:'#EBDDBA',
-    artes:{relicario:{rot:'Relicário (pirâmide e cartas)',arq:'yugioh-relicario.webp',topo:{h:520,r:-10,t:-156},fundo:{py:35}},meu:{rot:'Meu desenho',svg:'meu-yugioh.svg'}},padrao:{topo:'relicario',fundo:'relicario'}}  /* [05/12] arte original do time de design (sem arte nem logo da série) */
+  yugioh:{rot:'Yu-Gi-Oh!',sub:'maga e dragão',letra:'Y',casa:['yu-gi','yu gi','yugi'],ink:'#1C2B4A',inkEsc:'#b4c4e6',ac:'#23498A',bg1:'#FBF8EF',bg2:'#EBDDBA',
+    artes:{maga:{rot:'Maga Negra e Dragão',arq:'yugioh-maga.webp',topo:{h:320,r:0,t:50},fundo:{py:28}},dupla:{rot:'Mago Negro e Dragão Branco',arq:'yugioh-dupla.webp',topo:{h:300,r:0,t:-38},fundo:{py:45}},dragao:{rot:'Dragão Branco de Olhos Azuis',arq:'yugioh-dragao.webp',topo:{h:300,r:0,t:44},fundo:{py:20}},mago:{rot:'Mago Negro',arq:'yugioh-mago.webp',topo:{h:330,r:0,t:-6},fundo:{py:25}},relicario:{rot:'Relicário (pirâmide e cartas)',arq:'yugioh-relicario.webp',topo:{h:520,r:-10,t:-156},fundo:{py:35}},meu:{rot:'Meu desenho',svg:'meu-yugioh.svg'}},padrao:{topo:'maga',fundo:'maga'}}  /* [05/12] arte original do time de design (sem arte nem logo da série) */
 };
 function aparNorm(o){o=(o&&typeof o==='object')?o:{};const P=APAR_PADRAO,n=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d;};
   /* jogos CRIADOS pela pessoa (Lorcana, Naruto, Magic...): chave "x…" + nome, letra da bolinha e uma cor; as cinco cores do tema saem dessa cor (aparCoresDe) */
@@ -7523,11 +7523,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='05/12 12h04';
+const BUILD_TAG='07/12 17h22';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1796483100438;
+const BUILD_TS=1796674928269;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).

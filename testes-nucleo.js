@@ -6988,9 +6988,9 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       !!op.topo && op.topo.url === 'temas/onepiece-going-merry.webp' && !!op.fundo && op.fundo.url === 'temas/onepiece-nami-corpo.webp' && op.ink === '#0F4452', S34([op.topo, op.fundo]));
     t('45b: Dragon Ball (padrão): topo e fundo = Shenlong e Goku (a versão SEM as esferas, a que o Felype escolheu)',
       !!db.topo && db.topo.tipo === 'mascara' && db.topo.url === 'temas/dragonball-shenlong.webp' && !!db.fundo && db.fundo.url === 'temas/dragonball-shenlong.webp' && db.ink === '#2A2F66', S34([db.topo, db.fundo]));
-    /* [05/12] o Yu-Gi-Oh! ganhou arte original ("Relicário", time de design): topo e fundo = ela; só a visão geral segue com o desenho SVG e sem fundo */
-    t('45b: Yu-Gi-Oh! (padrão): topo e fundo = Relicário; a visão geral fica com o "meu desenho" (SVG) no topo e SEM fundo',
-      yg.topo && yg.topo.tipo === 'mascara' && yg.topo.url === 'temas/yugioh-relicario.webp' && !!yg.fundo && yg.fundo.url === 'temas/yugioh-relicario.webp' && ge.topo && ge.topo.url === 'temas/meu-geral.svg' && !ge.fundo, S34([yg, ge]));
+    /* [07/12] o Yu-Gi-Oh! passou a ter os personagens (Mago Negro e Dragão Branco, a pedido do Felype): topo e fundo = a Maga Negra com o dragão, a imagem que ele escolheu; só a visão geral segue com o desenho SVG e sem fundo */
+    t('45b: Yu-Gi-Oh! (padrão): topo e fundo = Maga Negra e Dragão; a visão geral fica com o "meu desenho" (SVG) no topo e SEM fundo',
+      yg.topo && yg.topo.tipo === 'mascara' && yg.topo.url === 'temas/yugioh-maga.webp' && !!yg.fundo && yg.fundo.url === 'temas/yugioh-maga.webp' && ge.topo && ge.topo.url === 'temas/meu-geral.svg' && !ge.fundo, S34([yg, ge]));
     const off = N({ imagens: false }), semTopo = N({ topo: false }), semFundo = N({ fundo: false });
     t('45b: "Mostrar imagens" desligado tira topo E fundo de TODOS os jogos', ['pokemon', 'onepiece', 'dragonball', 'yugioh', 'geral'].every(k => { const c = CSS(off, k, false); return !c.topo && !c.fundo; }), S34(CSS(off, 'pokemon', false)));
     t('45b: desligar só o topo deixa o fundo, e desligar só o fundo deixa o topo', !CSS(semTopo, 'pokemon', false).topo && !!CSS(semTopo, 'pokemon', false).fundo && !!CSS(semFundo, 'pokemon', false).topo && !CSS(semFundo, 'pokemon', false).fundo, '');
@@ -7018,7 +7018,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
 
   await bloco45('d', () => {
     const E = A('aparEscolha'), N = A('aparNorm');
-    t('45d: sem escolha guardada vale o padrão de cada jogo', E(N({}), 'pokemon', 'topo') === 'mew-arejado' && E(N({}), 'pokemon', 'fundo') === 'floresta-sol' && E(N({}), 'yugioh', 'fundo') === 'relicario' && E(N({}), 'dragonball', 'fundo') === 'shenlong', S34([E(N({}), 'pokemon', 'topo'), E(N({}), 'yugioh', 'fundo')]));
+    t('45d: sem escolha guardada vale o padrão de cada jogo', E(N({}), 'pokemon', 'topo') === 'mew-arejado' && E(N({}), 'pokemon', 'fundo') === 'floresta-sol' && E(N({}), 'yugioh', 'fundo') === 'maga' && E(N({}), 'dragonball', 'fundo') === 'shenlong', S34([E(N({}), 'pokemon', 'topo'), E(N({}), 'yugioh', 'fundo')]));
     t('45d: a pessoa pode escolher "Nenhuma" (texto vazio) — e isso é diferente de não ter escolhido', E(N({ arte: { 'pokemon:fundo': '' } }), 'pokemon', 'fundo') === '' && E(N({}), 'pokemon', 'fundo') === 'floresta-sol', '');
     t('45d: escolha de imagem que não existe mais no tema volta ao padrão em vez de quebrar a tela', E({ arte: { 'pokemon:topo': 'imagem-apagada' } }, 'pokemon', 'topo') === 'mew-arejado', E({ arte: { 'pokemon:topo': 'imagem-apagada' } }, 'pokemon', 'topo'));
     t('45d: a escolha é POR JOGO e POR ESPAÇO (topo e fundo são independentes)', E(N({ arte: { 'pokemon:topo': 'mew-denso' } }), 'pokemon', 'topo') === 'mew-denso' && E(N({ arte: { 'pokemon:topo': 'mew-denso' } }), 'pokemon', 'fundo') === 'floresta-sol' && E(N({ arte: { 'pokemon:topo': 'mew-denso' } }), 'onepiece', 'topo') === 'going-merry', '');
