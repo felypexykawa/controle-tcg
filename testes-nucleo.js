@@ -7268,10 +7268,49 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
               if (!/^\d{4}-\d{2}-\d{2}$/.test(pp.desde)) ruins.push(k + ' desde: ' + pp.desde); }); });
           const telas = ['painel', 'consultar', 'contas', 'estoque', 'relatorios', 'simular', 'comprei', 'vendi', 'troquei', 'colecao', 'despesa', 'abrir', 'ficha'];
           telas.forEach(k => { if (!TOUR[k] && SEM.indexOf(k) < 0) ruins.push('sem passo a passo e fora da lista: ' + k); });
-          t('Como usar: frases até 70 letras / 12 palavras, "ver mais" até 220, 4 a 7 passos (ficha 3+), toda tela coberta ou na lista que só diminui (hoje 7)', ruins.length === 0 && SEM.length <= 7, JSON.stringify(ruins));
+          t('Como usar: frases até 70 letras / 12 palavras, "ver mais" até 220, 4 a 7 passos (ficha 3+), TODAS as telas com passo a passo (a lista de faltantes fica vazia)', ruins.length === 0 && SEM.length === 0, JSON.stringify(ruins));
           setg('tela', 'lancar'); setg('tipoSel', 'COMPRA'); const k1 = A('telaTour')(); setg('tipoSel', 'VENDA'); const k2 = A('telaTour')(); setg('tela', 'painel'); const k3 = A('telaTour')();
           t('Como usar: telaTour traduz o Lançar (Comprei → comprei, Vendi → vendi) e as telas do menu', k1 === 'comprei' && k2 === 'vendi' && k3 === 'painel', [k1, k2, k3].join(','));
           setg('tipoSel', 'COMPRA');
+        }
+        /* [07/12] nomes de coleção ditados por ele, backup antigo e imagem colorida */
+        {
+          const mA = g('movs'), cjA = g('colsJ'), cgA = g('colsG'), cA = g('cols'), exA = g('excluidos');
+          const mv = (id, col, v) => ({ id, tipo: 'COMPRA', jogo: 'Pokémon', colecao: col, valor: v, qtd: 1, data: '2026-08-01' });
+          setg('excluidos', {}); setg('colsG', {}); setg('cols', ['ABBYs eyes']); setg('colsJ', { 'Pokémon': ['ABBYs eyes', 'Gem pack 2 evelution', 'Parceiros Iniciais'] });
+          setg('movs', [mv('n1', 'ABBYs eyes', 10), mv('n2', 'Gem pack 2 evelution', 20), mv('n3', 'Box estorm esmerald (rayquaza japa)', 30), mv('n4', 'Parceiro inicial br serie 3', 40), mv('n5', 'Parceiro inicial br serie 2', 5), mv('n6', 'Parceiros Iniciais', 50), mv('n7', 'Mega Atack', 60), mv('n8', 'Ninja', 70)]);
+          const _b = g('backup'); let copias = 0, copiaAntes = ''; setg('backup', () => { if (!copias++) copiaAntes = g('movs')[0].colecao; });
+          try { A('aplicarNomesCombinados')(); } finally { setg('backup', _b); }
+          const cols2 = g('movs').map(m => m.colecao).join('|');
+          t('Nomes combinados: os ditados mudam (inclusive outra série de Parceiros), o que ele não respondeu fica, com cópia antes',
+            cols2 === 'Abyss Eye (japonesa)|Gem Pack 2 (Evelution) (chinesa)|Storm Emeralda (japonesa)|Parceiros Iniciais (serie 3)|Parceiros Iniciais (serie 2)|Parceiros Iniciais|Mega Atack|Ninja' && copias >= 1 && copiaAntes === 'ABBYs eyes', cols2 + ' copias=' + copias + ' antes=' + copiaAntes);
+          const ig = (c) => A('infoCol')('Pokémon', c);
+          t('Nomes combinados: idioma e título certos, nome velho sai da lista, valores intactos e rodar de novo não faz nada',
+            ig('Abyss Eye (japonesa)').idioma === 'Japonês' && ig('Abyss Eye (japonesa)').titulo === 'Darkrai' && ig('Gem Pack 2 (Evelution) (chinesa)').idioma === 'Chinês' && ig('Storm Emeralda (japonesa)').titulo === 'Rayquaza' &&
+            g('colsJ')['Pokémon'].indexOf('ABBYs eyes') < 0 && g('movs').reduce((a, m) => a + m.valor, 0) === 285 && A('nomesAAplicar')().length === 0, JSON.stringify([g('colsJ')['Pokémon'], ig('Abyss Eye (japonesa)')]));
+          const jg = A('juntaColsG')({ '151': A('colInfoFmt')({ ano: '2023', titulo: 'Mew', idioma: 'Inglês' }) }, { '151': '2022', 'Nova': '2025' }), ji = A('colInfoParse')(jg['151']);
+          t('Importar backup antigo: o ano do arquivo entra, título e idioma que ele não traz continuam', ji.ano === '2022' && ji.titulo === 'Mew' && ji.idioma === 'Inglês' && A('colInfoParse')(jg['Nova']).ano === '2025', JSON.stringify(jg));
+          {
+            const guard = ['movs', 'jogos', 'cats', 'cols', 'colsJ', 'colsG', 'pess', 'pgs', 'despCats', 'cadastros', 'contasBanc', 'excluidos'].map(k => [k, g(k), JSON.stringify(g(k))]);
+            const doc = ctx.document, _ce = doc.createElement, _fr = ctx.FileReader, _cf = ctx.confirm, _go = g('go');
+            setg('colsG', { 'Pokémon': { '151': A('colInfoFmt')({ ano: '2023', titulo: 'Mew', idioma: 'Inglês' }) } });
+            const arquivo = { movs: [mv('imp1', '151', 9)], colsG: { 'Pokémon': { '151': '2022' } } };
+            let inp = null, erro = '';
+            doc.createElement = () => (inp = { click() {}, files: [{}] });
+            ctx.FileReader = function () { this.readAsText = () => { this.result = JSON.stringify(arquivo); this.onload(); }; };
+            ctx.confirm = () => true; ctx.alert = (m) => { erro = String(m); }; setg('go', () => {});
+            try { A('importarBackup')(); inp.onchange(); } catch (e) { erro = String(e.message); }
+            const depois = A('infoCol')('Pokémon', '151');
+            t('Importar backup antigo pelo botão: o ano do arquivo entra e o título e o idioma que já estavam no app continuam', !erro && depois.ano === '2022' && depois.titulo === 'Mew' && depois.idioma === 'Inglês', JSON.stringify([depois, erro]));
+            doc.createElement = _ce; ctx.FileReader = _fr; ctx.confirm = _cf; setg('go', _go);
+            guard.forEach(([k, ref, txt]) => setg(k, JSON.parse(txt)));
+          }
+          const W = 40, px = new Uint8ClampedArray(W * W * 4);
+          for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dentro = x >= 10 && x < 30 && y >= 10 && y < 30, q = (y * W + x) * 4; const c = dentro ? [250, 240, 120] : [20, 40, 150]; px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; px[q + 3] = 255; }
+          const rc = A('aparPixelsParaAlfa')(px, W, W), al = (x, y) => px[(y * W + x) * 4 + 3];
+          t('Imagem colorida de fundo escuro não sai em negativo: a área clara fica quase limpa, a escura com tom e a borda vira traço',
+            rc.colorida === true && al(20, 20) < 40 && al(2, 2) > 50 && al(2, 2) < 150 && al(8, 20) > 180, JSON.stringify([rc.colorida, al(20, 20), al(2, 2), al(8, 20), al(10, 20)]));
+          setg('movs', mA); setg('colsJ', cjA); setg('colsG', cgA); setg('cols', cA); setg('excluidos', exA);
         }
         setg('movs', movsAntes); setg('excluidos', excAntes);
       }

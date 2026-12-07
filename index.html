@@ -109,8 +109,8 @@ body,.v,.num,td.num{font-variant-numeric:tabular-nums} /* na página inteira: va
 .temaBloco.noPainel .tt>span,.temaBloco.noPainel .ttModo{display:none}
 .temaBloco .temaTopo{margin-bottom:6px}
 .ttModo{font-size:11px;opacity:.85;line-height:1.25;margin-top:2px}
-.ttGrade{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.ttGrade .ttb{width:30px;height:30px;font-size:13px}
+.ttGrade{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ttGrade .ttb{flex:0 0 30px;width:30px;height:30px;font-size:13px}
 .jc{width:34px;height:34px;font-size:14px}
 .jogosChips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .temaTopo .ttLetra{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:120px;font-weight:800;line-height:1;color:var(--tema-ink,#2A2E48);opacity:.12;pointer-events:none}
@@ -363,10 +363,10 @@ function setColModo(m,jogo){if(colModoOk(m)!==m)return;colModo=m;gravaLocal('tcg
    Um título é o Pokémon da CAIXA/destaque — editável: a pessoa muda no ✎ organizar coleções. Coleção que não está aqui continua do jeito que está (o app lista as que não reconheceu). */
 const CATALOGO_COLS=[
  {j:'Pokémon',t:'Greninja',a:'2026',n:[['Caos Ascendente','Português'],['Chaos Rising','Inglês'],['Ninja Spinner','Japonês']],al:['Ninja','Caos','Mega Greneja','Mega Greninja','Green Ninja']},
- {j:'Pokémon',t:'Darkrai',a:'2026',n:[['Escuridão Absoluta','Português'],['Pitch Black','Inglês'],['Abyss Eye','Japonês']],al:[['Escuridao absoluta br','Português'],['ABBYs eyes','Japonês'],['Abyss Eyes','Japonês']]},
+ {j:'Pokémon',t:'Darkrai',a:'2026',n:[['Escuridão Absoluta','Português'],['Pitch Black','Inglês'],['Abyss Eye','Japonês']],al:[['Abyss Eye (japonesa)','Japonês'],['Escuridao absoluta br','Português'],['ABBYs eyes','Japonês'],['Abyss Eyes','Japonês']]},
  {j:'Pokémon',t:'Zygarde',a:'2026',n:[['Equilíbrio Perfeito','Português'],['Perfect Order','Inglês'],['Nihil Zero','Japonês']]},
  {j:'Pokémon',t:'Dragonite',a:'2026',n:[['Heróis Excelsos','Português'],['Ascended Heroes','Inglês'],['MEGA Dream ex','Japonês']],al:['Mega Dream']},
- {j:'Pokémon',t:'Rayquaza',a:'2026',n:[['Delta Reign','Inglês'],['Storm Emeralda','Japonês']],al:['Storm Emerald',['Box estorm esmerald (rayquaza japa)','Japonês']]},
+ {j:'Pokémon',t:'Rayquaza',a:'2026',n:[['Delta Reign','Inglês'],['Storm Emeralda','Japonês']],al:['Storm Emerald',['Storm Emeralda (japonesa)','Japonês'],['Box estorm esmerald (rayquaza japa)','Japonês']]},
  {j:'Pokémon',t:'Charizard (Mega X)',a:'2025',n:[['Fogo Fantasmagórico','Português'],['Phantasmal Flames','Inglês'],['Inferno X','Japonês']]},
  {j:'Pokémon',t:'Lucario e Gardevoir',a:'2025',n:[['Megaevolução','Português'],['Mega Evolution','Inglês'],['Mega Brave','Japonês'],['Mega Symphonia','Japonês']],al:['Mega Gard/Lucario',['Mega Evolução','Português']]},
  {j:'Pokémon',t:'30 anos',a:'2026',n:[['Celebração de 30 Anos','Português'],['30th Celebration','Inglês']],al:[['30 anos pokemon BR','Português'],['30 anos pokemon INGLES','Inglês']]},
@@ -400,6 +400,37 @@ function aplicarSugestoesCols(jogo){const r=sugestoesCols(jogo);if(!r.out.length
   r.out.forEach(s=>{if(!colsG[jogo])colsG[jogo]={};const f=colInfoFmt(s.para);if(f)colsG[jogo][s.nome]=f;});
   gravaColsG();atualizarColSel(jogo);toast('✨ '+r.out.length+' coleç'+(r.out.length===1?'ão organizada':'ões organizadas'));abrirCols(jogo);}
 /* coleção NOVA criada pelo nome (no "➕ adicionar novo…" do Lançar ou no organizar coleções): se o app a conhece, já nasce com título, ano e idioma */
+/* [07/12] Nomes de coleção que o Felype ditou, no padrão "Nome (detalhe) (origem)". Só estes: o que ele não respondeu (Mega Atack, Ninja, Parceiros Iniciais sem série) fica como está.
+   Aplica com UM toque, com cópia antes — nada muda sozinho ao abrir o app (aparelho com dado velho não renomeia nada por conta própria). */
+function nomeCombinado(c){const k=normCol(c);
+  if(k==='abbys eyes')return {nome:'Abyss Eye (japonesa)',idioma:'Japonês'};
+  if(k==='gem pack 2 evelution')return {nome:'Gem Pack 2 (Evelution) (chinesa)',idioma:'Chinês'};
+  if(k==='box estorm esmerald rayquaza japa')return {nome:'Storm Emeralda (japonesa)',idioma:'Japonês'};
+  const p=/^parceiros? inicia(?:l|is)( br)? serie (\d+)$/.exec(k);
+  if(p)return {nome:'Parceiros Iniciais (serie '+p[2]+')',idioma:p[1]?'Português':''};
+  return null;}
+function nomesAAplicar(){const visto=new Set(),out=[];const ver=(j,c)=>{const r=c&&nomeCombinado(c);if(!r||r.nome===c||visto.has(j+'|'+c))return;visto.add(j+'|'+c);out.push({j,de:c,para:r.nome,idioma:r.idioma,n:movs.filter(m=>(m.jogo||'Pokémon')===j&&m.colecao===c).length});};
+  Object.keys(colsJ||{}).forEach(j=>(colsJ[j]||[]).forEach(c=>ver(j,c)));movs.forEach(m=>ver(m.jogo||'Pokémon',m.colecao));return out;}
+function nomesCombinadosHTML(){const L=nomesAAplicar();if(!L.length)return '';
+  return `<div class="lnk" id="btnNomesComb" onclick="abrirNomesCombinados()" title="Mostra como cada nome está e como vai ficar, antes de mudar">📝 nomes de coleção combinados: ${L.length} para aplicar</div>`;}
+function abrirNomesCombinados(){fecharModal();const L=nomesAAplicar();if(!L.length){toast('Nada a renomear.');return;}
+  document.body.insertAdjacentHTML('beforeend',`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:640px;margin:0 auto;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px">
+    <div class="sec" style="margin-top:0">Nomes de coleção</div>
+    ${L.map(x=>`<div class="item" style="display:block;margin-bottom:6px"><div class="meta">${_eH(x.de)} · ${x.n} lançamento(s)</div><div style="font-weight:700">${_eH(x.para)}</div></div>`).join('')}
+    <div class="ctx">Antes de mudar, o app guarda uma cópia (Backup → Voltar a um ponto).</div>
+    <button class="btn" style="margin-top:8px" onclick="aplicarNomesCombinados()">Aplicar ${L.length} nome(s)</button> <button class="btn" onclick="fecharModal()">Agora não</button></div></div>`);}
+function aplicarNomesCombinados(){const L=nomesAAplicar();if(!L.length){fecharModal();return;}
+  backup();
+  L.forEach(x=>{const j=x.j,c=x.de,nv=x.para;if(!colsJ[j])colsJ[j]=[];
+    const g=colsG[j]&&colsG[j][c],tinha=colsJ[j].includes(nv);
+    colsJ[j]=tinha?colsJ[j].filter(y=>y!==c):(colsJ[j].includes(c)?colsJ[j].map(y=>y===c?nv:y):colsJ[j].concat(nv));
+    desmarcaCol(j,nv);marcaExcluido(chaveColJ(j,c));
+    if(!colsG[j])colsG[j]={};if(g&&!colsG[j][nv])colsG[j][nv]=g;delete colsG[j][c];
+    movs.forEach(m=>{if((m.jogo||'Pokémon')===j&&m.colecao===c)m.colecao=nv;});
+    const ci=cols.indexOf(c);if(ci>=0){if(cols.includes(nv))cols.splice(ci,1);else cols[ci]=nv;}
+    organizaNovaCol(j,nv);
+    if(x.idioma){const i=infoCol(j,nv),f=colInfoFmt({titulo:i.titulo,ano:i.ano,idioma:x.idioma});if(f)colsG[j][nv]=f;}});
+  salvarColsG();saveL();save();fecharModal();render();toast(L.length+' nome(s) de coleção aplicados.',2500);}
 function organizaNovaCol(j,n){try{const s=sugereCol(j,n);if(!s)return;const i=infoCol(j,n),f=colInfoFmt({titulo:i.titulo||s.titulo,ano:i.ano||s.ano,idioma:i.idioma||s.idioma});if(!f)return;if(!colsG[j])colsG[j]={};colsG[j][n]=f;salvarColsG();}catch(e){}}
 let jogos=get('tcg_jogos',['Pokémon','Yu-Gi-Oh','One Piece']);
 let despCats=get('tcg_despcats',['Luz','Aluguel','Advogado','Internet','Sleeves','Toploader','Sacolas','Fita','Caixas']);
@@ -2941,12 +2972,24 @@ function aparPixelsParaAlfa(d,w,h){const n=w*h;let semi=0;for(let i=3;i<n*4;i+=4
     for(let y=0;y<h;y+=passo){soma+=lum(0,y)+lum(w-1,y);qt+=2;}
     escuro=(soma/qt)<110;}
   let cobre=0,cor=0;
+  const lum0=new Float32Array(n),alfa0=new Uint8ClampedArray(n);   /* guardados antes de pintar de preto: servem à imagem colorida */
+  for(let i=0;i<n;i++){const p=i*4,op=d[p+3]/255;lum0[i]=(0.299*d[p]+0.587*d[p+1]+0.114*d[p+2])*op+255*(1-op);alfa0[i]=d[p+3];}
   for(let i=0;i<n;i++){const p=i*4,r=d[p],gg=d[p+1],b=d[p+2];let a;
     if(temAlfa)a=d[p+3];
     else{const l=0.299*r+0.587*gg+0.114*b,s=escuro?l:255-l;a=s<=24?0:Math.min(255,Math.round((s-24)*255/231));}
     if(a>40){cobre++;if(Math.max(r,gg,b)-Math.min(r,gg,b)>60)cor++;}
     d[p]=0;d[p+1]=0;d[p+2]=0;d[p+3]=a;}
-  return {temAlfa:temAlfa,fundoEscuro:escuro,cobertura:n?cobre/n:0,colorida:cobre>0&&cor/cobre>0.25};}
+  const colorida=cobre>0&&cor/cobre>0.25;
+  if(colorida&&lum0){const m=aparTracoDe(lum0,w,h);cobre=0;for(let i=0;i<n;i++){const a=(temAlfa&&alfa0[i]<40)?0:m[i];d[i*4+3]=a;if(a>40)cobre++;}}
+  return {temAlfa:temAlfa,fundoEscuro:escuro,cobertura:n?cobre/n:0,colorida:colorida};}
+/* PURA [07/12]: de uma imagem colorida (luminância sobre branco) tira o CONTORNO (diferença entre dois borrões) e soma um tom leve das áreas escuras */
+function aparBorra(v,w,h,r){const t=new Float32Array(w*h),o=new Float32Array(w*h),k=2*r+1;
+  for(let y=0;y<h;y++){const l=y*w;let s=0;for(let x=-r;x<=r;x++)s+=v[l+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[l+x]=s/k;s+=v[l+Math.min(w-1,x+r+1)]-v[l+Math.max(0,x-r)];}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/k;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x];}}
+  return o;}
+function aparTracoDe(lum,w,h){const r=Math.max(2,Math.round(Math.max(w,h)/400)),g=aparBorra(lum,w,h,r),m=new Uint8ClampedArray(w*h);
+  for(let i=0;i<w*h;i++){const borda=(g[i]-lum[i]-4)*18,tom=(255-lum[i])*0.42;m[i]=Math.max(0,Math.min(255,Math.max(borda,tom>20?tom:0)));}
+  return m;}
 /* PURA: inverter uma imagem JÁ convertida = a transparência de cada ponto vira o oposto (o que era traço vira fundo) */
 function aparInverteAlfa(d){for(let i=3;i<d.length;i+=4)d[i]=255-d[i];return d;}
 /* ---- guardar no aparelho (IndexedDB próprio; cada função chama o retorno UMA vez) ---- */
@@ -3000,7 +3043,7 @@ function aparImgInverte(blob,cb){aparLeImagem(blob,function(err,im){if(err){cb(e
 function aparAlvo(modo,id,slot){_aparAlvo={modo:modo||'novo',id:id||'',slot:slot||''};}
 function aparRefazTela(){try{if(document.getElementById('aparEnq'))abrirEnquadrar();else if(document.getElementById('apar_opTopo'))aparRedesenha();}catch(e){}}
 function aparFalhou(motivo,padrao){if(motivo==='sumiu'){aparSincronizaMeus();toast('Essa imagem foi excluída em outra janela');}else if(motivo==='limite')toast('Limite de '+APAR_MAX_IMGS+' imagens — exclua alguma antes');else toast(padrao);}
-function aparAviso(info){if(info&&info.colorida)return 'A imagem tem muita cor: aqui ela vira uma silhueta de uma cor só e pode ficar estranha. Funciona melhor com traço escuro em fundo branco';if(info&&info.cobertura>0.85)return 'Ficou quase tudo preenchido — se estiver ao contrário, use "Inverter"';if(info&&info.cobertura<0.005)return 'Quase nada ficou visível — a imagem é clara demais? Tente "Inverter"';return 'Imagem guardada ✓';}
+function aparAviso(info){if(info&&info.colorida)return 'A imagem tem muita cor: o app tirou o contorno dela. Funciona melhor com traço escuro em fundo branco';if(info&&info.cobertura>0.85)return 'Ficou quase tudo preenchido — se estiver ao contrário, use "Inverter"';if(info&&info.cobertura<0.005)return 'Quase nada ficou visível — a imagem é clara demais? Tente "Inverter"';return 'Imagem guardada ✓';}
 function aparArquivoEscolhido(inp){const f=inp&&inp.files&&inp.files[0],alvo=_aparAlvo;_aparAlvo={modo:'novo',id:'',slot:''};try{inp.value='';}catch(e){}
   if(!f)return;
   if(f.type&&f.type.indexOf('image/')!==0){toast('Isso não parece uma imagem');return;}
@@ -3369,9 +3412,47 @@ const TOUR={
     TP('#f_val','Valor','Informe quanto custou.'),
     TP('#stattog','Situação','Marque se já pagou ou se ainda vai pagar.'),
     TP('#f_conta','Conta','Escolha de onde saiu o dinheiro.'),
-    TP('.salvaFixo','Salvar','Salve a despesa.')]
+    TP('.salvaFixo','Salvar','Salve a despesa.')]  ,
+  /* [07/12] as 7 telas que faltavam. Alvo ausente é pulado pelo próprio tour (ex.: pedido a caminho quando não há nenhum). */
+  troquei:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
+    TP('#d_item_q','O que você deu','Escolha o que saiu e toque em adicionar.','Pode adicionar vários itens, um de cada vez.'),
+    TP('#t_dinconta','Dinheiro que você deu','Se completou com dinheiro, diga de qual conta saiu.'),
+    TP('#r_desc','O que você recebeu','Descreva o que chegou e quanto vale no mercado.','Preencha jogo, tipo e coleção para o item entrar organizado no estoque.'),
+    TP('button[onclick="salvarTroca()"]','Registrar','Registre quando os dois lados estiverem prontos.')],
+  colecao:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
+    TP('#f_item_q','O que vai para a coleção','Escolha o item que você vai guardar.','Digite parte do nome para filtrar a lista.'),
+    TP('#f_qtdbaixa','Quantas','Diga quantas unidades vão para a coleção.'),
+    TP('#btnFotosLanc','Fotos','Anexe foto da nota ou da carta, se quiser.'),
+    TP('.salvaFixo','Salvar','Salve para o item passar para a coleção.')],
+  abrir:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
+    TP('#ab_pick_q','O que abrir','Escolha a caixa ou o booster que vai abrir.','Digite parte do nome para filtrar a lista.'),
+    TP('[data-tour="abrir-ok"]','Abrir','Toque para abrir o item que você escolheu.'),
+    TP('nav','Menu','Use o menu de baixo para trocar de tela.')],
+  contas:[TP('#view .card','A pagar e a receber','Quanto falta pagar e receber, conforme o filtro.'),
+    TP('.mini.click[onclick*="ctFOpen"]','Filtros','Escolha o período e o que quer ver.'),
+    TP('.sec[onclick*="proj"]','Projeção','Mostra o caixa daqui a 30, 60 e 90 dias.','Toque no título para abrir ou fechar.'),
+    TP(".sec[onclick*=\"'pagar'\"]",'A pagar','Contas que ainda não foram pagas.','Toque no grupo para ver cada conta.'),
+    TP('.sec[onclick*="receber"]','A receber','Vendas pelo app que ainda não caíram.'),
+    TP('.sec[onclick*="pagas"]','Pagas','O histórico do que já foi pago.')],
+  estoque:[TP('#view .card','Estoque hoje','Quanto o estoque custou e quanto vale hoje.'),
+    TP('[data-tour="estoque-tempo"]','Ao longo do tempo','O gráfico mostra como o estoque mudou.'),
+    TP('[data-tour="estoque-pedidos"]','Pedidos a caminho','O que você comprou e ainda não chegou.'),
+    TP('button.x[onclick^="chegouPedido"]','Chegou','Quando o pedido chegar, toque aqui.','O item sai de "a caminho" e entra no estoque.'),
+    TP('button.x[onclick^="separarParaColecao"]','Para a coleção','Separe este pedido para a sua coleção.'),
+    TP('nav','Menu','Use o menu de baixo para trocar de tela.')],
+  relatorios:[TP('.mini.click[onclick*="relFOpen"]','Filtros','Escolha o período e o que entra na conta.'),
+    TP('.mini.click[onclick*="relExtrato"]','Extrato','Veja lançamento por lançamento, como num banco.'),
+    TP('.mini.click[onclick*="relDet"]','Resumido ou detalhado','Troque entre só os totais e os detalhes.'),
+    TP('button[onclick^="relGran"]','Linha do tempo','Veja o movimento por dia, semana, mês ou ano.',null,null,'.card'),
+    TP('#view select','Agrupar','Escolha como juntar os quadros de baixo.','Por coleção, pelo Pokémon principal e outras opções.')],
+  simular:[TP('#s_val','Quanto vale','Digite o preço de mercado da carta.'),
+    TP('#s_mat','Pagando em material','Quanto você deu em carta e a margem dela.'),
+    TP('#s_din','Em dinheiro','Se completou com dinheiro, informe aqui.'),
+    TP('#s_rev','Revenda','Por quanto pretende revender.','A taxa da revenda é descontada na conta.'),
+    TP('#simout','Resultado','O custo de verdade e quanto você ganha.'),
+    TP('button[onclick^="simParaTroca"]','Virar troca','Fechou o negócio? Registre como troca.')]
 };
-const TOUR_SEM=['troquei','abrir','colecao','contas','estoque','relatorios','simular'];   /* ainda sem passo a passo: só pode diminuir */
+const TOUR_SEM=[];   /* todas as telas têm passo a passo desde 07/12 */
 function telaTour(){if(tela==='lancar')return ({COMPRA:'comprei',VENDA:'vendi',TROCA:'troquei',CONSUMO:'colecao',DESPESA:'despesa',ABRIR:'abrir'})[tipoSel]||'';
   if(tela==='consultar'&&expandId&&movs.some(m=>m.id===expandId&&m.tipo==='COMPRA'))return 'ficha';return tela;}   /* [QA 05/12, A5] pelo estado, não pelo DOM de antes do render */
 function tourVisto(){try{return JSON.parse(localStorage.getItem('tcg_tour_visto')||'{}')||{};}catch(e){return {};}}
@@ -3548,7 +3629,7 @@ function vPainel(){
       <div class="mini click" onclick="go('contas')"><div class="k">A pagar (parcelas e despesas)</div><div class="v" style="color:var(--red)">${fmt(apT)}</div><div class="s">${apMes>0?fmt(apMes)+' vence até o fim do mês':'nada vence este mês'}${apAtras>0?' · '+fmt(apAtras)+' já passou da data':''} →</div></div>
       <div class="mini click" onclick="go('contas')"><div class="k">A receber (app)</div><div class="v" style="color:var(--amber)">${fmt(arT)}</div><div class="s">${arMes>0?fmt(arMes)+' cai este mês':'nada cai este mês'} →</div></div></div>
     ${contasBanc.length?(function(){const tf=contasBanc.reduce((s,cb)=>s+saldoFisicoConta(cb),0);return `<div class="grid2" style="margin-top:8px"><div class="mini click" onclick="go('contas')" title="O dinheiro que já saiu e entrou de verdade: parcela paga ou já vencida conta no dia dela, e venda do app só depois do dia do repasse."><div class="k">💼 Nas contas (físico hoje)</div><div class="v" style="color:${tf>=0?'var(--green)':'var(--red)'}">${fmt(tf)}</div><div class="s">${contasBanc.length} conta${contasBanc.length>1?'s':''} · toque p/ ver por conta →</div></div><div class="mini click" onclick="abrirTransferencia()"><div class="k">↔ Transferir / aportar</div><div class="v" style="font-size:15px;padding-top:4px">entre contas · dinheiro pessoal</div><div class="s">registrar movimento →</div></div></div>`;})():''}
-    <div class="lnk" data-tour="painel-pendencias" onclick="abrirPendencias()">⚠️ pendências — o que precisa da sua mão${(function(){const R=pendenciasResumo();if(!R.pronto||!_precosTentado)return ' <span style="color:var(--mut)">· conferindo…</span>';if(!R.total)return ' <span style="color:var(--green)">· tudo certo ✓</span>';return ` <b style="color:${R.grave?'var(--red)':'var(--amber)'}">· ${R.total} achado${R.total>1?'s':''}</b>${R.n1toque?` <span style="color:var(--mut)">· ${R.n1toque} resolve em 1 toque</span>`:''}`;})()}</div>
+    ${nomesCombinadosHTML()}<div class="lnk" data-tour="painel-pendencias" onclick="abrirPendencias()">⚠️ pendências — o que precisa da sua mão${(function(){const R=pendenciasResumo();if(!R.pronto||!_precosTentado)return ' <span style="color:var(--mut)">· conferindo…</span>';if(!R.total)return ' <span style="color:var(--green)">· tudo certo ✓</span>';return ` <b style="color:${R.grave?'var(--red)':'var(--amber)'}">· ${R.total} achado${R.total>1?'s':''}</b>${R.n1toque?` <span style="color:var(--mut)">· ${R.n1toque} resolve em 1 toque</span>`:''}`;})()}</div>
     <details class="ferr"><summary class="lnk">🧰 ferramentas <span style="color:var(--mut)">· imprimir, backup, aparência</span></summary>
     <div class="lnk" onclick="imprimir()">🖨 imprimir este resumo</div>
     <div class="lnk" onclick="abrirBackup()">💾 backup · restaurar · exportar</div>
@@ -3678,10 +3759,10 @@ function vLancar(){
     if(!dispA.length)campos=`<div class="soon">Nada em estoque ou na coleção pra abrir. Lance uma compra primeiro.</div>`;
     else campos=`<div class="ctx" style="margin-bottom:8px">Transforma um lote (caixa, ETB, booster) nas cartas que saíram de dentro — o custo é dividido entre elas. Mesmo gesto do "🔓 abrir" no item expandido da Consultar.</div>
       <label>O que você vai abrir? <span style="color:var(--mut);font-size:10px">(digite pra filtrar)</span></label>${selBusca('ab_pick',dispA.map(d=>({id:d.id,rot:`${d.jogo&&d.jogo!=='Pokémon'?'['+d.jogo+'] ':''}${(d.obs||((d.colecao?d.colecao+' · ':'')+(d.cat||'item'))).slice(0,40)}${(+d.qtd||1)>1?' · '+(+d.qtd||1)+' un':''} — ${fmt(+d.valor||0)}${sitDe(d)==='Coleção'?' · ⭐ coleção':' · 📦 estoque'}`})),null,'digite pra filtrar…',null)}
-      <button class="btn" style="margin-top:12px" onclick="const _ab=document.getElementById('ab_pick').value;if(!_ab){alert('Escolha na lista o que vai abrir (digite pra filtrar e toque no item).');}else abrirTransf(_ab)">🔓 abrir isso</button>`;
+      <button class="btn" data-tour="abrir-ok" style="margin-top:12px" onclick="const _ab=document.getElementById('ab_pick').value;if(!_ab){alert('Escolha na lista o que vai abrir (digite pra filtrar e toque no item).');}else abrirTransf(_ab)">🔓 abrir isso</button>`;
   } else campos='';
   const pode=(t==='COMPRA'||t==='VENDA'||t==='TROCA'||t==='DESPESA'||(t==='CONSUMO'&&motor().disp.length>0));const ehNota=(t==='COMPRA'&&compraModo==='nota'&&!editId);const ehVV=(t==='VENDA'&&vendaModo==='varios'&&!editId);
-  return `<div class="card"><div class="types">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
+  return `<div class="card"><div class="types" data-tour="lancar-tipos">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
     ${ehNota||ehVV||t==='ABRIR'?'':`<label>Data de emissão</label><input id="f_data" type="date" value="${e?.data||hoje}">`}${campos}
     ${(pode||ehNota||ehVV)?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
     ${(editId&&e&&(e.notaId||e.vendaId||e.trocaId))?`<button class="btn g" style="margin-bottom:8px" onclick="abrirFotosGrupo('${e.notaId||e.vendaId||e.trocaId}','📷 Fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)')">📷 fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)</button>`:''}
@@ -4731,8 +4812,8 @@ function vEstoque(){
     return `<div style="margin-bottom:12px"><div class="meta" style="text-transform:uppercase;letter-spacing:.03em;font-size:10.5px;margin-bottom:4px">${titulo}</div>${linhaRem}${linhasPecas}${linhasColecao}</div>`;
   }).join(''):'<div class="empty">Nada a caminho agora.</div>';
   return `<div class="card"><div class="head">Fluxo de estoque</div>${kpis}</div>
-    <div class="card" style="margin-top:10px"><div class="head">📈 Estoque ao longo do tempo (custo)</div>${graficoLinhaEstoque(serie,serieDinheiro(),serieColecao(),verCaixaEstoque,verColecaoEstoque)}</div>
-    <div class="card" style="margin-top:10px"><div class="head">🚚 Pedidos a caminho</div>${listaGrupos}</div>
+    <div class="card" data-tour="estoque-tempo" style="margin-top:10px"><div class="head">📈 Estoque ao longo do tempo (custo)</div>${graficoLinhaEstoque(serie,serieDinheiro(),serieColecao(),verCaixaEstoque,verColecaoEstoque)}</div>
+    <div class="card" data-tour="estoque-pedidos" style="margin-top:10px"><div class="head">🚚 Pedidos a caminho</div>${listaGrupos}</div>
     <div class="meta" style="margin-top:8px">Estoque = o que já chegou e ainda não foi vendido nem virou coleção, pelo custo pago (ou pelo preço de mercado da Liga, quando disponível). Pedido a caminho é o que já foi comprado mas ainda não chegou fisicamente — só entra no estoque disponível depois que você marcar "chegou". Peça já vendida antes de chegar aparece com o nome de quem comprou — confirmar a chegada dela não muda a venda, só registra a data real de chegada.</div>`;
 }
 function abrirNota(nid){const todos=movs.filter(m=>m.notaId===nid);if(!todos.length){toast('Nota não encontrada');return;}
@@ -5588,7 +5669,7 @@ function abrirCols(jogo){jogo=(jogo&&jogo!=='__add__')?jogo:'Pokémon';const L=c
     <datalist id="colTits">${colTitsHTML(jogo)}</datalist>
     ${lin}
     <div class="sec">Nova coleção</div>
-    <input id="novaCol" placeholder="nome da coleção" style="margin-bottom:6px"><div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px"><input id="novaColT" list="colTits" placeholder="título (Pokémon principal)" style="min-width:0"><input id="novaColG" placeholder="ano" style="min-width:0"></div>
+    <input id="novaCol" placeholder="nome da coleção" style="margin-bottom:6px" value="${_eH((_colRasc[jogo]||{}).n||'')}" oninput="guardaColRasc('${ej}')"><div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px"><input id="novaColT" list="colTits" placeholder="título (Pokémon principal)" style="min-width:0" value="${_eH((_colRasc[jogo]||{}).t||'')}" oninput="guardaColRasc('${ej}')"><input id="novaColG" placeholder="ano" style="min-width:0" value="${_eH((_colRasc[jogo]||{}).a||'')}" oninput="guardaColRasc('${ej}')"></div>
     <button class="btn g" style="margin-top:8px" onclick="addColModal('${ej}')">+ adicionar coleção</button>
     <button class="btn" style="margin-top:8px" onclick="fecharModal();atualizarColSel('${ej}')">fechar</button></div></div>`;
   const old=document.getElementById('modal');if(old)old.remove();
@@ -5604,10 +5685,12 @@ function excluirCol(j,c){const n=movs.filter(m=>(m.jogo||'Pokémon')===j&&m.cole
   const g=colsG[j]&&colsG[j][c]?(function(){const i=infoCol(j,c);return [i.titulo,i.ano,i.idioma].filter(Boolean).join(' · ');})():'';
   if(!confirm('Excluir a coleção "'+c+'"?\n\nEla está vazia (0 lançamentos) — nenhuma carta, lançamento ou foto é apagado.'+(g?' A organização dela ("'+g+'") some junto.':'')))return;
   marcaExcluido('cols:'+c);/* [cura 03/10] + o túmulo POR JOGO (o antigo fica como estava: aparelho que não atualizou e a lista global esperam por ele) — ver chaveColJ */marcaExcluido(chaveColJ(j,c));colsJ[j]=colsJ[j].filter(x=>x!==c);if(colsG[j])delete colsG[j][c];cols=cols.filter(x=>x!==c);salvarColsG();saveL();abrirCols(j);}
+const _colRasc=Object.create(null);   /* [07/12] o que está sendo digitado em "Nova coleção", por jogo: sobrevive a fechar a janela */
+function guardaColRasc(j){const v=id=>(document.getElementById(id)||{}).value||'';_colRasc[j]={n:v('novaCol'),t:v('novaColT'),a:v('novaColG')};}
 function addColModal(j){const n=(document.getElementById('novaCol')?.value||'').trim(),t=(document.getElementById('novaColT')?.value||'').trim(),a=(document.getElementById('novaColG')?.value||'').trim();if(!n)return;
   if(!colsJ[j])colsJ[j]=[];if(!colsJ[j].includes(n))colsJ[j].push(n);if(!cols.includes(n))cols.push(n);
   const f=colInfoFmt({ano:a,titulo:t});if(f){if(!colsG[j])colsG[j]={};colsG[j][n]=f;}
-  desmarcaCol(j,n);organizaNovaCol(j,n);salvarColsG();saveL();abrirCols(j);}
+  delete _colRasc[j];desmarcaCol(j,n);organizaNovaCol(j,n);salvarColsG();saveL();abrirCols(j);}
 function renomearJogo(i){const antigo=jogos[i],nv=(prompt('Renomear jogo:',antigo)||'').trim();if(!nv||nv===antigo)return;if(jogos.includes(nv)){alert('Já existe um jogo com esse nome.');return;}jogos[i]=nv;movs.forEach(m=>{if((m.jogo||'Pokémon')===antigo)m.jogo=nv;});
   moveJogoColecoes(antigo,nv);marcaExcluido('jogos:'+antigo);marcaPresente('jogos:'+nv);   /* o nome antigo não volta pela fusão com o aparelho atrasado; o novo, se já morreu um dia, volta a valer */
   salvarColsG();saveL();save();fecharModal();abrirJogos();}
@@ -6158,6 +6241,9 @@ function descargaBinaria(u8,nome,tipo){const blob=new Blob([u8],{type:tipo||'app
 function descargaJson(obj,nome){const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();}
 function baixarBackup(){montarBackup(false,d=>{descargaJson(d,'controle-tcg-'+hojeISO()+'.json');toast('Backup baixado ✓ (dados, sem fotos)');});}
 function baixarBackupCompleto(){toast('juntando as fotos…');montarBackup(true,d=>{const n=d.fotos?d.fotos.length:0;descargaJson(d,'controle-tcg-COMPLETO-'+hojeISO()+'.json');toast('Backup COMPLETO baixado ✓ — '+n+' foto'+(n===1?'':'s'));});}
+/* [07/12] backup antigo guarda só o ano: o que o arquivo NÃO traz (título, idioma) fica como está no app, campo a campo */
+function juntaColsG(atual,doArquivo){const r=Object.assign({},atual||{});Object.keys(doArquivo||{}).forEach(c=>{const a=colInfoParse(r[c]),n=colInfoParse(doArquivo[c]);
+  const f=colInfoFmt({ano:n.ano||a.ano,titulo:n.titulo||a.titulo,idioma:n.idioma||a.idioma});if(f)r[c]=f;else if(!(c in r))r[c]=doArquivo[c];});return r;}
 function importarBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
     r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:(Array.isArray(d&&d.movs)?d.movs:(Array.isArray(d&&d.dados)?d.dados:null));
@@ -6165,7 +6251,7 @@ function importarBackup(){const inp=document.createElement('input');inp.type='fi
       if(!confirm('Importar '+arr.length+' lançamentos? Isso SUBSTITUI o que está no app agora.'))return;
       movs=arr.map(m=>({...m}));
       arr.forEach(m=>{const j=m.jogo||'Pokémon';if(!jogos.includes(j))jogos.push(j);if(!colsJ[j])colsJ[j]=[];if(m.colecao){if(!colsJ[j].includes(m.colecao))colsJ[j].push(m.colecao);if(!cols.includes(m.colecao))cols.push(m.colecao);}if(m.cat&&!cats.includes(m.cat))cats.push(m.cat);if(m.contraparte&&!pess.includes(m.contraparte))pess.push(m.contraparte);if(m.conta&&!pgs.includes(m.conta))pgs.push(m.conta);});
-      /* [cura 03/10] importar é um "quero isto de volta": desfaz o túmulo de TUDO que o arquivo traz (lançamentos, cadastros, contas, nomes e as coleções por jogo) — como restaurarBackup, lixeiraRestaura e o ponto na nuvem já faziam; sem isso a coleção ficava e o lançamento voltava e sumia na fusão seguinte */esqueceExclusaoDe(Object.assign({},(d&&!Array.isArray(d))?d:{},{movs:arr}));if(d&&!Array.isArray(d)){if(Array.isArray(d.jogos))jogos=[...new Set([...jogos,...d.jogos])];if(Array.isArray(d.cats))cats=[...new Set([...cats,...d.cats])];if(Array.isArray(d.cols))cols=[...new Set([...cols,...d.cols])];if(d.colsJ&&typeof d.colsJ==='object')Object.keys(d.colsJ).forEach(j=>{colsJ[j]=[...new Set([...(colsJ[j]||[]),...(d.colsJ[j]||[])])];});if(d.colsG&&typeof d.colsG==='object')Object.keys(d.colsG).forEach(j=>{colsG[j]=Object.assign(colsG[j]||{},d.colsG[j]);});if(Array.isArray(d.pess))pess=[...new Set([...pess,...d.pess])];if(Array.isArray(d.pgs))pgs=[...new Set([...pgs,...d.pgs])];if(Array.isArray(d.despCats))despCats=[...new Set([...despCats,...d.despCats])];if(Array.isArray(d.cadastros)&&d.cadastros.length)cadastros=d.cadastros;if(Array.isArray(d.contasBanc)&&d.contasBanc.length)contasBanc=d.contasBanc;if(d.codigosResolvidos&&typeof d.codigosResolvidos==='object'&&Object.keys(d.codigosResolvidos).length)codigosResolvidos=d.codigosResolvidos;salvarCad();salvarCB();salvarColsG();salvarCodRes();}
+      /* [cura 03/10] importar é um "quero isto de volta": desfaz o túmulo de TUDO que o arquivo traz (lançamentos, cadastros, contas, nomes e as coleções por jogo) — como restaurarBackup, lixeiraRestaura e o ponto na nuvem já faziam; sem isso a coleção ficava e o lançamento voltava e sumia na fusão seguinte */esqueceExclusaoDe(Object.assign({},(d&&!Array.isArray(d))?d:{},{movs:arr}));if(d&&!Array.isArray(d)){if(Array.isArray(d.jogos))jogos=[...new Set([...jogos,...d.jogos])];if(Array.isArray(d.cats))cats=[...new Set([...cats,...d.cats])];if(Array.isArray(d.cols))cols=[...new Set([...cols,...d.cols])];if(d.colsJ&&typeof d.colsJ==='object')Object.keys(d.colsJ).forEach(j=>{colsJ[j]=[...new Set([...(colsJ[j]||[]),...(d.colsJ[j]||[])])];});if(d.colsG&&typeof d.colsG==='object')Object.keys(d.colsG).forEach(j=>{colsG[j]=juntaColsG(colsG[j],d.colsG[j]);});if(Array.isArray(d.pess))pess=[...new Set([...pess,...d.pess])];if(Array.isArray(d.pgs))pgs=[...new Set([...pgs,...d.pgs])];if(Array.isArray(d.despCats))despCats=[...new Set([...despCats,...d.despCats])];if(Array.isArray(d.cadastros)&&d.cadastros.length)cadastros=d.cadastros;if(Array.isArray(d.contasBanc)&&d.contasBanc.length)contasBanc=d.contasBanc;if(d.codigosResolvidos&&typeof d.codigosResolvidos==='object'&&Object.keys(d.codigosResolvidos).length)codigosResolvidos=d.codigosResolvidos;salvarCad();salvarCB();salvarColsG();salvarCodRes();}
       const fts=(d&&!Array.isArray(d)&&Array.isArray(d.fotos))?d.fotos:null;
       save();saveL();fecharModal();
       if(fts&&fts.length){toast('restaurando '+fts.length+' foto(s)…');restaurarFotos(fts,okN=>{go('painel');toast('Backup importado ✓ — '+arr.length+' lançamentos + '+okN+' foto'+(okN===1?'':'s'));});}
@@ -7523,11 +7609,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='07/12 17h22';
+const BUILD_TAG='07/12 19h19';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1796674928269;
+const BUILD_TS=1796681983490;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).
