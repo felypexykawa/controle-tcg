@@ -282,7 +282,8 @@ function reidrataThumbs(antes,depois){if(!Array.isArray(antes)||!Array.isArray(d
     else if(!m.fotoThumb&&t[m.id]&&(+m.nFotos||0)>0)m.fotoThumb=t[m.id];});
   return depois;}
 function thumbReal(x){return (x&&x!==TH_MARCA)?x:'';}   /* a tela so mostra miniatura DE VERDADE; marcador = sem miniatura */
-function calcBase(p){const b={};[p&&p.movs,p&&p.cadastros,p&&p.contasBanc].forEach(L=>{(L||[]).forEach(r=>{if(r&&r.id)b[r.id]=hashReg(r);});});return b;}
+function calcBase(p){const b={};if(p&&p.colsG)b.__cols=JSON.stringify(p.colsG);   /* [07/12] a organização das coleções também tem base: é ela que diz qual CAMPO cada aparelho mexeu */
+  [p&&p.movs,p&&p.cadastros,p&&p.contasBanc].forEach(L=>{(L||[]).forEach(r=>{if(r&&r.id)b[r.id]=hashReg(r);});});return b;}
 function publicaBase(b){if(!b)return;_baseH=b;gravaLocal('tcg_base_h',JSON.stringify(b));}
 function gravaBaseConfirmada(p){publicaBase(calcBase(p));}
 function mergePorIdBase(local,remoto){const byId={};(remoto||[]).forEach(m=>{if(m&&m.id)byId[m.id]=m;});
@@ -7300,6 +7301,15 @@ function mergeColsJ(local,remoto){
   return out;
 }
 /* colsG = {jogo:{colecao:grupo}} — merge por jogo, e dentro de cada jogo merge raso colecao->grupo. */
+/* [07/12] dois aparelhos na MESMA coleção: campo a campo (título, ano, idioma). O que este aparelho não mexeu desde a base aceita o do outro; o que ele mexeu vence.
+   Sem base, ou coleção que não estava nela, vale a regra antiga (a daqui). */
+function mergeColsG3(local,remoto,baseTxt,remotoSemBase){const r=remotoSemBase?mergeColsG(remoto,local):mergeColsG(local,remoto);let base=null;try{base=baseTxt?JSON.parse(baseTxt):null;}catch(e){}
+  if(!base)return r;
+  Object.keys(r).forEach(j=>{const L=(local||{})[j]||{},R=(remoto||{})[j]||{},B=base[j]||{};
+    Object.keys(r[j]||{}).forEach(c=>{if(!(c in L)||!(c in R)||L[c]===R[c]||!(c in B))return;
+      const l=colInfoParse(L[c]),o=colInfoParse(R[c]),b=colInfoParse(B[c]),v=k=>l[k]!==b[k]?l[k]:o[k];
+      const f=colInfoFmt({ano:v('ano'),titulo:v('titulo'),idioma:v('idioma')});if(f)r[j][c]=f;else r[j][c]=L[c]===B[c]?R[c]:L[c];});});
+  return r;}
 function mergeColsG(local,remoto){
   const out={};
   new Set([...Object.keys(local||{}),...Object.keys(remoto||{})]).forEach(j=>{out[j]=mergeDictRaso((local||{})[j],(remoto||{})[j]);});
@@ -7346,7 +7356,7 @@ function fundirComRemoto(r,remotoVence){r=r||{};
   try{podaExcluidos();
     const M=(a,b)=>remotoVence==='base'?mergePorIdBaseOuLocal(a,b):remotoVence?mergePorIdBase(a,b):mergePorId(a,b);  /* a=local, b=remoto; remotoVence=true: por registro, pela base confirmada · 'base': so onde ha base (salvarNuvem) */
     const D=(a,b)=>remotoVence===true?mergeDictRaso(b,a):mergeDictRaso(a,b);
-    const G=(a,b)=>remotoVence===true?mergeColsG(b,a):mergeColsG(a,b);
+    const G=(a,b)=>remotoVence===true?mergeColsG3(a,b,_baseH.__cols,true):remotoVence==='base'?mergeColsG3(a,b,_baseH.__cols):mergeColsG(a,b);
     return aplicaTumuloCols({   /* [cura 03/10] túmulo POR JOGO: a coleção excluída não volta pelo aparelho que ainda a tinha */
       movs:reidrataThumbs(movs,M(movs,r.movs)),   /* [1MB fase 1] snapshot vem sem thumb; a local não morre no merge */
       jogos:mergeArrUniao(jogos,r.jogos,'jogos:'),
@@ -7363,27 +7373,34 @@ function fundirComRemoto(r,remotoVence){r=r||{};
       colsG:G(colsG,r.colsG),
     });}
   finally{excluidos=excAntes;}}
+/* [07/12] gravações DESTE aparelho que a nuvem ainda não confirmou: id da gravação -> como estavam os registros AQUI quando ela foi montada.
+   A fusão com o outro aparelho só chega à memória quando a resposta volta; quem gravar de novo antes disso (ou depois de a resposta se perder) lê a própria
+   gravação na nuvem e tem de FUNDIR com ela — senão sobe o estado local, sem o que o outro tinha mandado, e apaga o lançamento dele. */
+const _semConfirma=new Map();let _nGrav=0,_nBase=0;   /* ordem das gravações: a resposta atrasada de uma antiga não rebaixa a base de uma nova */
 function salvarNuvem(){if(!_db||!_syncReady)return;
   setSync('saving');
   const ref=_db.collection('controle').doc('dados');
-  let final=null,fundiu=false,fundiuDeOutro=false,seqCap=0,baseCap=null;const widsTx=new Set();   /* widsTx: os ids das tentativas DESTA transacao (a retentativa depois de um commit cuja resposta se perdeu le a propria gravacao: tem de fundir) */
+  let final=null,fundiu=false,fundiuDeOutro=false,seqCap=0,baseCap=null,ordemTx=0;const widsTx=new Set();   /* widsTx: os ids das tentativas DESTA transacao (a retentativa depois de um commit cuja resposta se perdeu le a propria gravacao: tem de fundir) */
   _db.runTransaction(tx=>tx.get(ref).then(snap=>{
     const remoto=snap.exists?snap.data():null;
     fundiu=false;fundiuDeOutro=false;seqCap=_pendSeq;
     final={movs,jogos,cats,cols,colsJ,colsG,pess,pgs,despCats,cadastros,contasBanc,codigosResolvidos,excluidos};
+    const aqui=calcBase(final),ordem=++_nGrav;ordemTx=ordem;
     /* outro aparelho já salvou uma versão que este cliente ainda não tinha aplicado (_upd
        diferente do último que ele viu) — em vez de sobrescrever o documento inteiro (o bug:
        .set() apagava em silêncio tudo que só existia do outro lado), funde CADA campo do
        payload com a estratégia certa pro seu formato (mapeado 2026-08-11, pedido do Felype:
        antes só movs tinha proteção — cadastro/conta/categoria criados quase juntos em 2
        aparelhos podiam se perder em silêncio do mesmo jeito que os lançamentos perdiam). */
-    if(remoto&&remoto._upd&&(widsTx.has(remoto._wid)||remoto._upd!==_ultimoUpdAplicado||(remoto._wid||'')!==_ultimoWid)){
+    if(remoto&&remoto._upd&&(widsTx.has(remoto._wid)||_semConfirma.has(remoto._wid)||remoto._upd!==_ultimoUpdAplicado||(remoto._wid||'')!==_ultimoWid)){
       fundiu=true;fundiuDeOutro=!_widsProprios.has(remoto._wid);
       /* [F0 22/08] a fusão mora numa função só (fundirComRemoto), dividida com aplicarNuvem —
          e com os túmulos do outro lado aplicados ANTES da união: aqui a ordem antiga unia os
          movs primeiro e só depois fundia `excluidos`, então o item que o outro aparelho tinha
          apagado (ausente lá, presente aqui) ressuscitava no payload. */
-      final=fundirComRemoto(remoto,'base');
+      /* se o que está na nuvem é uma gravação minha ainda sem resposta, a régua do "mexi ou não mexi" é o estado daqui naquele envio, não a última confirmada */
+      const minha=_semConfirma.get(remoto._wid),guardada=_baseH;if(minha)_baseH=minha;
+      try{final=fundirComRemoto(remoto,'base');}finally{_baseH=guardada;}
     }
     const payload={...final,movs:semThumbs(final.movs),_upd:Date.now(),_wid:novoWid(),_by:_userEmail,_v:(typeof BUILD_TS!=='undefined'?BUILD_TS:0)};   /* _v: a aba velha descobre que existe app mais novo (revisor G1-classe, G-3) · movs sobem SEM miniatura (1MB fase 1) */
     /* [re-checagem 2, N2] a base é calculada AQUI, no mesmo instante síncrono em que o payload vai
@@ -7399,7 +7416,7 @@ function salvarNuvem(){if(!_db||!_syncReady)return;
        repintaria a tela em cima do formulário em digitação. Se a transação falhar depois
        desta linha, o valor "pendente" só força um merge extra no próximo save (direção
        segura: nunca perde dado, no pior caso funde de novo). */
-    _ultimoUpdAplicado=payload._upd;_ultimoWid=payload._wid;widsTx.add(payload._wid);lembraWid(payload._wid);
+    _ultimoUpdAplicado=payload._upd;_ultimoWid=payload._wid;widsTx.add(payload._wid);lembraWid(payload._wid);_semConfirma.set(payload._wid,aqui);if(_semConfirma.size>20)_semConfirma.delete(_semConfirma.keys().next().value);
     tx.set(ref,payload);
     return payload;
   })).then(payload=>{
@@ -7418,7 +7435,7 @@ function salvarNuvem(){if(!_db||!_syncReady)return;
     }
     /* [F0 22/08] commit confirmado: limpa a pendência ATÉ o seq capturado na montagem do
        payload — um save mais novo que entrou em voo continua pendente. */
-    publicaBase(baseCap);setSync('ok');limpaPendNuvem(seqCap);
+    widsTx.forEach(w=>_semConfirma.delete(w));if(ordemTx>_nBase){_nBase=ordemTx;publicaBase(baseCap);}setSync('ok');limpaPendNuvem(seqCap);
     if(_fotosFalhadas.length)reenviarFotosFalhadas();   /* a nuvem respondeu: tenta de novo as fotos que ela tinha recusado */
     retomarMovesPendentes();processarPurgaFotos();})
     .catch(e=>{const msg=(e&&e.message)||'erro desconhecido';setSync('erro',msg);console.warn('nuvem:',msg);
@@ -7609,11 +7626,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='07/12 19h19';
+const BUILD_TAG='07/12 21h10';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1796681983490;
+const BUILD_TS=1796688602309;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).
@@ -7984,7 +8001,7 @@ function graficoLiga(cod){const pl=precoLigaDe(cod),hist=ligaHistDe(cod);if(!his
    aqui já foi confirmado pela nuvem em algum momento — grava a base do próprio estado local e fecha a
    janela "sem base" (onde a troca feita sem rede rasgava). Com pendência, não: o estado local tem coisa
    que a nuvem nunca viu, e a base nasce no próximo commit. */
-if(USAR_NUVEM&&!Object.keys(_baseH).length&&!pendNuvem()){try{gravaBaseConfirmada({movs,cadastros,contasBanc});}catch(e){}}
+if(USAR_NUVEM&&!Object.keys(_baseH).length&&!pendNuvem()){try{gravaBaseConfirmada({movs,cadastros,contasBanc,colsG});}catch(e){}}
 if(USAR_NUVEM){bootNuvem();}
 else{if(!localStorage.getItem('tcg_seed_v1')&&Array.isArray(SEED)&&SEED.length){movs=SEED.map(m=>({...m}));save();localStorage.setItem('tcg_seed_v1','1');}render();}
 </script>

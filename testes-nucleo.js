@@ -9819,6 +9819,97 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
         for (let i = 0; i < 8; i++) await tick();
         t('39upd2 (refusão): a edição feita DURANTE a ida-e-volta, num registro sem base confirmada, fica (R$ 80) — a refusão não vira "remoto vence"', +apX.g('movs').find(m => m.id === 'm1').valor === 80, String(apX.g('movs').find(m => m.id === 'm1').valor));
       }
+    /* [07/12] 39upd3: DUAS GRAVAÇÕES DO MESMO APARELHO com a resposta da 1ª ainda no ar (achado de 13/10) */
+    {
+      const dbFila = (fila, falha) => ({
+        collection() { return { doc() { return {}; } }; },
+        runTransaction(fn) {
+          const tenta = () => { const lido = NUV.ver || 0; let escrita = null;
+            const tx = { get() { return Promise.resolve({ exists: !!NUV.doc, data: () => clona(NUV.doc) }); }, set(r, p) { escrita = clona(p); } };
+            return Promise.resolve(fn(tx)).then(res => { if ((NUV.ver || 0) !== lido) return tenta(); if (escrita) { NUV.doc = escrita; NUV.ver = lido + 1; } return res; }); };
+          const feito = tenta(), i = fila.length;
+          return new Promise((ok, ko) => { fila.push(() => (falha && falha.includes(i)) ? feito.then(() => ko(new Error('resposta perdida'))) : feito.then(ok)); });
+        } });
+      const espera = async () => { for (let i = 0; i < 10; i++) await tick(); };
+      const ids = d => d.map(m => m.id).sort().join();
+      const prepara = (falha, outroMovs) => { const { apA } = cenario(); NUV.ver = 0; apA.set('_baseH', clona(baseE));
+        NUV.doc = Object.assign(clona(NUV.doc), { movs: outroMovs || [...NUV.doc.movs, movNovo('o1')] }, { _upd: 150, _wid: 'wid-outro' });
+        const fila = []; apA.set('_db', dbFila(fila, falha)); apA.set('toast', () => {}); return { apA, fila }; };
+      const salva = async ap => { await new Promise(r => setTimeout(r, 3)); ap.chama('marcaPendNuvem'); ap.chama('salvarNuvem'); await espera(); };
+      {
+        const { apA, fila } = prepara();
+        apA.g('movs').push(movNovo('a1')); await salva(apA);
+        apA.g('movs').push(movNovo('a2')); await salva(apA);
+        t('39upd3: a 2ª gravação, feita antes de a 1ª responder, NÃO apaga da nuvem o lançamento do outro aparelho', ids(NUV.doc.movs) === 'a1,a2,m1,o1', ids(NUV.doc.movs));
+        for (const f of fila.splice(0)) { f(); await espera(); }
+        t('39upd3: ...e depois das respostas o aparelho tem tudo, a nuvem também', ids(apA.g('movs')) === 'a1,a2,m1,o1' && ids(NUV.doc.movs) === 'a1,a2,m1,o1', ids(apA.g('movs')) + ' | ' + ids(NUV.doc.movs));
+      }
+      {
+        const { apA, fila } = prepara([0]);
+        apA.g('movs').push(movNovo('a1')); await salva(apA);
+        fila.shift()(); await espera();   /* a nuvem gravou, mas a resposta se perdeu */
+        apA.g('movs').push(movNovo('a2')); await salva(apA);
+        t('39upd3: resposta perdida na 1ª gravação: a seguinte continua trazendo o lançamento do outro', ids(NUV.doc.movs) === 'a1,a2,m1,o1', ids(NUV.doc.movs));
+      }
+      {
+        const m1o = Object.assign(clona(estadoBase().movs[0]), { valor: 300 });
+        const { apA, fila } = prepara(null, [m1o]);
+        apA.g('movs').push(movNovo('a1')); await salva(apA);
+        apA.g('movs').push(movNovo('a2')); await salva(apA);
+        t('39upd3: a correção que o outro fez num item (R$ 300) não volta atrás na 2ª gravação', +NUV.doc.movs.find(m => m.id === 'm1').valor === 300, String(NUV.doc.movs.find(m => m.id === 'm1').valor));
+      }
+      {
+        const { apA, fila } = prepara();
+        apA.g('movs').find(m => m.id === 'm1').valor = 200; await salva(apA);
+        apA.g('movs').find(m => m.id === 'm1').valor = 100; await salva(apA);
+        t('39upd3: desfazer a própria correção antes de a nuvem responder vale (fica R$ 100)', +NUV.doc.movs.find(m => m.id === 'm1').valor === 100, String(NUV.doc.movs.find(m => m.id === 'm1').valor));
+      }
+      {
+        const { apA, fila } = prepara();
+        apA.g('movs').push(movNovo('a1')); await salva(apA);
+        const i = apA.g('movs').findIndex(m => m.id === 'a1'); apA.g('movs').splice(i, 1); apA.chama('marcaExcluido', 'a1'); await salva(apA);
+        t('39upd3: o que foi apagado antes de a nuvem responder continua apagado, e o do outro fica', ids(NUV.doc.movs) === 'm1,o1', ids(NUV.doc.movs));
+      }
+    }
+    /* [07/12] 39upd4: a MESMA coleção mexida nos dois aparelhos, em campos diferentes */
+    {
+      const fmt3 = o => A('colInfoFmt')(o), le = v => A('colInfoParse')(v);
+      const e = estadoBase(); e.colsG[J]['151'] = fmt3({ ano: '2023', titulo: 'Mew', idioma: 'Inglês' });
+      const { apA, apB } = cenario(e); NUV.ver = 0; [apA, apB].forEach(x => { x.set('_baseH', A('calcBase')(clona(e))); x.set('_db', db39); });
+      apB.g('colsG')[J]['151'] = fmt3({ ano: '2023', titulo: 'Mew', idioma: 'Japonês' }); await apB.sobe();
+      apA.g('colsG')[J]['151'] = fmt3({ ano: '2023', titulo: 'Mewtwo', idioma: 'Inglês' }); await apA.sobe();
+      const r = le(NUV.doc.colsG[J]['151']);
+      t('39upd4: um mudou o idioma e o outro o título da mesma coleção: ficam os dois', r.idioma === 'Japonês' && r.titulo === 'Mewtwo' && r.ano === '2023', JSON.stringify(r));
+      apB.recebe(); const rb = le(apB.g('colsG')[J]['151']);
+      t('39upd4: ...e o aparelho que recebe depois vê os dois', rb.idioma === 'Japonês' && rb.titulo === 'Mewtwo', JSON.stringify(rb));
+    }
+    /* [07/12] achados do revisor: mudança feita SEM INTERNET, e respostas voltando fora de ordem */
+    {
+      const fmt3 = o => A('colInfoFmt')(o), le = v => A('colInfoParse')(v), espera = async () => { for (let i = 0; i < 10; i++) await tick(); };
+      const e = estadoBase(); e.colsG[J]['151'] = fmt3({ ano: '2023', titulo: 'Mew', idioma: 'Inglês' });
+      const { apA, apB } = cenario(e); NUV.ver = 0; [apA, apB].forEach(x => { x.set('_baseH', A('calcBase')(clona(e))); x.set('_db', db39); });
+      apA.g('colsG')[J]['151'] = fmt3({ ano: '2023', titulo: 'Mewtwo', idioma: 'Inglês' }); apA.chama('marcaPendNuvem');
+      apB.g('colsG')[J]['151'] = fmt3({ ano: '2023', titulo: 'Mew', idioma: 'Japonês' }); await apB.sobe();
+      await new Promise(r => setTimeout(r, 3)); apA.recebe(); await espera(); await apA.sobe(); await espera();
+      const r = le(NUV.doc.colsG[J]['151']);
+      t('39upd4: título mudado sem internet e idioma mudado no outro: quando a rede volta ficam os dois', r.titulo === 'Mewtwo' && r.idioma === 'Japonês', JSON.stringify(r));
+    }
+    {
+      const espera = async () => { for (let i = 0; i < 10; i++) await tick(); };
+      const dbFila2 = fila => ({ collection() { return { doc() { return {}; } }; }, runTransaction(fn) {
+        const tenta = () => { const lido = NUV.ver || 0; let escrita = null; const tx = { get() { return Promise.resolve({ exists: !!NUV.doc, data: () => clona(NUV.doc) }); }, set(r, p) { escrita = clona(p); } };
+          return Promise.resolve(fn(tx)).then(res => { if ((NUV.ver || 0) !== lido) return tenta(); if (escrita) { NUV.doc = escrita; NUV.ver = lido + 1; } return res; }); };
+        const feito = tenta(); return new Promise(ok => { fila.push(() => feito.then(ok)); }); } });
+      const { apA, apB } = cenario(); NUV.ver = 0; [apA, apB].forEach(x => { x.set('_baseH', clona(baseE)); x.set('toast', () => {}); });
+      const fila = []; apA.set('_db', dbFila2(fila));
+      for (const id of ['a1', 'a2', 'a3']) { await new Promise(r => setTimeout(r, 3)); apA.g('movs').push(movNovo(id)); apA.chama('marcaPendNuvem'); apA.chama('salvarNuvem'); await espera(); }
+      for (const f of fila.splice(0).reverse()) { f(); await espera(); }
+      const naBase = ['a1', 'a2', 'a3'].filter(x => x in apA.g('_baseH')).join();
+      apB.set('_db', db39); apB.recebe(); await espera(); apB.g('movs').find(m => m.id === 'a2').valor = 777; await apB.sobe(); await espera();
+      apA.set('_db', db39); apA.g('movs').push(movNovo('a4')); await apA.sobe(); await espera();
+      const v = NUV.doc.movs.find(m => m.id === 'a2');
+      t('39upd3: respostas voltando fora de ordem não rebaixam a base: a correção do outro em R$ 777 sobrevive', naBase === 'a1,a2,a3' && v && +v.valor === 777, naBase + ' | ' + (v && v.valor));
+    }
       /* grupo/ano (colsG) segue "local vence" na porta do salvarNuvem — o modo "base" é só dos registros (movs/cadastros/contas) */
       {
         const { apA: apY, apB: apZ } = cenario(); NUV.ver = 0; [apY, apZ].forEach(x => { x.set('_db', dbOt2); x.set('_baseH', clona(baseE)); });
