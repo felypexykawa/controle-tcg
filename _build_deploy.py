@@ -207,7 +207,7 @@ checks={
  'print colunado (thead+conta+sinais)':'pt-cab' in chk and 'Fornecedor / cliente' in chk and 'table-header-group' in chk,
  'extrato imprimivel c/ saldo':'EXTRATO' in chk and 'Saldo inicial${perDe' in chk and 'recebido' in chk,
  'assist de codigo (nome/vale automatico)':'function assistCod' in chk and "assistCod('ab_cod'" in chk and "assistCod('r_cod'" in chk,
- 'abrir como tipo no lancar':"'ABRIR','" in chk and "'Abrir']" in chk and "t==='ABRIR'" in chk,
+ 'abrir como tipo no lancar':"'ABRIR','" in chk and "'Abri']" in chk and "t==='ABRIR'" in chk,
  'abrir com destino por item (sobras vao pra colecao)':'function togAbItemSit' in chk and 'sitItem' in chk and "sitX=x.sitItem" in chk,
  'fotos nao apagam formulario nao salvo':'function atualizarBadgeFotos' in chk and 'fotosLancTxt' in chk and chk.count('fecharModal();atualizarBadgeFotos()')>=3,
  'organizar colecoes nao apaga formulario':'function atualizarColSel' in chk and chk.count("atualizarColSel('")>=2,
@@ -362,8 +362,8 @@ checks={
  'apagar tudo e apagar nota registram a exclusao (senao voltavam pela nuvem)':('marcaExcluido(movs.map(x=>x.id));movs=[];' in chk or 'marcaExcluido(movs.map(x=>x.id).concat(gids));movs=[];' in chk) and ('marcaExcluido(its.map(x=>x.id));movs=movs.filter(m=>m.notaId!==nid);' in chk or "marcaExcluido(its.map(x=>x.id).concat(['nota:'+nid]));movs=movs.filter(m=>m.notaId!==nid);" in chk),
 
  'prova real cobre contas':'sem origem E sem destino' in chk and 'Dinheiro de troca sem conta' in chk,
- 'resultado nas duas leituras do dono (bruto antes do liquido)':'💰 Resultado líquido' in chk and '📊 Resultado bruto' in chk and 'comprei (mercadoria)' in chk and 'já é dinheiro de verdade' in chk and chk.index('📊 Resultado bruto')<chk.index('💰 Resultado líquido'),
- 'resultado: cada numero com a propria conta embaixo (bruto antes das linhas, linhas repetidas no liquido)':'📊 Resultado bruto' in chk and "lin('comprei (mercadoria)'" in chk and chk.index('📊 Resultado bruto')<chk.index("lin('comprei (mercadoria)'") and chk.count("lin('comprei (mercadoria)'")>=2 and chk.count("lin('vendi (líquido)'")>=2,
+ 'resultado nas duas leituras do dono (bruto antes do liquido)':'💰 Quanto já virou dinheiro' in chk and '📊 Tudo que o negócio tem hoje' in chk and 'comprei (mercadoria)' in chk and 'já é dinheiro de verdade' in chk and chk.index('📊 Tudo que o negócio tem hoje')<chk.index('💰 Quanto já virou dinheiro'),
+ 'resultado: cada numero com a propria conta embaixo (bruto antes das linhas, linhas repetidas no liquido)':'📊 Tudo que o negócio tem hoje' in chk and "lin('comprei (mercadoria)'" in chk and chk.index('📊 Tudo que o negócio tem hoje')<chk.index("lin('comprei (mercadoria)'") and chk.count("lin('comprei (mercadoria)'")>=2 and chk.count("lin('vendi (líquido)'")>=2,
  'resultado honesto (competencia + periodo)':'Parcelas futuras e repasses' in chk and 'total de HOJE' in chk and 'relPess||relCat)' in chk,
  'resultado movido pro final do painel':'${resultadoHTML}' in chk and 'Onde está o dinheiro' in chk and 'onclick="limparTudo()"' in chk and chk.index('${resultadoHTML}')>chk.index('Onde está o dinheiro') and chk.index('${resultadoHTML}')<chk.index('onclick="limparTudo()"'),  # o confirm saiu do atributo e virou funcao (21/08): aviso de varias linhas dentro de onclick nao compila
  'filtro do painel sempre visivel (sticky)':'position:sticky;top:var(--hh,0px);z-index:4' in chk and '🔎 Filtro ' in chk,

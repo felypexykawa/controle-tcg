@@ -2363,7 +2363,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       /* o periodo so e emprestado: sair da Consulta pela barra de baixo (go), pelo Consultar ou pelo voltar devolve o periodo do Relatorio;
          escolher periodo na propria Consulta fica; o vinculo (verMov) empresta do mesmo jeito (le-como-felype r6, G2) */
       A('abrirConsultaPorDim')('Caos', 'COLECAO', 1);
-      const bK1 = { de:g('perDe'), sel:g('perSel'), res:(A('vConsultar')().match(/⭐ Coleção · hoje/) || [''])[0] };
+      const bK1 = { de:g('perDe'), sel:g('perSel'), res:(A('vConsultar')().match(/⭐ Minha coleção · hoje/) || [''])[0] };
       A('go')('relatorios'); const bK2 = { tela:g('tela'), de:g('perDe'), ate:g('perAte'), sel:g('perSel') };
       A('voltar')(); const bK3 = { tela:g('tela'), de:g('perDe'), emp:!!g('_perEmprestado') };
       A('go')('painel'); const bK4 = { de:g('perDe'), ate:g('perAte') };
@@ -3651,7 +3651,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
   await bloco32('i', async () => {
     setg('tela', 'estoque');
     const c = capturas32();
-    const cardValor = html => { const m = html.match(/Ainda não confirmado[^<]*<\/div><div class="v"[^>]*>([^<]*)<\/div>/); return m ? m[1] : null; };
+    const cardValor = html => { const m = html.match(/<div class="t">A caminho<\/div><div class="v"[^>]*>([^<]*)<\/div>/); return m ? m[1] : null; };
     /* mistura: remanescente + pre-venda + separada pra colecao (nao confirmada) + separada ja confirmada (fora) */
     M().push(compra32('i1', { data: '2026-09-01', qtd: 2, valor: 20, situacao: 'Pedido' }));
     const pvI = preVenda32('i1', 1, 'Fulano', { dataSaida: '2026-09-02', dataVenda: '2026-09-02' });   /* pai i1 = 10 (Pedido); filho = 10 (pre-vendido) */
@@ -3660,18 +3660,18 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     const colI = M().find(m => m.loteOrigem === 'i2' && A('sitDe')(m) === 'Coleção');
     M().push(compra32('i3', { data: '2026-09-01', valor: 99, situacao: 'Coleção', destino: 'Coleção', destIni: 'Coleção', origemPedido: true, dataChegada: '2026-09-10' }));
     let html = A('vEstoque')();
-    t('32i: o rotulo do card e "Ainda não confirmado" (nao mais "Pedidos a caminho (ainda não chegaram)")',
-      html.indexOf('Ainda não confirmado') >= 0 && html.indexOf('Pedidos a caminho (ainda não chegaram)') < 0);
+    t('32i: o cartao se chama "A caminho" (nao mais "Pedidos a caminho (ainda não chegaram)")',
+      html.indexOf('<div class="t">A caminho</div>') >= 0 && html.indexOf('Pedidos a caminho (ainda não chegaram)') < 0);
     t('32i: o valor do card e a soma de TUDO que a lista mostra (10 + 10 + 20 + 10 = R$ 50,00) — e nao o motor().pedido (R$ 30,00), que so soma o que ainda esta marcado Pedido',
       cardValor(html) === fmt32(50) && A('motor')().pedido === 30, 'card=' + cardValor(html) + ' motor().pedido=' + A('motor')().pedido);
     t('32i: o card bate com a soma do que pedidosAgrupados() lista (remanescentes + pecas + colecao)',
       cardValor(html) === fmt32(A('pedidosAgrupados')().reduce((s, gr) => s + gr.remanescentes.reduce((a, m) => a + m.valor, 0) + gr.pecas.reduce((a, p) => a + p.peca.valor, 0) + gr.colecao.reduce((a, m) => a + m.valor, 0), 0)));
-    t('32i: cada linha da lista tem o botao ligado ao registro certo — remanescente: p/ coleção + chegou; pre-vendida: chegouPeca com o nome do comprador; separada: chegouPeca',
-      html.indexOf("separarParaColecao('i1')") >= 0 && html.indexOf("chegouPedido('i1')") >= 0 && html.indexOf("chegouPedido('i2')") >= 0
-      && html.indexOf("chegouPeca('" + pvI.peca.id + "')") >= 0 && html.indexOf('Fulano') >= 0 && html.indexOf('vendido · aguardando chegada') >= 0
-      && html.indexOf("chegouPeca('" + colI.id + "')") >= 0 && html.indexOf('Separado pra coleção') >= 0 && html.indexOf('não vai ser vendido') >= 0);
+    t('32i: cada linha da lista tem o botao "Chegou" ligado ao registro certo — remanescente: chegouPedido; pre-vendida: chegouPeca com a etiqueta "já vendido"; separada: chegouPeca com "pra coleção" (o "p/ coleção" mora na ficha)',
+      html.indexOf("chegouPedido('i1')") >= 0 && html.indexOf("chegouPedido('i2')") >= 0
+      && html.indexOf("chegouPeca('" + pvI.peca.id + "')") >= 0 && html.indexOf('já vendido') >= 0
+      && html.indexOf("chegouPeca('" + colI.id + "')") >= 0 && html.indexOf('pra coleção') >= 0);
     t('32i: cada linha da lista mostra o valor da PROPRIA peca: R$ 10,00 nas tres de 10 (remanescente i1, pre-vendida, separada) e R$ 20,00 no remanescente i2',
-      (html.match(/<b>R\$ 10,00<\/b>/g) || []).length === 3 && (html.match(/<b>R\$ 20,00<\/b>/g) || []).length === 1, S32(html.match(/<b>R\$ [^<]*<\/b>/g)));
+      (html.match(/class="n2">R\$ 10,00/g) || []).length === 3 && (html.match(/class="n2">R\$ 20,00/g) || []).length === 1, S32(html.match(/class="n2">R\$ [^ ]* ?[^<]{0,12}/g)));
     t('32i: a peca de colecao que JA chegou (i3) nao aparece na lista', html.indexOf("chegouPeca('i3')") < 0 && html.indexOf('99,00') < 0);
     /* o caminho do usuario: toca em "chegou" numa linha e a aba mostra o resultado */
     c.confirmar = true; A('chegouPeca')(colI.id);
@@ -3685,12 +3685,12 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     html = A('vEstoque')();
     t('32i: [G1] pedido INTEIRO separado pra colecao: o card mostra o valor da peca (R$ 45,00) e NAO R$ 0,00, mesmo com motor().pedido zerado',
       A('motor')().pedido === 0 && cardValor(html) === fmt32(45), 'card=' + cardValor(html) + ' motor().pedido=' + A('motor')().pedido);
-    t('32i: [G1] a linha "Separado pra coleção" esta na lista e nao existe "Ainda sem comprador"', html.indexOf('Separado pra coleção') >= 0 && html.indexOf('Ainda sem comprador') < 0);
+    t('32i: [G1] a linha "pra coleção" esta na lista', html.indexOf('pra coleção') >= 0 && html.indexOf("chegouPeca('") >= 0);
     /* pedido sem colecao e sem tipo: o titulo do grupo nunca fica em branco */
     reset();
     M().push(compra32('i6', { data: '2026-09-01', valor: 10, situacao: 'Pedido', cat: '', colecao: '' }));
     html = A('vEstoque')();
-    t('32i: pedido sem colecao e sem tipo aparece com o titulo "item" (nunca em branco) e o card mostra o valor', html.indexOf('>item</div>') >= 0 && cardValor(html) === fmt32(10), 'card=' + cardValor(html));
+    t('32i: pedido sem colecao e sem tipo aparece com o titulo "item" (nunca em branco) e o card mostra o valor', html.indexOf('<div class="n1">item</div>') >= 0 && cardValor(html) === fmt32(10), 'card=' + cardValor(html));
     /* nada a caminho */
     reset();
     M().push(compra32('i5', { data: '2026-09-01', valor: 10 }));
@@ -7311,6 +7311,35 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
           t('Imagem colorida de fundo escuro não sai em negativo: a área clara fica quase limpa, a escura com tom e a borda vira traço',
             rc.colorida === true && al(20, 20) < 40 && al(2, 2) > 50 && al(2, 2) < 150 && al(8, 20) > 180, JSON.stringify([rc.colorida, al(20, 20), al(2, 2), al(8, 20), al(10, 20)]));
           setg('movs', mA); setg('colsJ', cjA); setg('colsG', cgA); setg('cols', cA); setg('excluidos', exA);
+        }
+        /* [11/12] INTUITIVO (pedido da Laura): Painel curto com o resto atrás de "Ver todos os números", Lançar que lembra do mesmo dia, código só para carta solta, Estoque com a lista primeiro */
+        {
+          const mI = g('movs'), telaI = g('tela'), tipoI = g('tipoSel'), edI = g('editId'), pessI = g('pess'), pgsI = g('pgs');
+          const hojeI = A('hojeISO')();
+          const mvI = (id, o) => Object.assign({ id, tipo: 'COMPRA', jogo: 'Pokémon', cat: 'ETB', colecao: 'Caos', contraparte: 'Loja Ana', conta: 'Pix', qtd: 2, valor: 100, data: hojeI, situacao: 'Em estoque', destino: 'Vender', pgTipo: 'À vista', taxa: 0 }, o || {});
+          setg('movs', [mvI('i1'), Object.assign(mvI('iv1', { tipo: 'VENDA', valor: 30, situacao: undefined }), { origemId: 'i1' })]); setg('tela', 'painel');
+          const hp = A('vPainel')(), iDet = hp.indexOf('<details class="maisNum"'), iFim = hp.indexOf('</details>', iDet), iOnde = hp.indexOf('Onde está o dinheiro'), iRes = hp.indexOf('data-tour="painel-resultado"');
+          t('Painel curto: os 3 botões do dia a dia (Comprei, Vendi, Achar) e os números simples aparecem ANTES do "Ver todos os números"',
+            hp.indexOf('class="acoesTopo"') >= 0 && hp.indexOf('Comprei</b>') >= 0 && hp.indexOf('Vendi</b>') >= 0 && hp.indexOf('Achar</b>') >= 0 && hp.indexOf('Gastei') > 0 && hp.indexOf('Cartas à venda') > 0 && iDet > hp.indexOf('Cartas à venda'), String(hp.indexOf('class="acoesTopo"')) + '/' + iDet);
+          t('Painel curto: o resto dos números (Onde está o dinheiro, Resultado) continua, mas DENTRO do "Ver todos os números"', iDet > 0 && iOnde > iDet && iOnde < iFim && iRes > iDet && iRes < iFim, [iDet, iOnde, iRes, iFim].join(','));
+          t('Painel curto: gastou mais do que vendeu e tem estoque -> uma frase diz que isso ainda não é prejuízo', /Isso ainda não é prejuízo/.test(hp), (hp.match(/frasePainel[^<]*/) || [''])[0]);
+          setg('movs', [mvI('i2', { valor: 100 }), Object.assign(mvI('iv2', { tipo: 'VENDA', valor: 900, situacao: undefined }), { origemId: 'i2' })]);
+          t('Painel curto: vendeu mais do que gastou -> a frase de "ainda não é prejuízo" NÃO aparece', !/Isso ainda não é prejuízo/.test(A('vPainel')()), '');
+          setg('tela', 'lancar'); setg('tipoSel', 'COMPRA'); setg('editId', null);
+          setg('movs', [mvI('i3', { colecao: 'Caos', contraparte: 'Loja Ana', conta: 'Pix' })]); setg('pess', ['Loja Ana', 'Outra']); setg('pgs', ['Pix', 'Dinheiro']);
+          const hl = A('vLancar')();
+          t('Lançar lembra do mesmo dia: depois de uma compra de hoje, coleção, fornecedor e conta já vêm marcados',
+            /<option value="Loja Ana" selected|<option selected>Loja Ana/.test(hl) && /<option selected>Pix/.test(hl) && /class="chip on" data-f="f_cp" data-v="Loja Ana"/.test(hl) && /class="chip on" data-f="f_conta" data-v="Pix"/.test(hl), (hl.match(/id="f_cp"[\s\S]{0,300}/) || [''])[0].slice(0, 220));
+          setg('movs', [mvI('i4', { data: '2026-01-01', contraparte: 'Loja Ana', conta: 'Pix' })]);
+          const hl2 = A('vLancar')();
+          t('Lançar lembra do mesmo dia: se a última compra é de OUTRO dia, fornecedor e conta vêm vazios (nada marcado sozinho)', !/<option selected>Loja Ana/.test(hl2) && !/<option value="Loja Ana" selected/.test(hl2) && !/<option selected>Pix/.test(hl2), '');
+          t('Lançar (compra limpa): o Código fica escondido até o produto ser "Single/Carta"; as perguntas são curtas ("Quanto pagou?", botão "Ainda não chegou") e a Data mora em "Mais opções"',
+            /id="codWrap" style="display:none"/.test(hl2) && hl2.indexOf('Ainda não chegou') > 0 && hl2.indexOf('Quanto pagou?') > 0 && hl2.indexOf('<label>Data</label>') > hl2.indexOf('Quanto pagou?') && hl2.indexOf('Data de emissão') < 0 && hl2.indexOf('class="tgrid"') > 0, (hl2.match(/id="codWrap"[^>]*>/) || [''])[0]);
+          setg('tela', 'estoque'); setg('movs', [mvI('i5', { situacao: 'Pedido' })]);
+          const he = A('vEstoque')();
+          t('Estoque: abre com os dois cartões grandes (Tenho / A caminho), depois a lista de pedidos com o botão Chegou; preços da Liga e gráfico ficam atrás de "Detalhes"',
+            he.indexOf('class="ecard"') > 0 && he.indexOf('<div class="t">Tenho</div>') > 0 && he.indexOf('<div class="t">Tenho</div>') < he.indexOf('id="estoqueAC"') && he.indexOf('id="estoqueAC"') < he.indexOf('>Detalhes <span') && /<details class="limpo-mais"[^>]*>\s*<summary>Detalhes/.test(he), String(he.indexOf('>Detalhes <span')));
+          setg('movs', mI); setg('tela', telaI); setg('tipoSel', tipoI); setg('editId', edI); setg('pess', pessI); setg('pgs', pgsI);
         }
         setg('movs', movsAntes); setg('excluidos', excAntes);
       }

@@ -99,6 +99,22 @@ body,.v,.num,td.num{font-variant-numeric:tabular-nums} /* na página inteira: va
 .acLin:hover,.acLin.sel{outline:2px solid var(--blue)}.acLin .n{font-weight:700}.acLin .m{font-size:12.5px;color:var(--mut);margin-top:2px}
 .acSit{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--card2);color:var(--ink);white-space:nowrap}
 .ib{margin:2px 0 4px}.ib>summary{list-style:none;cursor:pointer;color:var(--blue);font-size:12px;display:inline-block;padding:3px 0}.ib>summary::-webkit-details-marker{display:none}.ib[open]>summary{color:var(--mut)}
+.lq{font-size:17px;font-weight:700;margin:16px 0 8px}.lq:first-child{margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1.1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;max-width:100%;text-align:center}
+.chip.on{border-color:var(--blue);background:var(--card2);color:var(--ink)}.chip.on::before{content:'✓';color:var(--blue);font-weight:800;margin-right:6px}.tgrid .chip.on::before{content:none}.tgrid .chip.on{box-shadow:inset 0 0 0 1px var(--blue)}
+.chip.mais{font-weight:500;color:var(--mut);border-style:dashed}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tgrid .chip{flex-direction:column;min-height:62px;gap:2px;padding:6px 4px;font-size:14px}.tgrid .chip .ic{font-size:22px;line-height:1}
+.step{display:flex;align-items:center;gap:6px}.step button{flex:none;width:48px;height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:28px;font-weight:600;cursor:pointer}.step input{width:100%!important;min-width:0;height:56px;text-align:center;font-size:24px!important;font-weight:700;padding:0!important}
+.moeda{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}.moeda span{font-size:20px;font-weight:700;color:var(--mut)}.moeda input{border:none!important;background:transparent!important;height:56px;font-size:24px!important;font-weight:700;padding:0!important}
+.dica1{font-size:13px;color:var(--mut);margin-top:6px}.dica1:empty{display:none}
+.limpo-mais{margin-top:18px}.limpo-mais>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--blue);cursor:pointer;list-style:none}.limpo-mais>summary::-webkit-details-marker{display:none}.limpo-mais>summary .s{font-weight:400;color:var(--mut);font-size:12px;margin-left:8px}
+.linkb{min-height:48px;display:flex;align-items:center;color:var(--blue);font-size:15px;font-weight:600;cursor:pointer;background:none;border:none;padding:0;list-style:none}
+.jogoLinha{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;color:var(--mut)}.jogoLinha b{color:var(--ink);font-size:15px}
+#limpoSheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}#limpoSheet .fol{background:var(--card);width:100%;max-height:80vh;border-radius:18px 18px 0 0;padding:14px 14px 20px;overflow:auto}#limpoSheet .it{min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 8px;text-align:center;cursor:pointer}.ecard .ic{font-size:25px;line-height:1}.ecard .t{font-weight:700;margin-top:6px}.ecard .v{font-size:21px;font-weight:700;margin-top:4px}.ecard .s{font-size:12px;color:var(--mut);margin-top:2px}.ecard .s2{font-size:13px;color:var(--green);font-weight:600;margin-top:4px}
+.ped{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line)}.ped .tx{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.ped .n1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .n2{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .bt{flex:none;min-width:92px;min-height:44px;border-radius:12px;border:2px solid var(--green);background:var(--card);color:var(--green);font-size:15px;font-weight:700;cursor:pointer}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cgrid .chip{min-height:52px;font-size:14px;line-height:1.15;padding:4px 10px;overflow-wrap:anywhere}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.duo .lq{margin-top:16px}.vh{font-size:17px;font-weight:700;margin:22px 0 4px}
+.xg{min-height:40px;padding:8px 14px!important;font-size:14px!important;font-weight:700;border:1.5px solid var(--green)!important;border-radius:10px!important;background:var(--card)}.acoesTopo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}.bigA{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.bigA span{font-size:24px;line-height:1}.bigA b{font-weight:700}.bigA.prim{background:#2a5cad;border-color:#2a5cad;color:#fff}
+.maisNum{margin-top:12px}.maisNum>summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;padding:10px 4px;list-style:none}.maisNum>summary::-webkit-details-marker{display:none}.frasePainel{font-size:13px;color:var(--mut);margin:2px 2px 12px;line-height:1.4}
 .ferr{margin-top:10px}.ferr>summary{list-style:none}.ferr>summary::-webkit-details-marker{display:none}.ferr[open]>summary{font-weight:600}
 .lnk.perigo{color:var(--red);margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 /* [1ª leva 05/12, P7] faixa compacta */
@@ -129,7 +145,7 @@ input,select{width:100%;font-size:15px;font-family:inherit;border:1px solid var(
 input:focus,select:focus{outline:none;border-color:var(--blue)}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
 .tbtn{padding:12px;border-radius:11px;border:2px solid var(--line);background:var(--card);color:var(--txt);text-align:center;font-size:14px;font-weight:500;cursor:pointer}
-.tbtn.on{border-color:var(--blue);background:var(--infobg);color:var(--blue)}
+.tbtn.on{border-color:var(--blue);background:var(--infobg);color:var(--ink);font-weight:700}
 .toggle{display:flex;gap:6px}.toggle .o{flex:1;text-align:center;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer}
 .toggle .o.on{background:var(--infobg);color:var(--blue);border-color:var(--blue);font-weight:500}
 .req::after{content:" *";color:var(--red)}
@@ -156,7 +172,7 @@ nav button{font-size:10.5px}
 .agindo{opacity:.5;pointer-events:none;position:relative}
 .agindo::after{content:' ⏳';font-size:.9em}
 .lnk{font-size:12px;color:var(--mut);text-align:center;margin-top:18px;cursor:pointer;text-decoration:underline}
-#toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+#toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
 #toast.on{opacity:1}
 .acoes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.acoes .btn{margin-top:0;flex:1;min-width:90px;font-size:13px;padding:11px}
 @page{margin:1.4cm}@media print{nav,header,.seg,.perbox,.lnk,.acoes,.chev,#btnVoltar,#toast,#modal,#modalPad,#verNova{display:none!important}
@@ -182,8 +198,8 @@ body.ptable .wrap{display:none!important}#printTable{display:block!important}}
 <nav data-tour="menu">
   <button data-t="painel" class="on" onclick="go('painel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10zm10 8h8V3h-8v18zM3 21h8v-6H3v6z"/></svg>Painel</button>
   <button data-t="consultar" onclick="irConsultar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Consultar</button>
-  <button data-t="contas" onclick="go('contas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Fluxo de caixa</button>
-  <button data-t="estoque" onclick="go('estoque')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Fluxo de estoque</button>
+  <button data-t="contas" onclick="go('contas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Pagar e receber</button>
+  <button data-t="estoque" onclick="go('estoque')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Estoque</button>
   <button data-t="relatorios" onclick="go('relatorios')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M8 14v4M13 9v9M18 12v6"/></svg>Relatório</button>
 </nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -3378,13 +3394,13 @@ function tabTecla(e,tr,id){if(e.key==='Enter'){verMov(id,true);return;}if(e.key=
 const TOUR_D='2026-12-05';
 const TP=(alvo,nome,frase,mais,so,pai)=>{const o={alvo,nome,frase,desde:TOUR_D};if(mais)o.mais=mais;if(so)o.so=so;if(pai)o.pai=pai;return o;};
 const TOUR={
-  painel:[TP('#btnAchar','Achar item','Ache qualquer item pelo nome, de qualquer tela.','Mostra onde ele está hoje: estoque, coleção, a caminho ou vendido. No PC, a tecla / abre a busca.'),
-    TP('[data-tour="painel-cartoes"]','Onde está o dinheiro','Quanto comprou, vendeu e o que está parado.','Comprado e vendido seguem o período do filtro. Estoque e Coleção mostram o que existe hoje. Toque num cartão para ver os itens.'),
-    TP('[data-tour="painel-resultado"]','Resultado','O bruto é tudo que é seu; o líquido já virou dinheiro.','O "ⓘ o que é" embaixo de cada número explica a conta.'),
-    TP('[data-tour="painel-pendencias"]','Pendências','Coisas que precisam da sua mão aparecem aqui.'),
-    TP('.ferr','Ferramentas','Imprimir, backup e aparência ficam guardados aqui.','"limpar tudo" fica por último, em vermelho, para não tocar sem querer.'),
-    TP('header .htop.main','Lançar','Toque aqui para registrar compra, venda, troca ou abertura.'),
-    TP('nav','Menu','Use o menu de baixo para trocar de tela.')],
+  painel:[TP('#btnAchar','Achar item','Ache qualquer item pelo nome, de qualquer tela.','Mostra onde ele está hoje: estoque, minha coleção, a caminho ou vendido. No PC, a tecla / abre a busca.'),
+    TP('[data-tour="painel-acoes"]','Os três botões','Comprei e Vendi abrem o formulário certo.','Achar procura qualquer item pelo nome.'),
+    TP('[data-tour="painel-resumo"]','Seus números','Quanto gastou, quanto vendeu e o que tem à venda.','Toque num cartão para ver os itens por trás do número.'),
+    TP('details.maisNum','Todos os números','Toque aqui para ver o resto: resultado, contas e coleção.','O app lembra se você deixou aberto.'),
+    TP('[data-tour="painel-pendencias"]','Coisas para arrumar','O que precisa da sua mão aparece aqui.'),
+    TP('.ferr','Mais opções','Imprimir, cópia de segurança e aparência ficam aqui.','"limpar tudo" fica por último, em vermelho, para não tocar sem querer.'),
+    TP('header .htop.main','Lançar','Toque aqui para registrar compra, venda, troca ou abertura.')],
   consultar:[TP('[data-tour="consultar-abas"]','Situação','Escolha o que ver: estoque, coleção, a caminho, vendas.','Estoque, Coleção e Pedidos mostram o que existe hoje, sem filtro de data.'),
     TP('.mini.click[style*="sticky"]','Filtros','Filtre por jogo, coleção, tipo ou pessoa.'),
     TP('#consBusca','Buscar','Digite parte do nome, código ou coleção.','A busca procura em todo o histórico, mesmo fora do período.'),
@@ -3399,11 +3415,11 @@ const TOUR={
   comprei:[TP('#f_cat','Tipo','Escolha o que comprou: carta, booster, caixa…'),
     TP('#f_col','Coleção','Escolha a coleção do jogo.','Se não estiver na lista, use "➕ adicionar novo…" no fim dela.'),
     TP('#f_qtd','Quantidade e valor','Quantos comprou e quanto pagou no total.','O app divide o total pela quantidade e acha o custo de cada um.',null,'.row2'),
-    TP('#f_cp','Fornecedor e conta','De quem comprou e de onde saiu o dinheiro.',null,null,'.row2'),
-    TP('#f_sit','Situação','Marque se já chegou ou se está a caminho.'),
+    TP('#f_cp','Comprei de e paguei com','De quem comprou e como pagou.',null,null,'.row2'),
+    TP('#f_sit','Já chegou?','Marque se já chegou ou se ainda está a caminho.'),
     TP('.maisDet','Mais detalhes','Idioma, pagamento, condição e observação ficam aqui.','Jogo e idioma já vêm com os da última compra.'),
     TP('.salvaFixo','Salvar','Salve; o formulário fica pronto para a próxima.')],
-  vendi:[TP('#vdetog','De onde sai','Escolha se a carta sai do estoque ou da coleção.'),
+  vendi:[TP('#vdetog','Onde ela está','Estoque, minha coleção ou fora do app.'),
     TP('#f_val','Valor','Informe por quanto vendeu.'),
     TP('#cntog','Canal','Pix na hora, ou pelo app com taxa e prazo.','Com taxa, o app desconta do valor que você recebe.'),
     TP('#f_cp','Cliente','Diga para quem vendeu.'),
@@ -3421,7 +3437,7 @@ const TOUR={
     TP('#r_desc','O que você recebeu','Descreva o que chegou e quanto vale no mercado.','Preencha jogo, tipo e coleção para o item entrar organizado no estoque.'),
     TP('button[onclick="salvarTroca()"]','Registrar','Registre quando os dois lados estiverem prontos.')],
   colecao:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
-    TP('#f_item_q','O que vai para a coleção','Escolha o item que você vai guardar.','Digite parte do nome para filtrar a lista.'),
+    TP('#f_item_q','O que você vai guardar','Escolha o item que vai para a sua coleção.','Digite parte do nome para filtrar a lista.'),
     TP('#f_qtdbaixa','Quantas','Diga quantas unidades vão para a coleção.'),
     TP('#btnFotosLanc','Fotos','Anexe foto da nota ou da carta, se quiser.'),
     TP('.salvaFixo','Salvar','Salve para o item passar para a coleção.')],
@@ -3435,11 +3451,11 @@ const TOUR={
     TP(".sec[onclick*=\"'pagar'\"]",'A pagar','Contas que ainda não foram pagas.','Toque no grupo para ver cada conta.'),
     TP('.sec[onclick*="receber"]','A receber','Vendas pelo app que ainda não caíram.'),
     TP('.sec[onclick*="pagas"]','Pagas','O histórico do que já foi pago.')],
-  estoque:[TP('#view .card','Estoque hoje','Quanto o estoque custou e quanto vale hoje.'),
-    TP('[data-tour="estoque-tempo"]','Ao longo do tempo','O gráfico mostra como o estoque mudou.'),
-    TP('[data-tour="estoque-pedidos"]','Pedidos a caminho','O que você comprou e ainda não chegou.'),
-    TP('button.x[onclick^="chegouPedido"]','Chegou','Quando o pedido chegar, toque aqui.','O item sai de "a caminho" e entra no estoque.'),
-    TP('button.x[onclick^="separarParaColecao"]','Para a coleção','Separe este pedido para a sua coleção.'),
+  estoque:[TP('#view .card','Estoque','Quanto você tem e o que ainda está a caminho.'),
+    TP('.ecard','Tenho','Toque para ver a lista de todas as cartas do estoque.','O valor de baixo é quanto elas valem hoje, pelo preço da Liga.'),
+    TP('[data-tour="estoque-pedidos"]','A caminho','Os pedidos que ainda não chegaram.','Toque no nome do pedido para abrir a ficha dele.'),
+    TP('.ped .bt','Chegou','Quando o pedido chegar, toque aqui.','O item sai de "a caminho" e entra no estoque.'),
+    TP('[data-tour="estoque-tempo"]','Detalhes','Preços da Liga e o gráfico do estoque.'),
     TP('nav','Menu','Use o menu de baixo para trocar de tela.')],
   relatorios:[TP('.mini.click[onclick*="relFOpen"]','Filtros','Escolha o período e o que entra na conta.'),
     TP('.mini.click[onclick*="relExtrato"]','Extrato','Veja lançamento por lançamento, como num banco.'),
@@ -3562,7 +3578,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.met
 /* [1ª leva 05/12, proposta item 8/9] explicação longa vira 1 linha "ⓘ" que abre no toque (details nativo: sem JS, sem id gerado — lição da skill 33) */
 function ibHTML(rot,txt){return `<details class="ib"><summary>ⓘ ${rot}</summary><div class="ctx">${txt}</div></details>`;}
 function vPainel(){
-  if(movs.length===0)return `<div class="card"><div class="empty">Sem lançamentos ainda.<br>Comece lançando — ou <b>traga seus dados de um backup</b>:</div><div class="btn" style="margin-top:8px" onclick="importarBackup()">⬆ Importar backup (.json)</div>${USAR_NUVEM?'':`<div class="btn g" style="margin-top:6px" onclick="carregarAcervo()">📥 Carregar histórico da planilha</div>`}</div>`;
+  if(movs.length===0)return `<div class="acoesTopo"><button class="bigA prim" onclick="tipoSel='COMPRA';editId=null;go('lancar')"><span>🛒</span><b>Comprei</b></button><button class="bigA" onclick="tipoSel='VENDA';editId=null;go('lancar')"><span>💰</span><b>Vendi</b></button><button class="bigA" onclick="abrirAchar()"><span>🔎</span><b>Achar</b></button></div><div class="card"><div class="empty">Sem lançamentos ainda.<br>Comece lançando — ou <b>traga seus dados de um backup</b>:</div><div class="btn" style="margin-top:8px" onclick="importarBackup()">⬆ Importar backup (.json)</div>${USAR_NUVEM?'':`<div class="btn g" style="margin-top:6px" onclick="carregarAcervo()">📥 Carregar histórico da planilha</div>`}</div>`;
   const r=motor(true);const per=perDe||perAte;
   const filtroOn=!!(relJogo||relCol||relPess||relCat);
   const ap=aPagar().filter(x=>!filtroOn||mRelX(x.m)),ar=aReceber().filter(x=>!filtroOn||mRelX(x.m));const apT=ap.reduce((s,x)=>s+x.valor,0),arT=ar.reduce((s,x)=>s+x.valor,0);
@@ -3593,7 +3609,7 @@ function vPainel(){
        conta completa dele) — repetição intencional, não bug. Espelha a montagem que
        o Felype mandou pronta. */
     return `<div class="card" data-tour="painel-resultado"><div class="head">Resultado</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">📊 Resultado bruto</span><span class="v" style="white-space:nowrap;font-size:24px;font-weight:700;color:${bruto>=0?'var(--green)':'var(--red)'}">${fmt(bruto)}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">📊 Tudo que o negócio tem hoje</span><span class="v" style="white-space:nowrap;font-size:24px;font-weight:700;color:${bruto>=0?'var(--green)':'var(--ink)'}">${fmt(bruto)}</span></div>
     ${(per||margem)?`<div class="ctx" style="margin-top:2px">${per?'<b>Atenção:</b> estoque/coleção/a caminho são o total de HOJE (não do período filtrado). ':''}${margem?'Margem do que já saiu: <b>'+margem+'</b>.':''}</div>`:''}${ibHTML('o que é o bruto','Tudo que é seu hoje: o dinheiro que já entrou/saiu mais o que ainda está com você a custo (estoque, coleção, a caminho) — vira dinheiro conforme vende.')}
     <div style="margin-top:6px">
     ${lin('comprei (mercadoria)',r.investido,`consF='COMPRA';go('consultar')`,'-')}
@@ -3606,7 +3622,7 @@ function vPainel(){
     <div style="border-top:2px solid var(--line);margin:8px 0 2px"></div>
     <div style="margin:10px 0 2px;padding:9px 10px;background:var(--card2);border-radius:10px">
       <div style="font-size:11px;color:var(--mut);margin-bottom:4px">desse bruto, o que já é dinheiro de verdade:</div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">💰 Resultado líquido <span style="font-weight:400;color:var(--mut);font-size:11px">(caixa)</span></span><span class="v" style="white-space:nowrap;font-size:22px;font-weight:700;color:${caixa>=0?'var(--green)':'var(--red)'}">${fmt(caixa)}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">💰 Quanto já virou dinheiro <span style="font-weight:400;color:var(--mut);font-size:11px">(vendi − gastei)</span></span><span class="v" style="white-space:nowrap;font-size:22px;font-weight:700;color:${caixa>=0?'var(--green)':'var(--ink)'}">${fmt(caixa)}</span></div>
       ${ibHTML('o que é o líquido','Só o que entrou de venda menos o que saiu em compra e despesa. Parcelas futuras e repasses do app já contam aqui; o que ainda vai cair/vencer está em Contas, logo abaixo.')}
       <div style="margin-top:6px">
       ${lin('comprei (mercadoria)',r.investido,`consF='COMPRA';go('consultar')`,'-')}
@@ -3616,6 +3632,16 @@ function vPainel(){
     </div></div>`;})();
   return `<div class="mini click" style="position:sticky;top:var(--hh,0px);z-index:4;margin-bottom:10px;padding:9px 12px;box-shadow:0 -4px 0 0 var(--bg),0 8px 0 0 var(--bg),0 14px 8px -6px rgba(0,0,0,.35);${relFOpen?'outline:1.5px solid var(--blue)':''}" onclick="relFOpen=!relFOpen;render();${relFOpen?'':"window.scrollTo({top:0,behavior:'smooth'})"}"><div class="k">🔎 Filtro ${relFOpen?'▾':'▸'}</div><div class="s">${filtroResumoTxt()}</div></div>
     ${relFOpen?filtrosRelCard():''}
+    ${(function(){const caixaP=Math.round((r.vendasLiq-r.investido-r.despTotal)*100)/100;
+      const gastei=Math.round((r.investido+r.despTotal)*100)/100;
+      return `<div class="acoesTopo" data-tour="painel-acoes"><button class="bigA prim" onclick="tipoSel='COMPRA';editId=null;go('lancar')"><span>🛒</span><b>Comprei</b></button><button class="bigA" onclick="tipoSel='VENDA';editId=null;go('lancar')"><span>💰</span><b>Vendi</b></button><button class="bigA" onclick="abrirAchar()"><span>🔎</span><b>Achar</b></button></div>
+    <div class="grid2" data-tour="painel-resumo">
+      <div class="mini click" onclick="consF='COMPRA';go('consultar')"><div class="k">Gastei ${per?'(no período)':''}</div><div class="v">${fmt(gastei)}</div><div class="s">compras e gastos →</div></div>
+      <div class="mini click" onclick="consF='VENDA';go('consultar')"><div class="k">Vendi ${per?'(no período)':'(tudo)'}</div><div class="v" style="color:var(--green)">${fmt(r.vendasLiq)}</div><div class="s">já sem a taxa do app →</div></div>
+      <div class="mini click" onclick="consF='ESTOQUE';go('consultar')"><div class="k">Cartas à venda</div><div class="v" style="color:var(--blue)">${fmt(r.estoque)}</div><div class="s">pelo que paguei →</div></div>
+      ${r.pedido>0?`<div class="mini click" onclick="consF='PEDIDO';go('consultar')"><div class="k">🚚 A caminho</div><div class="v" style="color:var(--amber)">${fmt(r.pedido)}</div><div class="s">ainda não chegou →</div></div>`:''}</div>
+    ${caixaP<0&&r.estoque>0?(r.estoque>=-caixaP?`<div class="frasePainel">Gastou mais do que vendeu porque ${fmt(r.estoque)} estão em cartas à venda. Isso ainda não é prejuízo.</div>`:`<div class="frasePainel">Parte do que gastou (${fmt(r.estoque)}) ainda está em cartas à venda e vira dinheiro quando vender.</div>`):''}`;})()}
+    <details class="maisNum" ${localStorage.getItem('tcg_painelMais')==='1'?'open':''} ontoggle="try{localStorage.setItem('tcg_painelMais',this.open?'1':'0')}catch(e){}"><summary>Ver todos os números ▾</summary>
     <div class="sec">Onde está o dinheiro</div>
     <div class="grid2" data-tour="painel-cartoes">
       <div class="mini click" onclick="consF='COMPRA';go('consultar')"><div class="k">Investido total ${per?'(período)':''}</div><div class="v">${fmt(r.investido+r.despTotal)}</div>${r.despTotal>0?`<div style="font-size:11px;color:var(--mut);margin-top:4px;line-height:1.7">📦 ${fmt(r.investido)} <span style="opacity:.7">mercadoria</span><br>🧾 ${fmt(r.despTotal)} <span style="opacity:.7">infraestrutura</span></div>`:`<div class="s">o que comprou →</div>`}</div>
@@ -3630,8 +3656,9 @@ function vPainel(){
       <div class="mini click" onclick="go('contas')"><div class="k">A pagar (parcelas e despesas)</div><div class="v" style="color:var(--red)">${fmt(apT)}</div><div class="s">${apMes>0?fmt(apMes)+' vence até o fim do mês':'nada vence este mês'}${apAtras>0?' · '+fmt(apAtras)+' já passou da data':''} →</div></div>
       <div class="mini click" onclick="go('contas')"><div class="k">A receber (app)</div><div class="v" style="color:var(--amber)">${fmt(arT)}</div><div class="s">${arMes>0?fmt(arMes)+' cai este mês':'nada cai este mês'} →</div></div></div>
     ${contasBanc.length?(function(){const tf=contasBanc.reduce((s,cb)=>s+saldoFisicoConta(cb),0);return `<div class="grid2" style="margin-top:8px"><div class="mini click" onclick="go('contas')" title="O dinheiro que já saiu e entrou de verdade: parcela paga ou já vencida conta no dia dela, e venda do app só depois do dia do repasse."><div class="k">💼 Nas contas (físico hoje)</div><div class="v" style="color:${tf>=0?'var(--green)':'var(--red)'}">${fmt(tf)}</div><div class="s">${contasBanc.length} conta${contasBanc.length>1?'s':''} · toque p/ ver por conta →</div></div><div class="mini click" onclick="abrirTransferencia()"><div class="k">↔ Transferir / aportar</div><div class="v" style="font-size:15px;padding-top:4px">entre contas · dinheiro pessoal</div><div class="s">registrar movimento →</div></div></div>`;})():''}
-    ${nomesCombinadosHTML()}<div class="lnk" data-tour="painel-pendencias" onclick="abrirPendencias()">⚠️ pendências — o que precisa da sua mão${(function(){const R=pendenciasResumo();if(!R.pronto||!_precosTentado)return ' <span style="color:var(--mut)">· conferindo…</span>';if(!R.total)return ' <span style="color:var(--green)">· tudo certo ✓</span>';return ` <b style="color:${R.grave?'var(--red)':'var(--amber)'}">· ${R.total} achado${R.total>1?'s':''}</b>${R.n1toque?` <span style="color:var(--mut)">· ${R.n1toque} resolve em 1 toque</span>`:''}`;})()}</div>
-    <details class="ferr"><summary class="lnk">🧰 ferramentas <span style="color:var(--mut)">· imprimir, backup, aparência</span></summary>
+    </details>
+    ${nomesCombinadosHTML()}<div class="lnk" data-tour="painel-pendencias" onclick="abrirPendencias()">⚠️ coisas pra arrumar${(function(){const R=pendenciasResumo();if(!R.pronto||!_precosTentado)return ' <span style="color:var(--mut)">· conferindo…</span>';if(!R.total)return ' <span style="color:var(--green)">· tudo certo ✓</span>';return ` <b style="color:${R.grave?'var(--red)':'var(--amber)'}">· ${R.total} achado${R.total>1?'s':''}</b>${R.n1toque?` <span style="color:var(--mut)">· ${R.n1toque} resolve em 1 toque</span>`:''}`;})()}</div>
+    <details class="ferr"><summary class="lnk">🧰 mais opções <span style="color:var(--mut)">· imprimir, cópia de segurança, aparência</span></summary>
     <div class="lnk" onclick="imprimir()">🖨 imprimir este resumo</div>
     <div class="lnk" onclick="abrirBackup()">💾 backup · restaurar · exportar</div>
     <div class="lnk" onclick="abrirAparencia()" title="Imagens dos jogos, fonte e tom do fundo (vale só para este aparelho)">🎨 aparência · imagens · fonte</div>
@@ -3654,7 +3681,8 @@ function optColFiltro(arr,val,jogoPref){const modo=colModo,extras=[],reais=[];
   (arr||[]).forEach(c=>{if(c==='(sem coleção)')extras.push(c);else reais.push({nome:c,info:infoColAny(c,jogoPref)});});
   const ag=colAgrupa(reais,modo);
   return colPastasHTML(ag,modo,val)+extras.map(c=>`<option ${c===val?'selected':''}>${_eH(c)}</option>`).join('');}
-function novo(el,tipo){if(el.value!=='__add__'){bcalc();vcalc();return;}const n=(prompt('Adicionar novo:')||'').trim();
+function codVis(){const c=document.getElementById('f_cat'),w=document.getElementById('codWrap'),l=document.getElementById('codLink');if(c&&w){const ver=(c.value==='Single/Carta'||(document.getElementById('f_cod')||{}).value);if(ver||w.dataset.aberto==='1'){w.style.display='block';if(l)l.style.display='none';}else{w.style.display='none';if(l)l.style.display='block';}}}   /* [11/12] o código só aparece quando o produto é carta solta */
+function novo(el,tipo){if(el.value!=='__add__'){codVis();bcalc();vcalc();return;}const n=(prompt('Adicionar novo:')||'').trim();
   if(n&&tipo==='pess'){const ja=nomeParecido(n);if(ja&&ja!==n&&confirm('Já existe "'+ja+'" na lista.\n\nOK = usar "'+ja+'" · Cancelar = criar "'+n+'" mesmo assim')){
       if(!pess.includes(ja)){pess.push(ja);saveL();}desmarcaExcluido('pess:'+ja);
       if(![...el.options].some(o=>o.value===ja)){const o=document.createElement('option');o.text=ja;o.value=ja;el.insertBefore(o,el.querySelector('option[value="__add__"]'));}
@@ -3678,41 +3706,91 @@ function togFixa(v){despFixa=!!v;document.querySelectorAll('#fixtog .o').forEach
 function freqChg(v){despFreq=v;const ib=document.getElementById('intbox');if(ib)ib.style.display=v==='dias'?'block':'none';}
 function proxData(iso,freq,intD,i){const d=new Date(iso+'T00:00:00');if(freq==='mensal')d.setMonth(d.getMonth()+i);else if(freq==='semanal')d.setDate(d.getDate()+7*i);else if(freq==='anual')d.setFullYear(d.getFullYear()+i);else d.setDate(d.getDate()+(intD||30)*i);return isoLocal(d);}
 
+/* ===== [12/12, versão limpa — 03.1] COMPRAR em perguntas curtas e botões. Os campos de sempre (f_cat, f_col, f_qtd, f_val, f_cp, f_conta, f_sit...) continuam no formulário,
+   escondidos; os botões só escrevem neles e disparam o 'change' que o app já usa. Nenhum botão chama render() (apagaria o que foi digitado). ===== */
+const LIMPO_ICONE={'ETB':'🎁','Booster':'🃏','Booster Box':'📦','Box da Coleção':'🧰','Single/Carta':'🎴'},LIMPO_ROT={'Single/Carta':'Carta'};
+function limpoUltimos(campo,filtro,n){const l=movs.filter(m=>m.tipo==='COMPRA'&&m[campo]&&(!filtro||filtro(m)));l.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));const out=[];l.forEach(m=>{if(out.length<n&&out.indexOf(m[campo])<0)out.push(m[campo]);});return out;}
+function limpoTopCats(n){const fixa=['ETB','Booster','Booster Box','Box da Coleção','Single/Carta'].filter(x=>cats.indexOf(x)>=0);if(fixa.length>=n)return fixa.slice(0,n);const c={};movs.forEach(m=>{if(m.tipo==='COMPRA'&&m.cat&&cats.indexOf(m.cat)>=0&&fixa.indexOf(m.cat)<0)c[m.cat]=(c[m.cat]||0)+1;});return fixa.concat(Object.keys(c).sort((a,b)=>c[b]-c[a])).slice(0,n);}
+function limpoChip(f,v,rot,on){return `<button type="button" class="chip${on?' on':''}" data-f="${f}" data-v="${_eH(v)}" onclick="LIMPO.tap(this)">${_eH(rot||v)}</button>`;}
+function limpoMais(f,tit,busca){return `<button type="button" class="chip mais" onclick="LIMPO.abrir('${f}','${_eH(tit)}',${busca?1:0})">Outra…</button>`;}
+function compraLimpa(P){
+  const jPad=P.jPad,h=P.hojeC||{},cs=limpoTopCats(5),colsU=limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===jPad,3),cps=limpoUltimos('contraparte',null,3);
+  const catChips=cs.map(c=>`<button type="button" class="chip" data-f="f_cat" data-v="${_eH(c)}" onclick="LIMPO.tap(this)"><span class="ic">${LIMPO_ICONE[c]||'🏷️'}</span>${_eH(LIMPO_ROT[c]||c)}</button>`).join('')+`<button type="button" class="chip mais" onclick="LIMPO.abrir('f_cat','Qual é o produto?',0)"><span class="ic">🔎</span>Mais tipos…</button>`;
+  const jogoLinha=jogos.length>1?`<div class="jogoLinha">Jogo: <b>${_eH(jPad)}</b> <button type="button" class="linkb" style="min-height:44px;min-width:56px;font-size:14px" onclick="LIMPO.abrir('f_jogo','Qual jogo?',0)">trocar</button></div>`:'';
+  const botFotos=`<button class="btn g" id="btnFotosLanc" style="margin-top:10px" onclick="abrirFotosPend()">📷 fotos do lançamento<span id="fotosLancTxt">${_fotosPend.length?' ('+_fotosPend.length+')':''}</span></button>`;
+  return `<div class="limpoOculto" style="display:none">${P.pJT}${P.pCol}${P.pCpConta}${P.pSit}</div>
+    <div id="limpoCorpo">
+    <div class="lq">O que você comprou?</div><div class="tgrid" data-chips="f_cat">${catChips}</div>${P.pCod}
+    <div class="lq">De qual coleção?</div><div class="cgrid" data-chips="f_col">${colsU.map(c=>limpoChip('f_col',c,c,h.colecao===c)).join('')}${limpoMais('f_col','Qual coleção?',1)}</div>
+    <div class="duo"><div><div class="lq">Quantos?</div><div class="step"><button type="button" aria-label="menos um" onclick="LIMPO.q(-1)">−</button>${P.pQtd}<button type="button" aria-label="mais um" onclick="LIMPO.q(1)">+</button></div></div>
+    <div><div class="lq">Quanto pagou? <span style="font-weight:400;font-size:12px;color:var(--mut)">total</span></div><div class="moeda"><span>R$</span>${P.pVal}</div></div></div>${P.pCalc}
+    <div class="lq">De quem?</div><div class="cgrid" data-chips="f_cp">${cps.map(c=>limpoChip('f_cp',c,c,h.contraparte===c)).join('')}${limpoMais('f_cp','De quem comprou?',1)}</div>
+    <div class="lq">Pagou com?</div><div class="chips" data-chips="f_conta">${pgs.slice(0,4).map(c=>limpoChip('f_conta',c,c,h.conta===c)).join('')}${pgs.length>4?limpoMais('f_conta','Pagou com?',0):''}</div>
+    <div style="margin-top:14px"><button type="button" class="chip" id="limpoCheg" onclick="LIMPO.cheg()">🚚 Ainda não chegou</button></div>
+    <details class="limpo-mais" ${P.maisAberto?'open':''} ontoggle="try{localStorage.setItem('tcg_compraMais',this.open?'1':'0')}catch(e){}"><summary>Mais opções <span class="s">jogo · data · idioma · parcelado · fotos</span></summary>
+      ${jogoLinha}<label>Data</label><input id="f_data" type="date" value="${P.hoje}">${P.pMaisCorpo}${botFotos}
+      <button type="button" class="linkb" onclick="compraModo='nota';render()">Compra com vários produtos e frete →</button></details>
+    </div>`;
+}
+const LIMPO={
+  tap(b){LIMPO.set(b.dataset.f,b.dataset.v);},
+  set(fid,v){const el=document.getElementById(fid);if(!el)return;if(![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));if(fid==='f_jogo')LIMPO.refazJogo(el.value);LIMPO.sync();LIMPO.fecha();},
+  refazJogo(v){const jl=document.querySelector('#limpoCorpo .jogoLinha b');if(jl)jl.textContent=v;const box=document.querySelector('#limpoCorpo [data-chips="f_col"]');if(!box)return;const cur=(document.getElementById('f_col')||{}).value||'';const colsU=limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===v,3);box.innerHTML=colsU.map(c=>limpoChip('f_col',c,c,cur===c)).join('')+limpoMais('f_col','Qual coleção?',1);},
+  sync(){document.querySelectorAll('#limpoCorpo [data-chips]').forEach(box=>{const f=box.dataset.chips,v=(document.getElementById(f)||{}).value||'';const bts=[...box.querySelectorAll('.chip[data-f]')];
+      if(v&&v!=='__add__'&&!bts.some(b=>b.dataset.v===v)){const n=document.createElement('button');n.type='button';n.className='chip';n.dataset.f=f;n.dataset.v=v;n.textContent=(LIMPO_ROT[v]||v);n.setAttribute('onclick','LIMPO.tap(this)');const ant=bts[bts.length-1];
+        if(f==='f_cat'){const ic=document.createElement('span');ic.className='ic';ic.textContent='🏷️';n.insertBefore(ic,n.firstChild);}
+        if(f==='f_cat'&&bts.length>=5)ant.replaceWith(n);else if(bts.length>=3&&f!=='f_conta')ant.replaceWith(n);else box.insertBefore(n,box.querySelector('.mais'));}
+      box.querySelectorAll('.chip[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));});
+    const s=document.getElementById('f_sit'),cg=document.getElementById('limpoCheg');if(s&&cg)cg.classList.toggle('on',s.value==='Pedido');},
+  q(d){const e=document.getElementById('f_qtd');if(!e)return;e.value=Math.max(1,(+e.value||1)+d);e.dispatchEvent(new Event('input',{bubbles:true}));},
+  cheg(){const s=document.getElementById('f_sit');if(!s)return;s.value=(s.value==='Pedido')?'Em estoque':'Pedido';LIMPO.sync();},
+  abrir(fid,tit,busca){LIMPO.fecha();const el=document.getElementById(fid);if(!el)return;
+    const itens=[...el.options].filter(o=>o.value&&o.value!=='__add__'&&!/^—/.test(o.textContent)).map(o=>({v:o.value,r:o.textContent.replace(' ⚠ fora da lista','')}));
+    const sh=document.createElement('div');sh.id='limpoSheet';sh.setAttribute('onclick','if(event.target===this)LIMPO.fecha()');sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    sh.innerHTML=`<div class="fol"><div class="lq" style="margin-top:0">${_eH(tit)}</div>${busca?'<input id="limpoBusca" placeholder="Digite parte do nome" autocomplete="off" oninput="LIMPO.filtra()" style="height:52px;font-size:17px;margin-bottom:6px">':''}<div id="limpoLista"></div>${fid==='f_jogo'?'':`<div class="it" style="color:var(--blue);font-weight:600" onclick="LIMPO.novo('${fid}')">＋ Adicionar novo…</div>`}${fid==='f_col'?`<div class="it" data-organizar="1" style="color:var(--blue);font-weight:600" onclick="LIMPO.fecha();abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')">✎ Organizar as coleções</div>`:''}<button type="button" class="chip" style="width:100%;margin-top:12px" onclick="LIMPO.fecha()">Fechar</button></div>`;
+    sh._itens=itens;sh._fid=fid;document.body.appendChild(sh);LIMPO.filtra();const b=document.getElementById('limpoBusca');if(b)b.focus();},
+  filtra(){const sh=document.getElementById('limpoSheet');if(!sh)return;const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const t=nz((document.getElementById('limpoBusca')||{}).value||'');
+    const hit=sh._itens.filter(x=>!t||nz(x.r).includes(t));
+    document.getElementById('limpoLista').innerHTML=hit.slice(0,60).map(x=>`<div class="it" data-f="${sh._fid}" data-v="${_eH(x.v)}" onclick="LIMPO.tap(this)">${_eH(x.r)}</div>`).join('')+(hit.length>60?`<div class="dica1">+${hit.length-60} · continue digitando</div>`:'')+(hit.length?'':'<div class="dica1">Nada com esse nome.</div>');},
+  novo(fid){const el=document.getElementById(fid);if(!el)return;LIMPO.fecha();el.value='__add__';el.dispatchEvent(new Event('change',{bubbles:true}));LIMPO.sync();},
+  fecha(){const e=document.getElementById('limpoSheet');if(e)e.remove();}
+};
 function vLancar(){
   const t=tipoSel,hoje=hojeISO(),e=editId?movs.find(m=>m.id===editId):null;
   if(e){pgTipo=e.pgTipo||'À vista';canal=e.canal||'Pix';despNat=e.natureza||'ordinaria';despStat=e.status||'pago';despFixa=!!e.serieId;despFreq=e.freq||'mensal';}else{despFixa=false;despFreq='mensal';}
-  const tipos=[['COMPRA','🛒','Comprei'],['VENDA','💰','Vendi'],['TROCA','🔄','Troquei'],['CONSUMO','⭐','Coleção'],['DESPESA','🧾','Despesa'],['ABRIR','🔓','Abrir']];
-  let campos='';
+  const tipos=[['COMPRA','🛒','Comprei'],['VENDA','💰','Vendi'],['TROCA','🔄','Troquei'],['CONSUMO','⭐','Guardei'],['DESPESA','🧾','Despesa'],['ABRIR','🔓','Abri']];
+  let campos='',limpoCompra=false;
   if(t==='COMPRA'){
     campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${compraModo==='item'||editId?'on':''}" onclick="compraModo='item';render()">1 item</div><div class="o ${compraModo==='nota'&&!editId?'on':''}" onclick="if(!editId){compraModo='nota';render()}">Nota · vários + frete</div></div>`;
     if(compraModo==='nota'&&!editId){campos+=notaForm();}
-    else{const ultC=e?null:movs.filter(m=>m.tipo==='COMPRA').reduce((a,m)=>(!a||(m.data||'')>=(a.data||''))?m:a,null),   /* [QA 05/12, A9] a de data mais recente; empate = a lançada por último */
-      jPad=e?.jogo||ultC?.jogo||'Pokémon',iPad=e?.idioma||ultC?.idioma||'Inglês';   /* [2ª leva 05/12, P8] Jogo e Idioma já vêm com os da última compra */
+    else{const ultC=e?null:movs.filter(m=>m.tipo==='COMPRA'&&!m.origem&&!m.origemId&&!m.trocaId).reduce((a,m)=>(!a||(m.data||'')>=(a.data||''))?m:a,null),   /* [QA 05/12, A9] a de data mais recente; empate = a lançada por último */
+      jPad=e?.jogo||ultC?.jogo||'Pokémon',iPad=e?.idioma||ultC?.idioma||'Inglês',hojeC=(ultC&&ultC.data===hoje)?ultC:null;   /* [11/12] no mesmo dia, coleção, fornecedor e conta também ficam da compra anterior */   /* [2ª leva 05/12, P8] Jogo e Idioma já vêm com os da última compra */
       const maisAberto=localStorage.getItem('tcg_compraMais')==='1'||!!(e&&(e.pgTipo==='Parcelado'||(e.condicao&&e.condicao!=='—')||e.obs||(+e.boosters&&+e.boosters!==(CATB[e.cat]||0))));
-      campos+=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${jPad===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>
-      <label>Coleção / set <span style="color:var(--mut);font-size:10px">(do jogo selecionado)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(jPad,e?.colecao)}</select>
-      <label>Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="escanearCod('f_cod','f_idi','f_obs','','ligaHintCod')">📷 escanear</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="colarLinkLiga('f_cod','f_obs','ligaHintCod')">🔗 colar link</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block;color:var(--mut)" onclick="abrirPadroesCod()">❔ padrões</span></label><input id="f_cod" value="${(e?.codigo||'').replace(/"/g,'&quot;')}" placeholder="ex: 245/198 · JP/C: ver ❔" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div>
-      <div class="row2"><div><label>Quantidade</label><input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}" oninput="bcalc()"></div>
-        <div><label>Valor total (R$)</label><input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}" oninput="bcalc()"></div></div>
-      <div class="row2"><div><label>Fornecedor</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte)}</select></div><div><label>Conta / forma de pagamento <span style="color:var(--mut);font-size:10px">(de onde saiu)</span></label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?.conta)}</select></div></div>
-      <label>Situação</label><select id="f_sit">${[['Em estoque','Em estoque'],['Pedido','🚚 Pedido · a caminho'],['Vendido','Vendido'],['Coleção','Coleção']].map(([v,l])=>`<option value="${v}" ${(e?.situacao||(e?.destino==='Coleção'?'Coleção':'Em estoque'))===v?'selected':''}>${l}</option>`).join('')}</select>
-      <details class="maisDet" ${maisAberto?'open':''} ontoggle="try{localStorage.setItem('tcg_compraMais',this.open?'1':'0')}catch(e){}"><summary>mais detalhes ▾ <span style="color:var(--mut);font-weight:400">· idioma, pagamento, condição, boosters, observação</span></summary>
-      <div class="row2"><div><label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${iPad===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      const pJT=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${jPad===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>`,
+        pCol=`<label>Coleção <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(jPad,e?.colecao||hojeC?.colecao)}</select>`,
+        pCod=`<div id="codLink" class="lnk" style="display:${(e?.cat==='Single/Carta'||e?.codigo)?'none':'block'};margin-top:6px" onclick="var w=document.getElementById('codWrap');if(w){w.dataset.aberto='1';w.style.display='block';}this.style.display='none'">+ adicionar o código da carta (opcional)</div><div id="codWrap" style="display:${(e?.cat==='Single/Carta'||e?.codigo)?'block':'none'}"><label>Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="escanearCod('f_cod','f_idi','f_obs','','ligaHintCod')">📷 escanear</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="colarLinkLiga('f_cod','f_obs','ligaHintCod')">🔗 colar link</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block;color:var(--mut)" onclick="abrirPadroesCod()">❔ padrões</span></label><input id="f_cod" value="${(e?.codigo||'').replace(/"/g,'&quot;')}" placeholder="ex: 245/198 · JP/C: ver ❔" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div></div>`,
+        pQtd=`<input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}" oninput="bcalc()">`,
+        pVal=`<input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}" oninput="bcalc()">`,
+        pCpConta=`<div class="row2"><div><label>Comprei de</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte||hojeC?.contraparte)}</select></div><div><label>Paguei com</label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?.conta||hojeC?.conta)}</select></div></div>`,
+        pSit=`<label>Já chegou?</label><select id="f_sit">${[['Em estoque','Sim, está comigo (estoque)'],['Pedido','🚚 Ainda não, está a caminho'],['Vendido','Já vendi'],['Coleção','Guardei pra mim']].map(([v,l])=>`<option value="${v}" ${(e?.situacao||(e?.destino==='Coleção'?'Coleção':'Em estoque'))===v?'selected':''}>${l}</option>`).join('')}</select>`,
+        pMaisCorpo=`<div class="row2"><div><label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${iPad===x?'selected':''}>${x}</option>`).join('')}</select></div>
         <div><label>Boosters / un.</label><input id="f_boo" type="number" inputmode="numeric" value="${e?.boosters??(CATB[e?.cat]||0)}"></div></div>
       <label>Pagamento</label><div class="toggle" id="pgtog"><div class="o ${pgTipo==='À vista'?'on':''}" data-v="À vista" onclick="togPg('À vista')">À vista</div><div class="o ${pgTipo==='Parcelado'?'on':''}" data-v="Parcelado" onclick="togPg('Parcelado')">Parcelado</div></div>
       <div id="parcDiv" style="display:${pgTipo==='Parcelado'?'block':'none'}"><div class="row2"><div><label>Nº de parcelas</label><input id="f_nparc" type="number" inputmode="numeric" value="${e?.nParc??2}"></div><div><label>1ª vence em</label><input id="f_venc1" type="date" value="${e?.venc1||hoje}"></div></div></div>
       <label>Condição <span style="color:var(--mut);font-size:10px">(afeta o preço na Liga — opcional)</span></label><select id="f_cond">${CONDS.map(([v,l])=>`<option value="${v}" ${(e?.condicao||'—')===v?'selected':''}>${l}</option>`).join('')}</select>
-      <label>Observação (opcional)</label><input id="f_obs" value="${(e?.obs||'').replace(/"/g,'&quot;')}">
-      </details>
-      <div class="calc" id="calc"></div>`;}
+      <label>Observação (opcional)</label><input id="f_obs" value="${(e?.obs||'').replace(/"/g,'&quot;')}">`,
+        pCalc=`<div class="calc" id="calc"></div>`;
+      limpoCompra=!e;   /* [12/12 — 03.1] compra nova: perguntas curtas e botões; editar uma compra existente segue com o formulário completo */
+      if(limpoCompra)campos=compraLimpa({pJT,pCol,pCod,pQtd,pVal,pCpConta,pSit,pMaisCorpo,pCalc,jPad,hojeC,maisAberto,hoje});
+      else campos+=pJT+pCol+pCod+`<div class="row2"><div><label>Quantidade</label>${pQtd}</div><div><label>Quanto paguei (total, R$)</label>${pVal}</div></div>`+pCpConta+pSit+`<details class="maisDet" ${maisAberto?'open':''} ontoggle="try{localStorage.setItem('tcg_compraMais',this.open?'1':'0')}catch(e){}"><summary>mais detalhes ▾ <span style="color:var(--mut);font-weight:400">· idioma, pagamento, condição, boosters, observação</span></summary>`+pMaisCorpo+`</details>`+pCalc;}
   } else if(t==='VENDA'){
-    campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${vendaModo==='item'||editId?'on':''}" onclick="vendaModo='item';render()">1 item</div><div class="o ${vendaModo==='varios'&&!editId?'on':''}" onclick="if(!editId){vendaModo='varios';render()}">Vários itens</div></div>`;
+    campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${vendaModo==='item'||editId?'on':''}" onclick="vendaModo='item';render()">Um item</div><div class="o ${vendaModo==='varios'&&!editId?'on':''}" onclick="if(!editId){vendaModo='varios';render()}">Vários itens</div></div>`;
     if(vendaModo==='varios'&&!editId){campos+=vendaForm();}
     else{
       const avulso=(vendaDe==='avulsa'||editId);let vun='';vendaUn='un';
-      campos+= !editId?`<label style="margin-top:0">De onde sai a carta?</label><div class="toggle" id="vdetog"><div class="o ${vendaDe==='estoque'?'on':''}" onclick="setVendaDe('estoque')">📦 Estoque</div><div class="o ${vendaDe==='colecao'?'on':''}" onclick="setVendaDe('colecao')">⭐ Coleção</div><div class="o ${vendaDe==='avulsa'?'on':''}" onclick="setVendaDe('avulsa')">✍ Avulsa</div></div>`:'';
+      campos+= !editId?`<label style="margin-top:0">Onde ela está?</label><div class="toggle" id="vdetog"><div class="o ${vendaDe==='estoque'?'on':''}" onclick="setVendaDe('estoque')">📦 No estoque</div><div class="o ${vendaDe==='colecao'?'on':''}" onclick="setVendaDe('colecao')">⭐ Na minha coleção</div><div class="o ${vendaDe==='avulsa'?'on':''}" onclick="setVendaDe('avulsa')">✍ Não está no app</div></div>`:'';
       if(avulso){campos+=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${(e?.jogo||'Pokémon')===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>
-      <label>Coleção / set <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(e?.jogo||'Pokémon',e?.colecao)}</select>
+      <label>Coleção <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(e?.jogo||'Pokémon',e?.colecao)}</select>
       <label>Código <span style="color:var(--mut);font-size:10px">(opcional)</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span></label><input id="f_cod" value="${(e?.codigo||'').replace(/"/g,'&quot;')}" placeholder="ex: SV3-125" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div>
       <label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${(e?.idioma||'Inglês')===x?'selected':''}>${x}</option>`).join('')}</select>`;}
       else{let itens=vendaDe==='estoque'?movs.filter(m=>m.tipo==='COMPRA'&&(sitDe(m)==='Em estoque'||sitDe(m)==='Pedido')):movs.filter(m=>m.tipo==='COMPRA'&&sitDe(m)==='Coleção');
@@ -3720,7 +3798,7 @@ function vLancar(){
         if(vendaJogoF&&jgsIt.includes(vendaJogoF))itens=itens.filter(d=>(d.jogo||'Pokémon')===vendaJogoF);
         const selJg=jgsIt.length>1?`<label>Jogo <span style="color:var(--mut);font-size:10px">(filtra a lista abaixo)</span></label><select onchange="vendaJogoF=this.value;render()"><option value="">todos os jogos</option>${jgsIt.map(j=>`<option ${vendaJogoF===j?'selected':''}>${j}</option>`).join('')}</select>`:'';
         const sbIt=itens.map(d=>({id:d.id,rot:`${sitDe(d)==='Pedido'?'🚚 ':''}${d.jogo&&d.jogo!=='Pokémon'?'['+d.jogo+'] ':''}${(d.colecao?d.colecao+' · ':'')+(d.cat||'item')}${d.idioma&&d.idioma!=='—'?' ('+d.idioma+')':''}${d.condicao?' ['+d.condicao+']':''}${(+d.qtd||1)>1?' · '+(+d.qtd||1)+' un':''} — custou ${fmt(+d.valor||0)}`}));
-        campos+= itens.length?`${selJg}<label>Qual item você vendeu? <span style="color:var(--mut);font-size:10px">(digite pra filtrar · baixa sozinho · 🚚 = a caminho, dá pra vender antes de chegar)</span></label>${selBusca('f_origem',sbIt,_preSel,'digite pra filtrar… (ex.: pitch triple)',()=>vendaUnHint())}`:selJg+`<div class="soon">Nada ${vendaDe==='estoque'?'em estoque':'na coleção'} ${vendaJogoF?'desse jogo':''} ainda — use "Avulsa".</div>`;
+        campos+= itens.length?`${selJg}<label>Qual item você vendeu? <span style="color:var(--mut);font-size:10px">(digite o nome · sai do estoque sozinho · 🚚 = ainda a caminho)</span></label>${selBusca('f_origem',sbIt,_preSel,'digite pra filtrar… (ex.: pitch triple)',()=>vendaUnHint())}`:selJg+`<div class="soon">Nada ${vendaDe==='estoque'?'em estoque':'na coleção'} ${vendaJogoF?'desse jogo':''} ainda — use "Avulsa".</div>`;
         const it0=itens.find(d=>d.id===_preSel),bpu0=it0?Math.max(1,+it0.boosters||1):1;
         vun=itens.length?`<div id="vunrow" data-rot="Vender em" style="display:${it0?'block':'none'}"><label>Vender em</label>${it0?unMiolo(it0,'vuntog','vunhint','setVendaUn',vendaUn):''}</div>`:'';}
       campos+=`<label>Descrição (opcional)</label><input id="f_desc" placeholder="detalhe extra: holo, edição…" value="${(e?.obs||'').replace(/"/g,'&quot;')}">
@@ -3764,8 +3842,8 @@ function vLancar(){
   } else campos='';
   const pode=(t==='COMPRA'||t==='VENDA'||t==='TROCA'||t==='DESPESA'||(t==='CONSUMO'&&motor().disp.length>0));const ehNota=(t==='COMPRA'&&compraModo==='nota'&&!editId);const ehVV=(t==='VENDA'&&vendaModo==='varios'&&!editId);
   return `<div class="card"><div class="types" data-tour="lancar-tipos">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
-    ${ehNota||ehVV||t==='ABRIR'?'':`<label>Data de emissão</label><input id="f_data" type="date" value="${e?.data||hoje}">`}${campos}
-    ${(pode||ehNota||ehVV)?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
+    ${campos}${ehNota||ehVV||t==='ABRIR'||limpoCompra?'':`<label>Data <span style="color:var(--mut);font-size:10px">(já vem a de hoje)</span></label><input id="f_data" type="date" value="${e?.data||hoje}">`}
+    ${(pode||ehNota||ehVV)&&!limpoCompra?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
     ${(editId&&e&&(e.notaId||e.vendaId||e.trocaId))?`<button class="btn g" style="margin-bottom:8px" onclick="abrirFotosGrupo('${e.notaId||e.vendaId||e.trocaId}','📷 Fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)')">📷 fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)</button>`:''}
     ${ehNota?`<button class="btn" onclick="salvarNota()">Salvar nota · ${notaItens.length} ${notaItens.length===1?'item':'itens'}</button>`:ehVV?`<button class="btn" onclick="salvarVendaVarios()">Salvar venda · ${vendaItens.length} ${vendaItens.length===1?'item':'itens'}</button>`:t==='TROCA'?`<button class="btn" onclick="salvarTroca()">Registrar troca</button>`:(pode?`<div class="salvaFixo"><button class="btn" onclick="salvar()">${e?'Salvar alteração':'Salvar e lançar outro'}</button></div>`:'')}
     ${e?`<button class="btn g" onclick="editId=null;go('consultar')">Cancelar</button>`:''}
@@ -3786,7 +3864,7 @@ function notaForm(){
     <div class="card" style="background:var(--card2);margin:8px 0">
       <div class="row2"><div><label style="margin-top:0">Jogo</label><select id="n_jogo" onchange="reColN(this.value)">${jogos.map(x=>`<option>${x}</option>`).join('')}</select></div>
         <div><label style="margin-top:0">Tipo de produto</label><select id="n_cat" onchange="novo(this,'cat');nbooDef()">${selOpts(cats)}</select></div></div>
-      <label>Coleção / set <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('n_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="n_col" onchange="novo(this,'col')">${selColOpts('Pokémon')}</select>
+      <label>Coleção <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('n_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="n_col" onchange="novo(this,'col')">${selColOpts('Pokémon')}</select>
       <label>Código <span style="color:var(--mut);font-size:10px">(opcional · p/ carta avulsa)</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('n_cod','n_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('n_cod','∞')">∞</span></label><input id="n_cod" placeholder="ex: SV3-125 / SKU da loja" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCodN')" oninput="ligaHint(this.value,'ligaHintCodN')"><div class="meta" id="ligaHintCodN"></div>
       <div class="row2"><div><label>Idioma</label><select id="n_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option>${x}</option>`).join('')}</select></div>
         <div><label>Qtd</label><input id="n_qtd" type="number" inputmode="numeric" value="1" oninput="ncalc('q')"></div></div>
@@ -3799,14 +3877,14 @@ function notaForm(){
     <div class="row2"><div><label>Frete total (R$)</label><input id="n_frete" type="number" inputmode="decimal" value="${notaHead.frete||0}" oninput="notaHead.frete=+this.value||0;rateioPreview()"></div>
       <div><label>Taxa (R$) <span style="color:var(--mut);font-size:10px">(Wise, câmbio, IOF…)</span></label><input id="n_taxa" type="number" inputmode="decimal" value="${notaHead.taxa||0}" oninput="notaHead.taxa=+this.value||0;rateioPreview()"></div></div>
     <div class="calc" id="ratPrev" style="margin-top:10px">${ratTexto()}</div>
-    <label>Fornecedor</label><select id="n_cp" onchange="novo(this,'pess');notaHead.cp=this.value">${selOpts(pessOrd(),notaHead.cp)}</select>
+    <label>Comprei de</label><select id="n_cp" onchange="novo(this,'pess');notaHead.cp=this.value">${selOpts(pessOrd(),notaHead.cp)}</select>
     <label>Conta / forma de pagamento <span style="color:var(--mut);font-size:10px">(de onde saiu)</span></label><select id="n_conta" onchange="novo(this,'pg');notaHead.conta=this.value">${selOpts(pgs,notaHead.conta)}</select>
     <label>Observação da nota (opcional)</label><input id="n_obs" value="${(notaHead.obs||'').replace(/"/g,'&quot;')}" oninput="notaHead.obs=this.value">
     <div class="row2"><div><label>Nº da nota <span style="color:var(--mut);font-size:10px">(opcional)</span></label><input id="n_num" value="${(notaHead.num||'').replace(/"/g,'&quot;')}" placeholder="ex: NF 1234" oninput="notaHead.num=this.value"></div>
-      <div><label>Situação</label><select id="n_sit" onchange="notaHead.sit=this.value">${[['Em estoque','Em estoque'],['Pedido','🚚 Pedido · a caminho'],['Vendido','Vendido'],['Coleção','Coleção']].map(([v,l])=>`<option value="${v}" ${notaHead.sit===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+      <div><label>Já chegou?</label><select id="n_sit" onchange="notaHead.sit=this.value">${[['Em estoque','Sim, está comigo (estoque)'],['Pedido','🚚 Ainda não, está a caminho'],['Vendido','Já vendi'],['Coleção','Guardei pra mim']].map(([v,l])=>`<option value="${v}" ${notaHead.sit===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
     <label>Pagamento da nota <span style="color:var(--mut);font-size:10px">(um pagamento só — a nota inteira)</span></label><div class="toggle" id="npgtog"><div class="o ${notaHead.pg!=='Parcelado'?'on':''}" onclick="notaHead.pg='À vista';render()">À vista</div><div class="o ${notaHead.pg==='Parcelado'?'on':''}" onclick="notaHead.pg='Parcelado';render()">Parcelado</div></div>
     ${notaHead.pg==='Parcelado'?`<div class="row2"><div><label>Nº de parcelas</label><input id="n_nparc" type="number" inputmode="numeric" value="${notaHead.nParc||3}" oninput="notaHead.nParc=+this.value||1"></div><div><label>1ª vence em</label><input id="n_venc1" type="date" value="${notaHead.venc1||hojeISO()}" onchange="notaHead.venc1=this.value"></div></div><div class="ctx">Nas <b>Contas a pagar</b> a nota aparece <b>reunida</b>: uma parcela só por vencimento, com os produtos dentro.</div>`:''}
-    <label>Data de emissão</label><input id="n_data" type="date" value="${notaHead.data||hojeISO()}" onchange="notaHead.data=this.value">`;
+    <label>Data</label><input id="n_data" type="date" value="${notaHead.data||hojeISO()}" onchange="notaHead.data=this.value">`;
 }
 function ratTexto(){const frete=Math.max(0,+notaHead.frete||0),taxa=Math.max(0,+notaHead.taxa||0),extra=frete+taxa,tot=notaItens.reduce((s,it)=>s+(+it.valor||0),0);
   if(!notaItens.length)return 'Adicione itens pra ver o rateio.';
@@ -3878,7 +3956,7 @@ function vendaForm(){
       :`<div class="meta">Nada em estoque — use "avulso".</div>`)
       :`<div class="row2"><div><label style="margin-top:0">Jogo</label><select id="v_jogo" onchange="reColV(this.value)">${jogos.map(x=>`<option>${x}</option>`).join('')}</select></div>
         <div><label style="margin-top:0">Tipo de produto</label><select id="v_cat" onchange="novo(this,'cat')">${selOpts(cats)}</select></div></div>
-      <label>Coleção / set <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('v_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="v_col" onchange="novo(this,'col')">${selColOpts('Pokémon')}</select>
+      <label>Coleção <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('v_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="v_col" onchange="novo(this,'col')">${selColOpts('Pokémon')}</select>
       <label>Código <span style="color:var(--mut);font-size:10px">(opcional)</span></label><input id="v_cod" placeholder="ex: SV3-125">
       <div class="row2"><div><label>Idioma</label><select id="v_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option>${x}</option>`).join('')}</select></div>
         <div><label>Qtd</label><input id="v_qtd" type="number" inputmode="numeric" value="1"></div></div>
@@ -3890,7 +3968,7 @@ function vendaForm(){
     ${app?`<div class="row2"><div><label>Taxa do app (%)</label><input type="number" value="${vendaHead.taxa}" oninput="vendaHead.taxa=+this.value||0"></div><div><label>Recebo em (dias)</label><input type="number" value="${vendaHead.recDias}" oninput="vendaHead.recDias=+this.value||0"></div></div>`:''}
     <label class="req">Cliente</label><select id="v_cp" onchange="novo(this,'pess');vendaHead.cp=this.value">${selOpts(pessOrd(),vendaHead.cp)}</select>
     <label>Conta / onde recebi</label><select id="v_conta" onchange="novo(this,'pg');vendaHead.conta=this.value">${selOpts(pgs,vendaHead.conta)}</select>
-    <label>Data de emissão</label><input id="v_data" type="date" value="${vendaHead.data||hojeISO()}" onchange="vendaHead.data=this.value">`;
+    <label>Data</label><input id="v_data" type="date" value="${vendaHead.data||hojeISO()}" onchange="vendaHead.data=this.value">`;
 }
 function reColV(jogo){const sel=document.getElementById('v_col');if(!sel)return;sel.innerHTML=selColOpts(jogo);}
 function addItemVenda(){const g=id=>document.getElementById(id);
@@ -4040,7 +4118,7 @@ function vConsultar(){
   const catsUc=[...new Set(movs.filter(m=>m.tipo==='COMPRA'||m.tipo==='VENDA').map(m=>m.cat).filter(Boolean))].sort().concat(movs.some(m=>cvF(m)&&!m.cat)?['(sem tipo)']:[]);
   const optC=(arr,val)=>arr.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('');
   const filtroAtivo=(consJogo&&consJogo!=='todos')||consCol||consPess||consConta||consCat||consTit;
-  const TITF={tudo:'🗂 Tudo',COMPRA:'🛒 Compras',VENDA:'💰 Vendas',ESTOQUE:'📦 Estoque',PEDIDO:'🚚 Pedidos',COLECAO:'⭐ Coleção',TROCA:'🔄 Trocas',DESPESA:'🧾 Despesas',CADASTRO:'👤 Cadastros'};
+  const TITF={tudo:'🗂 Tudo',COMPRA:'🛒 Compras',VENDA:'💰 Vendas',ESTOQUE:'📦 Estoque',PEDIDO:'🚚 A caminho',COLECAO:'⭐ Minha coleção',TROCA:'🔄 Trocas',DESPESA:'🧾 Despesas',CADASTRO:'👤 Nomes e contas'};
   /* [Felype 22/08 23h] "em qual aba estamos?" — a barra de Filtros e a do título são as duas fixas no
      mesmo topo, e ao rolar a de Filtros cobre a do título. A aba passa a abrir o resumo da barra de
      Filtros, que é a que sobrevive à rolagem. */
@@ -4053,7 +4131,7 @@ function vConsultar(){
     ${filtroAtivo?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer;margin-top:8px" onclick="consJogo='todos';consCol='';consPess='';consConta='';consCat='';consTit='';devolvePeriodo();render()">filtrando: ${[(consJogo!=='todos'?consJogo:''),consTit?'título '+consTit:'',consCol,consCat,consPess,consConta].filter(Boolean).join(' · ')}${(_perEmprestado&&!consSituacao)?' · período Tudo':''} — limpar ✕</div>`:''}
     <button class="btn g" style="margin:8px 0" onclick="consFOpen=false;render()">fechar filtros</button>`:'');
   if(consMenu){
-    const cards=[['tudo','🗂','Tudo','todos os lançamentos'],['COMPRA','🛒','Compras','o que você comprou'],['VENDA','💰','Vendas','o que você vendeu'],['ESTOQUE','📦','Estoque','parado pra vender'],['PEDIDO','🚚','Pedidos','comprado, a caminho'],['COLECAO','⭐','Coleção','o que foi pra coleção'],['TROCA','🔄','Trocas','o que saiu e entrou por troca'],['DESPESA','🧾','Despesas','custos do negócio'],['CADASTRO','👤','Cadastros','clientes, contas, coleções']];
+    const cards=[['tudo','🗂','Tudo','tudo que você anotou'],['COMPRA','🛒','Compras','o que você comprou'],['VENDA','💰','Vendas','o que você vendeu'],['ESTOQUE','📦','Estoque','cartas que você tem pra vender'],['PEDIDO','🚚','A caminho','comprado, ainda não chegou'],['COLECAO','⭐','Minha coleção','cartas que você guardou pra você'],['TROCA','🔄','Trocas','o que saiu e entrou por troca'],['DESPESA','🧾','Despesas','custos do negócio'],['CADASTRO','👤','Nomes e contas','clientes, fornecedores, bancos']];
     const grid=cards.map(([k,ic,t,d])=>`<div class="mini click" style="text-align:center;padding:15px 8px" onclick="verFiltro('${k}')"><div style="font-size:25px;line-height:1">${ic}</div><div style="font-weight:700;margin-top:6px">${t}</div><div class="s" style="margin-top:1px">${d}</div></div>`).join('');
     return `${fCons}<div class="ctx">O que você quer consultar?</div><div class="grid2" data-tour="consultar-abas">${grid}</div>`;
   }
@@ -4238,7 +4316,7 @@ function vConsultar(){
         ${venda?`<button class="x" style="color:var(--green)" onclick="devolver('${m.id}')">↩ devolução</button>`:''}
         <button class="x" style="color:var(--red);margin-left:auto" onclick="excluir('${m.id}')">🗑 excluir</button></div></details></div>`:''}
     </div>`;}).join(''):`<div class="empty">${nadaTxt}</div>`;
-  const aviso=(escondidos>0&&(perDe||perAte))?`<div class="soon" style="cursor:pointer" onclick="setPer('tudo')">+${escondidos} lançamento${escondidos>1?'s':''} fora deste período · toque pra ver tudo</div>`
+  const aviso=(escondidos>0&&(perDe||perAte))?`<div class="soon" style="cursor:pointer" onclick="setPer('tudo')">Mostrando só o período escolhido · há mais ${escondidos} mais antigo${escondidos>1?'s':''} · toque aqui pra ver tudo</div>`
     :(achadosForaPer>0?`<div class="soon">A busca procura em todo o histórico: ${ord.length} achado${ord.length>1?'s':''}, ${achadosForaPer} de antes do período escolhido.</div>`:'');
   const chip=consSoId?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer" onclick="consSoId='';render()">mostrando só este item · toque para ver a lista completa ✕</div>`:(consQ?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer" onclick="consQ='';render()">filtrando: "${consQ}" · limpar ✕</div>`:'');
   const totConsulta=ord.reduce((s,v)=>s+naSoma(v),0);
@@ -4436,7 +4514,7 @@ function vContas(){
   const secTit=(k,rot,tot,corT,extra)=>`<div class="sec" style="cursor:pointer;display:flex;justify-content:space-between;align-items:baseline" onclick="togSecCt('${k}')"><span>${ctSec[k]?'▸':'▾'} ${rot}${extra&&!ctSec[k]?` <span style="text-transform:none;font-weight:400;color:var(--mut);font-size:11px">${extra}</span>`:''}</span>${ctSec[k]?`<b style="text-transform:none;color:${corT}">${fmt(tot)}</b>`:''}</div>`;
   const pjCell=(rot,v,dt)=>`<div class="mini" style="text-align:center"><div class="k">${rot}${dt?' · '+dt:''}</div><div class="v" style="font-size:14px;color:${v>=0?'var(--green)':'var(--red)'}">${fmt(v)}</div></div>`;
   const projSec=`<div data-psec="proj">${secTit('proj','🔮 Projeção do caixa',pj.d90,pj.d90>=0?'var(--green)':'var(--red)','saldo de hoje + recebe − paga até a data')}${ctSec.proj?'':`<div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pjCell('hoje',pj.atual,'')}${pjCell('+30d',pj.d30,pj.dt30)}${pjCell('+60d',pj.d60,pj.dt60)}${pjCell('+90d',pj.d90,pj.dt90)}</div>${pj.temContas?'':'<div class="meta" style="margin-top:6px">⚠ Nenhuma conta cadastrada com saldo inicial — a projeção está partindo de R$ 0,00 — defina em Consultar → Cadastros → Contas.</div>'}<div class="meta noprint" style="margin-top:4px">Parte do dinheiro FÍSICO de hoje das contas cadastradas (o mesmo número do card "Saldo por conta"): venda ainda não recebida e parcela a vencer entram só nas datas delas. Não segue os filtros acima.</div>${(pj.fora&&(pj.fora.entra||pj.fora.sai))?`<div class="meta" style="margin-top:4px;color:var(--amber)">⚠ Fora das contas cadastradas (sem conta, ou conta que não está no cadastro), vencido ou a vencer até +90 dias: entra ${fmt(pj.fora.entra)} · sai ${fmt(pj.fora.sai)} — não está nos números acima.</div>`:''}</div>`}</div>`;
-  return `<div class="card"><div class="head">Fluxo de caixa</div>
+  return `<div class="card"><div class="head">Pagar e receber</div>
     <div class="grid2" style="margin-top:10px"><div class="mini" data-psec="pagar"><div class="k">A pagar${filtrado}</div><div class="v" style="color:var(--red)">${fmt(fApT)}</div></div>
       <div class="mini" data-psec="receber"><div class="k">A receber${filtrado}</div><div class="v" style="color:var(--amber)">${fmt(fArT)}</div></div></div>${controles}</div>
     ${fxBar}
@@ -4782,40 +4860,34 @@ function pedidosAgrupados(){
   return Object.values(grupos);
 }
 function vEstoque(){
-  const r=motor();
-  const vm=valorMercadoDe(r.disp);
+  /* [12/12, versão limpa — 03.1] dois cartões grandes + lista enxuta de "a caminho" (5 à vista) + "Detalhes" recolhido. Mesmas funções de antes: motor, valorMercadoDe, pedidosAgrupados, chegouPedido, chegouPeca, abrir. */
+  const r=motor(),vm=valorMercadoDe(r.disp),grupos=pedidosAgrupados();
+  const hojeD=new Date();hojeD.setHours(12,0,0,0);
+  const dias=iso=>iso?Math.max(0,Math.round((hojeD-new Date(iso+'T12:00:00'))/864e5)):null;
+  const linhas=[];
+  grupos.forEach(g=>{
+    const base=(m,extra,cheg)=>{const raiz=g.raiz||m;linhas.push({id:m.id,cat:raiz.cat||'item',col:raiz.colecao||'',forn:raiz.contraparte||'',d:dias(raiz.data),qtd:+m.qtd||1,extra,cheg,val:+m.valor||0,data:raiz.data||''});};
+    g.remanescentes.forEach(m=>base(m,'',`chegouPedido('${m.id}')`));
+    g.pecas.forEach(({peca})=>base(peca,'já vendido',`chegouPeca('${peca.id}')`));
+    g.colecao.forEach(m=>base(m,'pra coleção',`chegouPeca('${m.id}')`));
+  });
+  linhas.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const totalACaminho=linhas.reduce((s,x)=>s+x.val,0);   /* a soma de TUDO que a lista mostra (não é o motor().pedido: ver 32i) */
+  const rowHtml=x=>`<div class="ped"><div class="tx" onclick="abrir('${x.id}')" title="${_eH(x.col+' · '+x.forn)}"><div class="n1">${_eH(x.cat)}${x.qtd>1?' · '+x.qtd+' un':''}</div><div class="n2">${_eH([fmt(x.val),x.d!=null?'há '+x.d+' dias':'',x.extra,(x.col&&x.col!=='(diversos)')?x.col:'',x.forn].filter(Boolean).join(' · '))}</div></div><button type="button" class="bt" aria-label="Chegou: ${_eH(x.cat)}" onclick="${x.cheg}">✓ Chegou</button></div>`;
+  const N=5,ini=linhas.slice(0,N),resto=linhas.slice(N);
   const serie=serieEstoque();
-  const grupos=pedidosAgrupados();
-  /* [CORRIGIDO 2026-09-15, rodada de revisão — achado 2] `r.pedido` só soma quem ainda tem
-     `situacao==='Pedido'` -- separar o pedido INTEIRO pra coleção (ou pré-vender tudo) zera
-     esse número mesmo com a peça ainda pendente e listada bem abaixo (card mostrava R$0,00 com
-     item na lista logo embaixo — o que o Felype ia ver e estranhar). O total certo é a soma do
-     que `pedidosAgrupados()` de fato lista como "ainda não chegou". */
-  const totalACaminho=grupos.reduce((s,g)=>s
-    +g.remanescentes.reduce((s2,m)=>s2+(+m.valor||0),0)
-    +g.pecas.reduce((s2,p)=>s2+(+p.peca.valor||0),0)
-    +g.colecao.reduce((s2,m)=>s2+(+m.valor||0),0),0);
-  const kpis=`<div class="grid2" style="margin-top:10px">
-    <div class="mini"><div class="k">Estoque disponível hoje (custo)</div><div class="v" style="color:var(--blue)">${fmt(r.estoque)}</div></div>
-    <div class="mini"><div class="k">Estoque disponível hoje (valor de mercado)</div><div class="v" style="color:var(--green)">${fmt(vm.val)}</div>${(vm.comN||vm.semN)?`<div class="meta">${vm.comN} com preço da Liga · ${vm.semN} sem (custo/último preço)</div>`:''}</div></div>
-    <div class="mini" style="margin-top:8px"><div class="k">🚚 Ainda não confirmado (pedido + pré-vendido + separado pra coleção)</div><div class="v" style="color:var(--amber)">${fmt(totalACaminho)}</div><div class="meta">mais amplo que o "a caminho" do Painel — lá entra só o que está marcado Pedido. Não conta como estoque disponível.</div></div>`;
-  const linhaPeca=(id,nome,valor,meta,onclickChegou)=>`<div class="item" style="justify-content:space-between;align-items:center"><div style="cursor:pointer" onclick="abrir('${id}')"><b>${nome}</b><div class="meta">${meta}</div></div><div style="text-align:right;white-space:nowrap"><b>${fmt(valor)}</b><div><button class="x" style="color:var(--green);margin-top:4px" onclick="${onclickChegou}">✓ chegou</button></div></div></div>`;
-  const listaGrupos=grupos.length?grupos.map(g=>{
-    const titulo=[g.raiz.colecao,g.raiz.cat].filter(Boolean).join(' · ')||'item';
-    const dataCompra=g.raiz.data?dBR(new Date(g.raiz.data+'T00:00:00')):'sem data';
-    /* alvo-alterado: intencional -- M2: remanescente era campo único, agora é lista (g.remanescentes);
-       o .map() troca a mesma variável de contexto (g.remanescente -> rem) nos mesmos 3 onclick
-       porque é o MESMO botão, agora repetido por item da lista, não um botão novo */
-    const linhaRem=g.remanescentes.map(rem=>`<div class="item" style="justify-content:space-between;align-items:center"><div style="cursor:pointer" onclick="abrir('${rem.id}')"><b>Ainda sem comprador</b><div class="meta">comprado ${dataCompra}${rem.contraparte?' · '+rem.contraparte:''}</div></div><div style="text-align:right;white-space:nowrap"><b>${fmt(+rem.valor||0)}</b><div style="display:flex;gap:6px;margin-top:4px;justify-content:flex-end"><button class="x" style="color:var(--amber)" onclick="separarParaColecao('${rem.id}')" title="separar parte pra coleção antes de chegar">⭐ p/ coleção</button><button class="x" style="color:var(--green)" onclick="chegouPedido('${rem.id}')">✓ chegou</button></div></div></div>`).join('');
-    /* venda pode ser null aqui (vínculo quebrado, tratado como pré-venda pelo lado seguro — M3) */
-    const linhasPecas=g.pecas.map(({peca,venda})=>linhaPeca(peca.id,(venda&&venda.contraparte)||'comprador',+peca.valor||0,'vendido · aguardando chegada'+(venda&&venda.data?' · '+dBR(new Date(venda.data+'T00:00:00')):''),`chegouPeca('${peca.id}')`)).join('');
-    const linhasColecao=g.colecao.map(m=>linhaPeca(m.id,'⭐ Separado pra coleção',+m.valor||0,'aguardando chegada · não vai ser vendido',`chegouPeca('${m.id}')`)).join('');
-    return `<div style="margin-bottom:12px"><div class="meta" style="text-transform:uppercase;letter-spacing:.03em;font-size:10.5px;margin-bottom:4px">${titulo}</div>${linhaRem}${linhasPecas}${linhasColecao}</div>`;
-  }).join(''):'<div class="empty">Nada a caminho agora.</div>';
-  return `<div class="card"><div class="head">Fluxo de estoque</div>${kpis}</div>
-    <div class="card" data-tour="estoque-tempo" style="margin-top:10px"><div class="head">📈 Estoque ao longo do tempo (custo)</div>${graficoLinhaEstoque(serie,serieDinheiro(),serieColecao(),verCaixaEstoque,verColecaoEstoque)}</div>
-    <div class="card" data-tour="estoque-pedidos" style="margin-top:10px"><div class="head">🚚 Pedidos a caminho</div>${listaGrupos}</div>
-    <div class="meta" style="margin-top:8px">Estoque = o que já chegou e ainda não foi vendido nem virou coleção, pelo custo pago (ou pelo preço de mercado da Liga, quando disponível). Pedido a caminho é o que já foi comprado mas ainda não chegou fisicamente — só entra no estoque disponível depois que você marcar "chegou". Peça já vendida antes de chegar aparece com o nome de quem comprou — confirmar a chegada dela não muda a venda, só registra a data real de chegada.</div>`;
+  return `<div class="card"><div class="head">Estoque</div>
+    <div class="eg" style="margin-top:8px">
+      <div class="ecard" onclick="consF='ESTOQUE';go('consultar')"><div class="ic">📦</div><div class="t">Tenho</div><div class="v" style="color:var(--blue)">${fmt(r.estoque)}</div><div class="s">o que paguei</div>${(vm.comN||vm.semN)?`<div class="s2">vale ${fmt(vm.val)}</div>`:''}</div>
+      <div class="ecard" onclick="var e=document.getElementById('estoqueAC');if(e)e.scrollIntoView({behavior:'smooth'})"><div class="ic">🚚</div><div class="t">A caminho</div><div class="v" style="color:var(--amber)">${fmt(totalACaminho)}</div><div class="s">${linhas.length} ${linhas.length===1?'pedido':'pedidos'} · com os já vendidos</div></div>
+    </div>
+    <div class="vh" id="estoqueAC" data-tour="estoque-pedidos">A caminho</div>
+    ${linhas.length?ini.map(rowHtml).join(''):'<div class="empty">Nada a caminho agora.</div>'}
+    ${resto.length?`<details><summary class="linkb">Ver os outros ${resto.length} ▾</summary>${resto.map(rowHtml).join('')}</details>`:''}
+    <details class="limpo-mais" data-tour="estoque-tempo"><summary>Detalhes <span class="s">preços da Liga · gráfico</span></summary>
+      <div class="meta" style="font-size:13px;margin:6px 0 10px">${vm.comN} de ${vm.comN+vm.semN} produtos têm preço da Liga; os outros usam o custo ou o último preço visto. Preços da Liga ${precosLigaQuando()||'ainda não coletados'}.</div>
+      <div class="card" style="margin-top:6px"><div class="head">Estoque ao longo do tempo (custo)</div>${graficoLinhaEstoque(serie,serieDinheiro(),serieColecao(),verCaixaEstoque,verColecaoEstoque)}</div></details>
+  </div>`;
 }
 function abrirNota(nid){const todos=movs.filter(m=>m.notaId===nid);if(!todos.length){toast('Nota não encontrada');return;}
   /* originais = itens lançados na nota; pedaços (loteOrigem) herdam notaId nas baixas mas não
@@ -4902,7 +4974,7 @@ function editarNota(nid){const todos=movs.filter(m=>m.notaId===nid);if(!todos.le
   const hh=`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto">
     <div class="sec" style="margin-top:0">✏️ Editar nota${h.notaNum?' '+h.notaNum:''}</div>
     <div class="ctx">Corrija aqui e o app refaz o rateio de frete e taxa proporcional ao produto de cada item — parcelas pagas, fotos e vínculos ficam como estão.${temPedacos?' <b>Esta nota já tem saídas (venda/abertura): quantidades, valores, frete e taxa estão travados — só data e nº liberados.</b>':''}</div>
-    <div class="row2"><div><label style="margin-top:0">Data de emissão</label><input id="ne_data" type="date" value="${h.data||''}"></div>
+    <div class="row2"><div><label style="margin-top:0">Data</label><input id="ne_data" type="date" value="${h.data||''}"></div>
       <div><label style="margin-top:0">Nº da nota</label><input id="ne_num" value="${(h.notaNum||'').replace(/"/g,'&quot;')}" placeholder="opcional"></div></div>
     ${(+h.nParc||0)>1?`<div class="row2"><div><label>1ª parcela vence em</label><input id="ne_venc1" type="date" value="${h.venc1||h.data||''}"></div><div></div></div>`:''}
     ${temPedacos?'':`<div class="row2"><div><label>Frete da nota (R$)</label><input id="ne_frete" type="number" inputmode="decimal" value="${freteAt}" step="0.01" min="0"></div>
@@ -5389,6 +5461,7 @@ function salvar(){
     const dId=novoId();movs.push({...base,id:dId,data:g('f_data'),status:despStat});aplicarFotosPend(dId);
     save();toast(despStat==='apagar'?'Despesa registrada · a pagar ✓':'Despesa registrada ✓');editId=null;go('consultar');return;}
   let val=+g('f_val')||0;
+  if(tipoSel==='COMPRA'&&!editId){const c0=g('f_cat');if(!c0||c0==='__add__'){alert('Escolha o tipo de produto.');return;}}   /* [12/12, QA] sem tipo, essa é a primeira pergunta */
   if(val===0&&!confirm('O valor está R$ 0. Foi de graça / brinde? Toque OK pra salvar mesmo assim.'))return;
   /* PENDÊNCIA 4 (Felype): mudar a QUANTIDADE de uma compra sem mudar o valor total é ambíguo —
      o app não sabia se o total da nota é fixo (custo por unidade recalcula sozinho) ou se o
@@ -5470,7 +5543,7 @@ function salvar(){
   /* [revisão C 23/08, M6] venda iniciada numa LINHA da Consultar ("💰 vender" → _preSel) volta para a linha
      de onde saiu, como as edições; só o lançamento avulso fica no Lançar para "lançar o próximo". */
   if(_preSel){_preSel=null;toast('Salvo ✓');voltarDaEdicao();return;}
-  toast('Salvo ✓ — lance o próximo');render();
+  toast('Salvo ✓ '+(obj.tipo==='COMPRA'?(+obj.qtd||1)+' × '+(obj.cat||'item')+(obj.colecao?' · '+obj.colecao:'')+' · '+fmt(+obj.valor||0):rotDe(obj))+' — pode lançar o próximo',4200);render();
 }
 function carregarAcervo(){if(confirm('Carregar o histórico da planilha (24 compras + 34 vendas)? Substitui o que está no app agora.')){movs=SEED.map(m=>({...m}));save();fecharModal();go('painel');toast('Histórico original restaurado ✓');}}
 /* [CORRIGIDO 2026-08-20] eram 20 cópias INTEIRAS dos lançamentos guardadas no navegador,
@@ -7626,11 +7699,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='07/12 21h10';
+const BUILD_TAG='12/12 00h50';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1796688602309;
+const BUILD_TS=1797047440472;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).

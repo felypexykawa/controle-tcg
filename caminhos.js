@@ -337,7 +337,7 @@ const guardadasNoAparelho = p => p.evaluate(async () => {
 
 /* ------------------------------------------------------------------ caminhos */
 const BASE_CONTROLES = path.join(__dirname, 'caminhos-controles.json');
-const TELAS_VARRIDAS = ['Painel', 'Consultar', 'Fluxo de caixa', 'Fluxo de estoque', 'Relatório', 'Simular', 'Lançar'];
+const TELAS_VARRIDAS = ['Painel', 'Consultar', 'Pagar e receber', 'Estoque', 'Relatório', 'Simular', 'Lançar'];
 
 /* rotulo comparavel entre rodadas: numero vira "#" e mes com ano ("ago/26") vira "mês/#" — SO nesse formato, porque "set" e
    "dez" sao palavras comuns num app de TCG ("Coleção / set") e trocar a palavra solta juntaria dois controles num so (revisor
@@ -457,7 +457,8 @@ module.exports = {
         const marca = 'PV' + String(Date.now()).slice(-6);
 
         await irLancar(p);
-        await clicar(p, 'Nota · vários', 'alternador 1 item / nota');
+        await p.locator('details.limpo-mais > summary').first().click(); await p.waitForTimeout(150);
+        await clicar(p, 'Compra com vários produtos e frete', 'link do modo nota, dentro de "Mais opções"');
 
         for (let i = 1; i <= 3; i++) {
           await preencher(p, 'n_cat', 'Single/Carta');
@@ -609,7 +610,7 @@ module.exports = {
         await lancarCompra(p, 'PROVA-PEND-' + String(Date.now()).slice(-6));
         await clicar(p, 'Painel');
         await p.waitForTimeout(500);
-        await clicar(p, 'pendências', 'link de pendencias no Painel');
+        await clicar(p, 'coisas pra arrumar', 'link de pendencias no Painel');
         await p.waitForTimeout(600);
 
         const modal = await p.evaluate(() => {
@@ -660,7 +661,7 @@ module.exports = {
           ['Backup', async () => {
             await clicar(p, 'Painel'); await p.waitForTimeout(300);
             /* [1ª leva 05/12] backup, imprimir, aparência e limpar tudo moraram para o menu "ferramentas" do Painel */
-            await clicar(p, '🧰 ferramentas', 'menu ferramentas no fim do Painel'); await p.waitForTimeout(200);
+            await clicar(p, '🧰 mais opções', 'menu ferramentas no fim do Painel'); await p.waitForTimeout(200);
             await clicar(p, 'backup · restaurar · exportar', 'acesso ao backup no Painel'); await p.waitForTimeout(400); }]
         ];
         for (const [porta, abrir] of portas) {
@@ -1056,7 +1057,8 @@ module.exports = {
         t.igual(nomes.join(' | '), 'Álbum de teste | Caos Ascendente | Chaos rising | Escuridão Absoluta | Ninja Spinner | Pitch black | Zeta solta', 'ordem das coleções no Lançar sem nenhum rótulo (alfabética, sem ligar para acento)');
 
         /* 2) "✎ organizar" -> "✨ Organizar sozinho" -> aplicar */
-        await p.locator('span[onclick*="abrirCols"]').first().click();
+        await p.click('.cgrid[data-chips="f_col"] .chip.mais'); await p.waitForSelector('#limpoSheet [data-organizar]', { timeout: 4000 });
+        await p.click('#limpoSheet [data-organizar]');
         await p.waitForSelector('#colSug', { state: 'attached', timeout: 5000 });
         await clicar(p, '✨ Organizar sozinho', 'botão de organizar sozinho');
         await p.waitForFunction(() => /Reconheci 5 coleções/.test(document.getElementById('colSug').innerText), null, { timeout: 5000 });
@@ -1080,7 +1082,7 @@ module.exports = {
         t.contem(o.texto.join('\n'), 'Ninja Spinner — Japonês · 2026', 'o nome vem com o idioma e o ano ao lado');
 
         /* 4) escolher uma e lançar: o lançamento guarda o NOME PURO da coleção */
-        await p.selectOption('#f_col', 'Chaos rising');
+        await p.evaluate(() => LIMPO.set('f_col', 'Chaos rising'));   /* o select agora fica escondido; os botoes escrevem nele */
         await preencher(p, 'f_cat', 'Single/Carta');
         await preencher(p, 'f_qtd', '1');
         await preencher(p, 'f_val', '10');
@@ -1098,7 +1100,8 @@ module.exports = {
         t.igual(o.pastas[1], '📁 Greninja => Caos Ascendente | Chaos rising | Ninja Spinner', 'depois de recarregar o app a pasta Greninja continua');
 
         /* 6) mudar o jeito de agrupar para Idioma */
-        await p.locator('span[onclick*="abrirCols"]').first().click();
+        await p.click('.cgrid[data-chips="f_col"] .chip.mais'); await p.waitForSelector('#limpoSheet [data-organizar]', { timeout: 4000 });
+        await p.click('#limpoSheet [data-organizar]');
         await p.waitForSelector('#colSug', { state: 'attached', timeout: 5000 });
         await p.locator('#modal button', { hasText: /^Idioma$/ }).click();
         await p.waitForFunction(() => /📁 Inglês/.test(document.getElementById('modal').innerText), null, { timeout: 5000 });
@@ -1172,6 +1175,68 @@ module.exports = {
         await esperarApp(p);
         await clicar(p, 'Painel', 'aba do rodape/cabecalho'); await p.waitForTimeout(350);
         t.ok(perto((await alfaCaixa()).alfa, 0.5), 'depois de recarregar a caixa do Painel devia continuar com 50% de cor');
+      }
+    },
+
+    /* ------------------------------------------------------------------ (comprar so com botoes, 12/12) */
+    {
+      id: 'comprar-so-com-botoes',
+      titulo: 'comprar 2 ETBs usando so os botoes grandes (tipo, +, valor, "Pix") grava o lançamento certo nos campos de sempre',
+      negativo: { de: 'Math.max(1,(+e.value||1)+d)', para: 'Math.max(1,(+e.value||1)+0)' },
+      limiteMs: 40000,
+      async rodar(t) {
+        const p = t.p;
+        await esperarApp(p);
+        await irLancar(p);
+        t.igual(await p.evaluate(() => [...document.querySelectorAll('#view select')].filter(e => e.getClientRects().length).length <= 2), true, 'o Comprei novo nao pode mostrar caixas de selecao no caminho principal (so as de "Mais opções", se abertas)');
+        await p.click('[data-f="f_cat"][data-v="ETB"]');
+        await p.click('.step button[aria-label="mais um"]');
+        await p.fill('#f_val', '698');
+        await p.click('.chips[data-chips="f_conta"] [data-v="Pix"]');
+        const antes = await p.evaluate(() => JSON.parse(localStorage.getItem('tcg_movs_v2') || '[]').length);
+        const b = await achar(p, 'Salvar e lançar outro');
+        await centralizar(b, p);
+        await b.click({ force: true });
+        await p.waitForTimeout(600);
+        const dep = await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('tcg_movs_v2') || '[]'); return { n: m.length, u: m[m.length - 1] || {} }; });
+        t.igual(dep.n, antes + 1, 'salvar com os botoes devia criar UM lançamento');
+        t.igual(dep.u.cat, 'ETB', 'o tipo escolhido no botao devia gravar em "cat"');
+        t.igual(+dep.u.qtd, 2, 'o "+" devia gravar quantidade 2');
+        t.igual(+dep.u.valor, 698, 'o campo grande devia gravar o valor 698');
+        t.igual(dep.u.conta, 'Pix', 'o botao "Pix" devia gravar a conta');
+        /* depois de salvar: tipo e valor limpos; coleção e conta continuam marcadas (mesmo dia) */
+        const apos = await p.evaluate(() => ({ cat: (document.getElementById('f_cat') || {}).value, val: (document.getElementById('f_val') || {}).value, conta: (document.getElementById('f_conta') || {}).value }));
+        t.igual(apos.cat, '', 'depois de salvar o tipo devia voltar vazio');
+        t.igual(apos.val, '', 'depois de salvar o valor devia voltar vazio');
+        t.igual(apos.conta, 'Pix', 'no mesmo dia a conta devia continuar marcada');
+      }
+    },
+
+    /* ------------------------------------------------------------------ (trocar o jogo no Comprei, 12/12) */
+    {
+      id: 'comprar-trocar-jogo-troca-as-colecoes',
+      titulo: 'no Comprei, trocar o jogo em "Mais opções" troca TAMBÉM os botões de coleção (nunca grava coleção de outro jogo)',
+      negativo: { de: "if(fid==='f_jogo')LIMPO.refazJogo(el.value);", para: "" },
+      limiteMs: 40000,
+      async rodar(t) {
+        const p = t.p;
+        await esperarApp(p);
+        await p.evaluate(() => {
+          const base = { tipo: 'COMPRA', data: '2026-01-01', cat: 'ETB', qtd: 1, valor: 1, situacao: 'Em estoque', contraparte: 'Loja' };
+          movs.push(Object.assign({ id: 'sx-y', jogo: 'Yu-Gi-Oh', colecao: 'ColYugi' }, base), Object.assign({ id: 'sx-p', jogo: 'Pokémon', colecao: 'ColPoke' }, base, { data: '2026-01-02' }));   /* a compra mais nova e a de Pokémon: o app abre no jogo da última compra */
+        });
+        await irLancar(p);
+        const chipsCol = () => p.evaluate(() => [...document.querySelectorAll('#limpoCorpo [data-chips="f_col"] .chip[data-f]')].map(b => b.dataset.v));
+        t.igual((await chipsCol()).includes('ColPoke'), true, 'no jogo de partida (Pokémon) o botão da coleção dele devia aparecer');
+        await p.locator('details.limpo-mais > summary').first().click(); await p.waitForTimeout(150);
+        await p.click('.jogoLinha .linkb');
+        await p.waitForSelector('#limpoLista .it', { timeout: 4000 });
+        await p.click('#limpoLista .it[data-v="Yu-Gi-Oh"]');
+        await p.waitForTimeout(200);
+        const dep = await chipsCol();
+        t.igual(dep.includes('ColYugi'), true, 'depois de trocar para Yu-Gi-Oh o botão da coleção DELE devia aparecer; veio ' + JSON.stringify(dep));
+        t.igual(dep.includes('ColPoke'), false, 'depois de trocar para Yu-Gi-Oh a coleção do Pokémon NÃO podia continuar nos botões; veio ' + JSON.stringify(dep));
+        t.igual(await p.evaluate(() => document.querySelector('#limpoCorpo .jogoLinha b').textContent), 'Yu-Gi-Oh', 'o texto "Jogo:" devia mostrar o jogo novo');
       }
     },
 
