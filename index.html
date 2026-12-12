@@ -102,16 +102,24 @@ body,.v,.num,td.num{font-variant-numeric:tabular-nums} /* na página inteira: va
 .lq{font-size:17px;font-weight:700;margin:16px 0 8px}.lq:first-child{margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1.1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;max-width:100%;text-align:center}
 .chip.on{border-color:var(--blue);background:var(--card2);color:var(--ink)}.chip.on::before{content:'✓';color:var(--blue);font-weight:800;margin-right:6px}.tgrid .chip.on::before{content:none}.tgrid .chip.on{box-shadow:inset 0 0 0 1px var(--blue)}
-.chip.mais{font-weight:500;color:var(--mut);border-style:dashed}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tgrid .chip{flex-direction:column;min-height:62px;gap:2px;padding:6px 4px;font-size:14px}.tgrid .chip .ic{font-size:22px;line-height:1}
+.chip.mais{font-weight:500;color:var(--mut);border-style:dashed}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tgrid .chip{justify-content:center;text-align:center;min-height:50px;padding:4px;font-size:14px;line-height:1.2}#chegDlg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:18px}#chegDlg .cx{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:380px;width:100%;max-height:100%;overflow:auto}#chegDlg .h{font-size:19px;font-weight:800}#chegDlg .it{font-weight:700;margin:8px 0}#chegDlg .tx{font-size:14px;line-height:1.4}#chegDlg .nao{display:flex;gap:10px;align-items:center;min-height:44px;margin:10px 0;font-size:14px;color:var(--ink)}#chegDlg .nao input{width:22px;height:22px;flex:none}#chegDlg .bts{display:grid;grid-template-columns:1fr 1fr;gap:10px}#chegDlg .bts button{min-height:52px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}#chegDlg .bts .sb{background:#2a5cad;border-color:#2a5cad;color:#fff}#desfBar span{min-width:0}#desfBar{position:fixed;left:12px;right:12px;bottom:74px;max-width:480px;margin:0 auto;z-index:65;background:#14532d;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}#desfBar button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#14532d;font:inherit;font-weight:800;cursor:pointer}
 .step{display:flex;align-items:center;gap:6px}.step button{flex:none;width:48px;height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:28px;font-weight:600;cursor:pointer}.step input{width:100%!important;min-width:0;height:56px;text-align:center;font-size:24px!important;font-weight:700;padding:0!important}
 .moeda{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}.moeda span{font-size:20px;font-weight:700;color:var(--mut)}.moeda input{border:none!important;background:transparent!important;height:56px;font-size:24px!important;font-weight:700;padding:0!important}
+.lancou{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--infobg);color:var(--blue);border-radius:12px;padding:6px 8px 6px 14px;margin-bottom:8px;font-size:14px}.lancou button{min-height:44px;min-width:64px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:800;font-size:15px;font-family:inherit;flex:none}
+.item.destaque{outline:3px solid var(--blue);outline-offset:-1px;background:var(--infobg)}.chip.fam{flex-direction:column;gap:4px;min-height:80px}.chip.fam .ic{font-size:28px;line-height:1}.chip.fam.aberta{border-color:var(--blue)}.tgrid .chip.fam.on{background:var(--infobg)}.chip.fam.on span:last-child::before{content:'✓ ';color:var(--blue);font-weight:800}.famSub,.famMais{grid-column:1/-1}.tgrid .chip.mais.famMais:not(.on){min-height:44px;border:0;background:none;text-decoration:underline}.famSub{display:grid;gap:8px;background:var(--card2);border-radius:12px;padding:8px}.famSub.tres{grid-template-columns:repeat(3,1fr)}.famSub.duas{grid-template-columns:1fr 1fr}.tgrid .famSub .chip.var{flex-direction:column;gap:2px;min-height:64px}.chip.var .ic{font-size:26px;line-height:1.1}.chip.var .ic.peq{font-size:16px}.chip.var small{font-weight:400;font-size:11px;color:var(--mut)}
+.selBt{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:700;font-size:14px;font-family:inherit;flex:none}[data-sel]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.item.marcada{outline:3px solid var(--blue);outline-offset:-1px}.selCx{color:var(--blue);font-size:18px}
+#selTopo{position:fixed;top:0;left:0;right:0;z-index:65;background:var(--card);border-bottom:2px solid var(--blue);box-shadow:0 4px 14px rgba(0,0,0,.35);padding:calc(6px + env(safe-area-inset-top)) 10px 8px}#selTopo .l1,#selTopo .l2{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto}#selTopo .l2{margin-top:6px}#selTopo .l2 button{flex:1}#selTopo button,.faixaHoje button{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:700;font-size:14px;font-family:inherit}#selTopo button.prim,.faixaHoje button.prim{background:var(--blue);color:#fff}#selTopo button:disabled{opacity:.45}#selTopo small{font-weight:400}
+.faixaHoje{background:var(--infobg);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}.faixaHoje div{display:flex;gap:8px;margin-top:8px}.faixaHoje button{flex:1}
+.ordLinha{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.ordLinha label{margin:0;flex:none}.ordLinha select{flex:1;min-width:0;min-height:44px;width:auto;padding-left:6px;padding-right:2px;font-size:14px}.ordCab{font-weight:700;font-size:13px;background:var(--card2);border-radius:9px;padding:7px 12px;margin:10px 0 6px}
 .dica1{font-size:13px;color:var(--mut);margin-top:6px}.dica1:empty{display:none}
 .limpo-mais{margin-top:18px}.limpo-mais>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--blue);cursor:pointer;list-style:none}.limpo-mais>summary::-webkit-details-marker{display:none}.limpo-mais>summary .s{font-weight:400;color:var(--mut);font-size:12px;margin-left:8px}
 .linkb{min-height:48px;display:flex;align-items:center;color:var(--blue);font-size:15px;font-weight:600;cursor:pointer;background:none;border:none;padding:0;list-style:none}
 .jogoLinha{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;color:var(--mut)}.jogoLinha b{color:var(--ink);font-size:15px}
 #limpoSheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}#limpoSheet .fol{background:var(--card);width:100%;max-height:80vh;border-radius:18px 18px 0 0;padding:14px 14px 20px;overflow:auto}#limpoSheet .it{min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 8px;text-align:center;cursor:pointer}.ecard .ic{font-size:25px;line-height:1}.ecard .t{font-weight:700;margin-top:6px}.ecard .v{font-size:21px;font-weight:700;margin-top:4px}.ecard .s{font-size:12px;color:var(--mut);margin-top:2px}.ecard .s2{font-size:13px;color:var(--green);font-weight:600;margin-top:4px}
-.ped{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line)}.ped .tx{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.ped .n1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .n2{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .bt{flex:none;min-width:92px;min-height:44px;border-radius:12px;border:2px solid var(--green);background:var(--card);color:var(--green);font-size:15px;font-weight:700;cursor:pointer}
+.ped{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line)}.ped .tx{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.ped .n1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .n2{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .n1{order:-2}.ped .n2.col{order:-1;white-space:normal;color:var(--ink)}
+.antigos{font-size:13px;color:var(--mut);cursor:pointer;min-height:36px;display:flex;align-items:center;gap:4px}.np{display:inline}.np summary{display:inline-block;list-style:none;cursor:pointer;color:var(--blue);padding:4px 8px}.np span{display:block;font-size:11px;color:var(--mut)}.comoLer summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.comoLer summary .s{color:var(--blue);margin-left:auto}.famDica{grid-column:1/-1;font-size:13px;color:var(--mut);margin:2px 0 -2px}
+.ped .bt{flex:none;min-width:92px;min-height:44px;border-radius:12px;border:2px solid var(--green);background:var(--card);color:var(--green);font-size:15px;font-weight:700;cursor:pointer}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cgrid .chip{min-height:52px;font-size:14px;line-height:1.15;padding:4px 10px;overflow-wrap:anywhere}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.duo .lq{margin-top:16px}.vh{font-size:17px;font-weight:700;margin:22px 0 4px}
 .xg{min-height:40px;padding:8px 14px!important;font-size:14px!important;font-weight:700;border:1.5px solid var(--green)!important;border-radius:10px!important;background:var(--card)}.acoesTopo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}.bigA{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.bigA span{font-size:24px;line-height:1}.bigA b{font-weight:700}.bigA.prim{background:#2a5cad;border-color:#2a5cad;color:#fff}
 .maisNum{margin-top:12px}.maisNum>summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;padding:10px 4px;list-style:none}.maisNum>summary::-webkit-details-marker{display:none}.frasePainel{font-size:13px;color:var(--mut);margin:2px 2px 12px;line-height:1.4}
@@ -145,7 +153,7 @@ input,select{width:100%;font-size:15px;font-family:inherit;border:1px solid var(
 input:focus,select:focus{outline:none;border-color:var(--blue)}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
 .tbtn{padding:12px;border-radius:11px;border:2px solid var(--line);background:var(--card);color:var(--txt);text-align:center;font-size:14px;font-weight:500;cursor:pointer}
-.tbtn.on{border-color:var(--blue);background:var(--infobg);color:var(--ink);font-weight:700}
+.types.tres{grid-template-columns:repeat(3,1fr)}.types.tres .tbtn{padding:11px 2px;min-height:46px}.tbtn.on{border-color:var(--blue);background:var(--infobg);color:var(--ink);font-weight:700}
 .toggle{display:flex;gap:6px}.toggle .o{flex:1;text-align:center;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer}
 .toggle .o.on{background:var(--infobg);color:var(--blue);border-color:var(--blue);font-weight:500}
 .req::after{content:" *";color:var(--red)}
@@ -714,6 +722,29 @@ let simMat='%',simRev='%',simMatModo='margem',navHist=[],notaItens=[],compraModo
 let vendaItens=[],vendaModo='item',vendaHead={cp:'',canal:'Pix',taxa:15,recDias:28,conta:'',data:''},relGran='mes',vendaDe='estoque';
 let relSer={din_in:true,din_out:true,est_in:false,est_out:false,col_in:false,col_out:false},relJogo='',relCol='',relPess='',relCat='',relExtrato=false;
 let consOrd='emissao',consGrupoFech={},_gKeys=[],ctAgrupo='mes',ctPess='',ctExp={},_ctKeys=[],relFOpen=false,relDet=false,consVer='notas';
+/* [12/12] ORDEM e VISÃO lembradas no aparelho (pedido dele: "organizado por alguma ordem que tenha lógica visível") */
+const ORDENS=[['emissao','Data (mais nova primeiro)'],['lanc','Último lançado'],['jogo','Jogo'],['pessoa','Fornecedor / cliente'],['conta','Conta']];
+function guardado(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function guarda(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function ordGuardada(){const v=guardado('tcg_consOrd');return ORDENS.some(o=>o[0]===v)?v:'emissao';}
+function verGuardada(){return guardado('tcg_consVer')==='itens'?'itens':'notas';}
+function consOrdSet(v){consOrd=v;guarda('tcg_consOrd',v);consGrupoFech={};render();}
+function consVerSet(v){consVer=v;guarda('tcg_consVer',v);render();}
+consOrd=ordGuardada();consVer=verGuardada();
+/* a hora do lançamento está dentro do id (novoId = letra + Date.now em base 36 + sorteio): não precisa de campo novo. Id antigo/de planilha = 0 e desempata pela posição. */
+function nascDe(m){const r=/^[a-z]([0-9a-z]{8})[0-9a-z]{0,5}$/.exec(String((m&&m.id)||''));const t=r?parseInt(r[1],36):0;return (t>15e11&&t<41e11)?t:0;}
+/* "Lançado: X. Ver" e o destaque do item recém-salvo */
+let _ultLanc=null,_destaca=null,_destacaT=null;
+function destacado(ids){return !!(_destaca&&performance.now()<_destaca.ate&&ids.some(i=>_destaca.ids.includes(i)));}
+function destaca(ids){clearTimeout(_destacaT);_destaca={ids,ate:performance.now()+3000};_destacaT=setTimeout(()=>{_destaca=null;document.querySelectorAll('.destaque').forEach(e=>e.classList.remove('destaque'));},3000);}
+function mostraNaLista(ids){const m=movs.find(x=>ids.includes(x.id));if(!m||papelAtual()==='lancamento')return;
+  consF=(m.origem==='TROCA'||m.trocaId)?'tudo':(['COMPRA','VENDA','DESPESA'].includes(m.tipo)?m.tipo:'tudo');
+  consMenu=false;consQ='';consSoId='';consTit='';consJogo='';consCol='';consPess='';consConta='';consCat='';consGrupoFech={};expandId=null;
+  const d=m.data||'';if((perDe&&d<perDe)||(perAte&&d>perAte)){perSel='tudo';perDe='';perAte='';}
+  destaca(ids);render();
+  setTimeout(()=>{const el=document.querySelector('#view [data-ids~="'+ids[0]+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});},60);}
+function verLancado(){if(!_ultLanc)return;const ids=_ultLanc.ids;go('consultar');mostraNaLista(ids);}
+function lancou(m){_ultLanc={ids:[m.id],rot:[m.colecao&&m.colecao!=='(diversos)'?m.colecao:'',m.cat||'item',fmt(+m.valor||0)].filter(Boolean).join(' · ')};destaca(_ultLanc.ids);}
 let _preSel=null,vendaJogoF='',vvOrig='avulso',selMode=false,selIds={},ctJogo='',relChart=false;
 let relDimAll='colecao',extConta='',extOrdem='desc',cadTab='',ctFOpen=false,consFOpen=false,consCol='',consPess='',consConta='',consCat='',ctCat='',relCompView='lista',relTLView='lista',_perEmprestado=null;
 function perRotTxt(){return perSel==='custom'?((perDe?perDe.split('-').reverse().join('/'):'…')+' → '+(perAte?perAte.split('-').reverse().join('/'):'hoje')):((PERS.find(p=>p[0]===perSel)||['','Tudo'])[1]);}
@@ -792,7 +823,7 @@ function causasJunta(ids){
     if(g&&g.membros.some(m=>!dentro.has(m.id))&&lotes.indexOf(g)<0)lotes.push(g);});
   lotes.forEach(g=>{const fora=g.membros.filter(m=>!dentro.has(m.id)).length;
     causas.push('"'+rotG(g)+'" faz parte de um lote dividido em '+g.membros.length+' pedaços, e '+fora+(fora>1?' ficariam':' ficaria')+' de fora da seleção (o pagamento é do lote inteiro)');});
-  if(lotes.length)conselhos.push('Selecione o lote inteiro (todos os pedaços). No Fluxo de caixa o lote já vai inteiro.');
+  if(lotes.length)conselhos.push('Selecione o lote inteiro (todos os pedaços). Em Pagar e receber o lote já vai inteiro.');
   const plano=x=>(x.pgTipo==='Parcelado'&&+x.nParc>0)?x.nParc+'× a partir de '+(vencBase(x)?vencBase(x).split('-').reverse().join('/'):'data desconhecida'):'à vista',planos=[...new Set(envolvidos.map(plano))];
   if(planos.length>1){causas.push('planos de pagamento diferentes ('+planos.join(' · ')+')');
     conselhos.push('Se as compras têm mesmo planos diferentes, elas não são a mesma nota: deixe separadas. Se um dos planos foi digitado errado, corrija a compra (✏️ editar) e junte de novo.');}
@@ -804,7 +835,7 @@ function causasJunta(ids){
   if(new Set(gsEnv.map(pagasDe)).size>1){
     const rs=rotsG(gsEnv);
     causas.push('parcelas pagas diferentes ('+gsEnv.map((g,i)=>{const p=pagasDe(g);return '"'+rs[i]+'" '+(p?(p.indexOf(',')>=0?'tem pagas as parcelas ':'tem paga a parcela ')+p:'não tem parcela paga');}).join(' · ')+')');
-    conselhos.push('Junte só compras no mesmo pé de pagamento (as mesmas parcelas pagas, ou nenhuma). Se uma parcela foi marcada como paga por engano, desmarque em Fluxo de caixa › Pagas (período em "tudo").');}
+    conselhos.push('Junte só compras no mesmo pé de pagamento (as mesmas parcelas pagas, ou nenhuma). Se uma parcela foi marcada como paga por engano, desmarque em Pagar e receber › Pagas (período em "tudo").');}
   return {causas,conselhos};}
 function textoJuntaBarrada(d,ids){let c={causas:[],conselhos:[]};try{c=causasJunta(ids);}catch(e){}   /* explicar é enfeite: se quebrar, o aviso sai só com os números */
   const MAX=6,L=d.difs;
@@ -880,11 +911,14 @@ function juntarNotaCore(ids){
   if(notasSel.length===0){
     if(soltas.length<2){alert('Marque pelo menos 2 compras pra juntar numa nota.');return false;}
     if(!juntaOk(ids))return false;
-    const num=(prompt('Nº da nota (opcional):')||'').trim();aplica(novoId('n'),num,soltas[0],soltas);return true;}
+    const resp=prompt('Nº da nota (opcional):');if(resp===null)return false;   /* [12/12 QA] Cancelar no número é cancelar: antes juntava mesmo assim */
+    const num=(resp||'').trim();aplica(novoId('n'),num,soltas[0],soltas);return true;}
   if(notasSel.length===1){
     if(!soltas.length){alert('Isso já é uma nota só. Marque também as compras soltas que devem entrar nela.');return false;}
     const nid=R.nid,h=R.h;
     if(!juntaOk(ids))return false;
+    const jaTem=movs.filter(m=>m.notaId===nid).length;   /* [12/12 revisor] o outro aparelho pode ter posto um dos marcados numa nota: a pessoa vê em QUAL nota vai entrar antes */
+    if(!confirm('Colocar '+soltas.length+' compra(s) na nota que já existe?\n\n'+(h.contraparte||'sem fornecedor')+' · '+String(h.data||'').split('-').reverse().join('/')+' · '+jaTem+' item(ns) nela'+(h.notaNum?' · nº '+h.notaNum:'')+'.'))return false;
     aplica(nid,h.notaNum||'',h,soltas);diarioReg('juntou em nota',soltas.length+' itens');return true;}
   const tots=R.tots;
   if(!juntaOk(ids))return false;
@@ -896,7 +930,49 @@ function juntarNotaCore(ids){
      sem rede/parcial fica em _movesPendentes e é retomado no próximo commit da nuvem */
   notasSel.filter(x=>x!==nid).forEach(x=>{moverFotosDe(x,nid,function(n,total){if(n!==null&&n===total)marcaExcluido('nota:'+x);else{_movesPendentes.push({origem:x,destino:nid,tumulo:'nota:'+x});gravaMovesPend();toast('⚠ o comprovante da nota antiga ainda não mudou de lugar (sem internet?) — ficou anotado: eu tento de novo quando a nuvem responder ou na próxima abertura do app');}});});
   aplica(nid,h.notaNum||'',h,mover);diarioReg('juntou notas',mover.length+' itens');return true;}
-function juntarNota(){if(juntarNotaCore(Object.keys(selIds))){selMode=false;selIds={};}render();}
+function juntarNota(){const ids=Object.keys(selIds);if(juntarNotaCore(ids)){selMode=false;selIds={};destaca(ids);}render();}
+/* [12/12 — 03.1] SELECIONAR VÁRIOS (pedido dele: "segurasse no celular a entrada... apareciam as opções no topo"). Botão visível + toque longo; a barra fica fixa no topo. */
+let _selVis=new Set();
+function selEntra(ids){selMode=true;selIds={};(ids||[]).forEach(i=>selIds[i]=1);render();}
+function selSai(){selMode=false;selIds={};render();}
+function togIds(s){const ids=String(s).split(' '),todos=ids.every(i=>selIds[i]);ids.forEach(i=>{if(todos)delete selIds[i];else selIds[i]=1;});render();}
+/* marcado que saiu da tela (busca) não pode sofrer ação: sai da seleção */
+function podaSel(){let n=0;if(selMode)Object.keys(selIds).forEach(i=>{if(!_selVis.has(i)){delete selIds[i];n++;}});return n;}
+function selMarcadas(){return movs.filter(m=>m.tipo==='COMPRA'&&selIds[m.id]);}
+/* soltas CRIADAS hoje (pela hora do lançamento, não pela data da compra) */
+function soltasDeHoje(){const h=hojeISO();return movs.filter(m=>m.tipo==='COMPRA'&&!m.notaId&&!m.origem&&!m.loteOrigem&&!m.origemId&&!m.trocaId&&nascDe(m)>0&&isoLocal(new Date(nascDe(m)))===h);}
+function selHoje(){soltasDeHoje().forEach(m=>{if(_selVis.has(m.id))selIds[m.id]=1;});render();}
+function faixaHojeHTML(){const L=soltasDeHoje();if(L.length<2)return '';const vistas=String(guardado('tcg_faixaHoje')||'').split(',');
+  if(L.filter(m=>!vistas.includes(m.id)).length<2)return '';
+  return `<div class="faixaHoje"><b>${L.length} compras soltas lançadas hoje</b><div><button type="button" class="prim" onclick="selEntra(soltasDeHoje().map(m=>m.id))">Juntar em nota</button><button type="button" onclick="faixaDepois()">Agora não</button></div></div>`;}
+function faixaDepois(){guarda('tcg_faixaHoje',soltasDeHoje().map(m=>m.id).join(','));render();}
+function selTopoHTML(){const L=selMarcadas();let R=null;try{R=resolveJunta(L.map(m=>m.id));}catch(e){}
+  const ns=R?R.notasSel.length:0,so=R?R.soltas.length:0,pode=ns>=2||(ns===1&&so>=1)||(ns===0&&so>=2);
+  const falta=pode?'':(ns===1||so===1)?'marque mais 1':'marque 2';
+  const ped=L.filter(m=>sitDe(m)==='Pedido').length,emNota=L.filter(m=>m.notaId).length,hoje=soltasDeHoje().some(m=>_selVis.has(m.id));
+  return `<div id="selTopo" role="toolbar" aria-label="Compras marcadas"><div class="l1"><button type="button" onclick="selSai()">Sair</button><b aria-live="polite">${L.length} marcada${L.length===1?'':'s'}</b>${hoje?'<button type="button" onclick="selHoje()">Marcar as de hoje</button>':'<span></span>'}</div><div class="l2"><button type="button" class="prim" ${pode?'':'disabled'} onclick="juntarNota()">Juntar em nota${falta?` <small>(${falta})</small>`:''}</button>${ped?'<button type="button" onclick="selChegou()">Marcar que chegou</button>':''}${emNota&&consVer==='itens'?'<button type="button" onclick="selTirar()">Tirar da nota</button>':''}</div></div>`;}
+/* uma confirmação para o lote; só mexe no que ainda está a caminho (mesma regra da chegada da nota) */
+function selChegou(){const its=selMarcadas().filter(m=>sitDe(m)==='Pedido');if(!its.length)return;
+  if(!confirm('Confirmar que chegou?\n\n'+resumoDaNota(its)+' '+(its.length===1?'entra':'entram')+' no estoque hoje.'))return;
+  const voltas=its.map(x=>({id:x.id,antes:retratoChegada(x)}));its.forEach(m=>aplicaChegada(m));
+  save();diarioReg('marcou pedido chegado',nItens(its.length));selMode=false;selIds={};toast('Chegou — '+nItens(its.length)+' no estoque ✓');render();ofereceDesfazer(voltas,nItens(its.length));}
+function selTirar(){const its=selMarcadas().filter(m=>m.notaId);if(!its.length)return;
+  if(its.length===1){if(!confirm('Tirar este produto da nota? Ele vira compra solta, com o mesmo valor.'))return;const id=its[0].id;selMode=false;selIds={};render();separarDaNota(id);return;}
+  if(its.some(m=>movs.filter(x=>x.notaId===m.notaId).every(x=>selIds[x.id]))){alert('Você marcou uma nota inteira. Para desfazer a nota: abra ela na visão "por nota" e toque "desfazer nota".');return;}
+  if(!confirm('Tirar '+its.length+' produtos da nota? Cada um vira compra solta, com o mesmo valor.'))return;
+  selMode=false;selIds={};its.map(m=>m.id).forEach(separarDaNotaFaz);toast(nItens(its.length)+' fora da nota ✓');}
+/* toque longo: 500 ms parado; mexeu mais de 10 px, rolou, cancelou ou veio o 2º dedo = não é seleção. O clique que vem depois é engolido (captura). */
+(function(){let t=null,x=0,y=0,engole=0;
+  const para=()=>{if(t!==null){clearTimeout(t);t=null;}};
+  const alvo=e=>e.target&&e.target.closest?e.target.closest('#view [data-sel]'):null;
+  document.addEventListener('pointerdown',e=>{para();engole=0;if(e.isPrimary===false||e.button>0||selMode)return;const el=alvo(e);if(!el||e.target.closest('button,a,input,select,.lnk'))return;
+    x=e.clientX;y=e.clientY;const ids=el.getAttribute('data-sel').split(' ');t=setTimeout(()=>{t=null;engole=performance.now()+1500;selEntra(ids);},500);},true);
+  document.addEventListener('pointermove',e=>{if(t!==null&&Math.hypot(e.clientX-x,e.clientY-y)>10)para();},true);
+  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{para();if(engole)engole=performance.now()+400;},true));
+  document.addEventListener('scroll',para,true);
+  document.addEventListener('click',e=>{if(engole&&performance.now()<engole){e.preventDefault();e.stopPropagation();}engole=0;},true);
+  document.addEventListener('contextmenu',e=>{if(alvo(e))e.preventDefault();},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selMode&&!document.getElementById('chegDlg'))selSai();});})();
 /* no Fluxo de caixa cada linha é uma COMPRA (o lote dividido aparece uma vez, no nome do dono): juntar leva o lote inteiro. Antes só o dono ia e os pedaços ficavam pra
    trás — o pagamento (que é do lote) seguia com o dono e o dinheiro mexia (revisão de 21/09/2026: 846 de 930 pares da base real com parcelas confirmadas). */
 function idsComLote(ids){const gs=gruposParcelados(),saida=new Set(ids);
@@ -1824,8 +1900,8 @@ function provaReal(){
       let corpo;
       if(contadas.indexOf(k)>=0){
         /* onde ela de fato conta: a curva e a lista de pagas sempre; o saldo de uma conta só se quem pagou está cadastrada e o pagamento é depois da data-base dela */
-        const onde=['Fluxo de caixa › pagas',marcaEntraNoSaldo(m,k,g.marcas[k])?'saldos':'','gráfico de dinheiro'].filter(Boolean);
-        corpo='Está marcada a parcela '+k+', mas a compra tem só '+nP+'× — sobra de uma edição. Essa parcela já está contada ('+(onde.length>1?onde.slice(0,-1).join(', ')+' e '+onde[onde.length-1]:onde[0])+'). Se ela foi paga de verdade, acerte o nº de parcelas da compra: o botão abaixo abre o lançamento. Só desmarque a parcela se esse pagamento nunca aconteceu (Fluxo de caixa › pagas, com o período em "tudo").';}
+        const onde=['Pagar e receber › pagas',marcaEntraNoSaldo(m,k,g.marcas[k])?'saldos':'','gráfico de dinheiro'].filter(Boolean);
+        corpo='Está marcada a parcela '+k+', mas a compra tem só '+nP+'× — sobra de uma edição. Essa parcela já está contada ('+(onde.length>1?onde.slice(0,-1).join(', ')+' e '+onde[onde.length-1]:onde[0])+'). Se ela foi paga de verdade, acerte o nº de parcelas da compra: o botão abaixo abre o lançamento. Só desmarque a parcela se esse pagamento nunca aconteceu (Pagar e receber › pagas, com o período em "tudo").';}
       else corpo='Está marcada a parcela '+k+', mas a compra tem só '+nP+'× — sobra de uma edição. Essa marca não entra nas contas (data inválida ou número fora do padrão).';
       add('amarelo','Parcela paga a mais do que o plano da compra: '+rotDe(m),corpo,'abrir o lançamento',`fecharModal();abrir('${m.id}')`);});});
   movs.filter(m=>m.pgParcelas&&!emGrupo9.has(m.id)).forEach(m=>{const nP=+m.nParc||0;
@@ -1856,9 +1932,9 @@ function provaReal(){
       const iso9=vencParcelaISO(g.dono,+k),efet=p=>alem9?efetAlem(p):dataDaMarca(p,iso9),cts=[...new Set(msC.map(p=>(p&&typeof p==='object'&&p.conta)?p.conta:g.conta))],dts=[...new Set(msC.map(efet))];   /* a data que o dinheiro USA (dentro do plano, sem data legível = o vencimento; além dele, a da marca), não a crua */
       if(!difV&&cts.length<2&&dts.length<2)return;   /* iguais em tudo = o mesmo pagamento duplicado pelo fracionamento antigo: nada a dizer */
       const escolhida=g.marcas[k],cE=(escolhida&&typeof escolhida==='object'&&escolhida.conta)?escolhida.conta:g.conta,contada9=conta1(escolhida);   /* a que a união escolheu entra no dinheiro? */
-      const saida9=alem9?'como a parcela está além do plano, acerte o nº de parcelas da compra (o botão abaixo abre o lançamento) ou, só se esse pagamento nunca aconteceu, desmarque a parcela em Fluxo de caixa › Pagas (período em "tudo").'
-        :(difV?'desmarque a parcela em Fluxo de caixa › Pagas (período em "tudo"). Se ela já venceu, passa a contar como paga por inteiro no vencimento; se ainda não venceu, volta pra "a pagar" e você marca de novo com o valor certo.'
-          :'desmarque a parcela em Fluxo de caixa › Pagas (período em "tudo") — se ela já venceu, passa a contar como paga por inteiro no vencimento, na conta da compra.');
+      const saida9=alem9?'como a parcela está além do plano, acerte o nº de parcelas da compra (o botão abaixo abre o lançamento) ou, só se esse pagamento nunca aconteceu, desmarque a parcela em Pagar e receber › Pagas (período em "tudo").'
+        :(difV?'desmarque a parcela em Pagar e receber › Pagas (período em "tudo"). Se ela já venceu, passa a contar como paga por inteiro no vencimento; se ainda não venceu, volta pra "a pagar" e você marca de novo com o valor certo.'
+          :'desmarque a parcela em Pagar e receber › Pagas (período em "tudo") — se ela já venceu, passa a contar como paga por inteiro no vencimento, na conta da compra.');
       const corpo=difV
         ?'A parcela '+k+' desta compra aparece paga em '+ms.length+' pedaços, com valores diferentes ('+vs.map(v=>fmt(v)).join(' e ')+').'+(contada9?' O app conta só a maior ('+fmt(Math.max(...vs))+').':' O app não conta nenhuma delas: além do plano só entra no dinheiro a marca com data válida, e a de maior valor não tem.')+' Se elas eram partes do MESMO pagamento, o certo é a soma ('+fmt(vs.reduce((a,v)=>a+v,0))+'): '+saida9
         :'A parcela '+k+' desta compra aparece paga em '+msC.length+' pedaços com o mesmo valor, mas com '+(cts.length>1?'contas diferentes ('+cts.map(c=>c||'sem conta').join(' e ')+')':'')+(cts.length>1&&dts.length>1?' e ':'')+(dts.length>1?'datas diferentes ('+dts.map(d=>d?d.split('-').reverse().join('/'):'sem data').join(' e ')+')':'')+'.'+(contada9?' O app conta um pagamento só: '+fmt(pgValor(escolhida,g.vP))+(cE?', da conta "'+cE+'"':'')+(escolhida&&efet(escolhida)?', em '+efet(escolhida).split('-').reverse().join('/'):'')+'.':' O app não conta nenhum: além do plano só entra no dinheiro a marca com data válida, e a que vale aqui não tem.')+' Se o certo é outro, '+saida9;
@@ -1912,7 +1988,7 @@ function togCt(k){ctExp[k]=!ctExp[k];render();}
 function togTodosCt(){if(Object.keys(ctExp).length)ctExp={};else _ctKeys.forEach(k=>ctExp[k]=true);render();}
 let vendaUn='un',consUn='un',trocaUn='un';
 let trocaDei=[],trocaRecebi=[],trocaDin=0,deiModo='estoque';
-const CATB={'ETB':9,'Booster Box':36,'Box da Coleção':10,'Mini BB':6,'Quad':4,'Triple':3,'Sleeved':1,'Blister':1,'Case':0,'Single/Carta':0,'Outro':0};
+const CATB={'Booster':1,'Duplo':2,'ETB':9,'Booster Box':36,'Box da Coleção':10,'Mini BB':6,'Quad':4,'Triple':3,'Sleeved':1,'Blister':1,'Case':0,'Single/Carta':0,'Outro':0};
 limpaEstado();   /* dado guardado antes desta regra (ou vindo de fora) sai limpo ANTES de as listas derivarem dos lancamentos */
 movs.forEach(m=>{if(m.cat&&!cats.includes(m.cat))cats.push(m.cat);if(m.colecao&&!cols.includes(m.colecao))cols.push(m.colecao);if(m.contraparte&&!pess.includes(m.contraparte))pess.push(m.contraparte);});
 if(!colsJ){colsJ={};jogos.forEach(j=>colsJ[j]=[]);movs.forEach(m=>{const j=m.jogo||'Pokémon';if(!colsJ[j])colsJ[j]=[];if(m.colecao&&!colsJ[j].includes(m.colecao))colsJ[j].push(m.colecao);});if(!colsJ['Pokémon'])colsJ['Pokémon']=[];cols.forEach(c=>{if(!colsJ['Pokémon'].includes(c))colsJ['Pokémon'].push(c);});salvarColsJ();}
@@ -2437,7 +2513,7 @@ function somaLiqVendas(lista){const naLista=new Set(lista);let s=0;for(const m o
        PARCELAS ("vencida sem marca = paga no vencimento") valesse também para despesa — e não vale: parcela de compra tem
        débito automático/boleto agendado, despesa a pagar é justamente a que ele ainda não pagou. Quem paga muda a situação
        para "Pago", e aí debita na data do PAGAMENTO, não na da emissão. É a regra do `saldoFisicoConta`, e por ele do card
-       "💼 Nas contas (físico hoje)" do Painel, do "Saldo por conta" do Fluxo de caixa e da projeção.
+       "💼 Nas contas (físico hoje)" do Painel, do "Saldo por conta" de Pagar e receber e da projeção.
 
      emissaoDaDespesa  → REGIME DE COMPETÊNCIA: conta na data em que a despesa foi LANÇADA. "A pagar" com data FUTURA fica
        fora (ainda não é fato do período); vencida entra, mesmo sem ter sido paga. É a regra do Lucro (`motor`), do card
@@ -2535,7 +2611,7 @@ const pgValor=(x,fallback)=>(x&&typeof x==='object'&&x.v!=null&&x.v!==''&&isFini
    o pagamento sumia em silêncio); o Diagnóstico segue avisando pra acertar o lançamento.
    Só vale marca com chave inteira CANÔNICA ("4", não "4.0" nem " 4 " — é a chave que o "desmarcar"
    apaga) e data ISO válida AAAA-MM-DD (sem data não dá pra posicionar no tempo; data torta
-   derrubaria a tela do Fluxo de caixa, e a parcela de fora do plano sempre foi imune a isso).
+   derrubaria a tela de Pagar e receber, e a parcela de fora do plano sempre foi imune a isso).
    Devolve [{k,p}] ordenado por k; k é inteiro > nP. */
 /* A CHAVE de uma marca de parcela é canônica? ("4" sim; "4.0", " 4", "0", "-1", "__proto__" e "12345678901234567890" não.)
    Uma função só, usada pelas telas de dinheiro (`parcelasAlemDoPlano`) E pelo Diagnóstico (9e e 9h) — até 21/09 eram DUAS regras: as
@@ -2807,8 +2883,11 @@ function snap(){let sy=0;try{sy=window.scrollY||window.pageYOffset||0;}catch(e){
    o balde chegava vazio no `guardaBaldeItem` e o aviso "N fotos descartadas" nao saia —
    justamente nas duas saidas mais usadas (tocar Consultar ou Painel). Remendo antigo
    convivendo com a regra nova nao e redundancia: o remendo executa primeiro e come o sinal. */
-function go(t){consSoId='';navHist.push(snap());if(navHist.length>40)navHist.shift();if(t!=='consultar')devolvePeriodo();if(t==='consultar')consMenu=false;if(t!=='lancar'){_preSel=null;_fotosPend=[];_lancarDirty=false;_pendVolta=null;}selMode=false;selIds={};tela=t;editId=null;render();}
-function irConsultar(){consSoId='';consTit='';navHist.push(snap());if(navHist.length>40)navHist.shift();devolvePeriodo();tela='consultar';consMenu=true;consF='tudo';consQ='';editId=null;render();}
+function go(t){if(t==='lancar'&&tela==='lancar'&&lancarTemRascunho()){mostraSalvar();return;}   /* [12/12 QA] "+ Lançar" com coisa digitada não apaga: leva ao Salvar */
+  consSoId='';_ultLanc=null;_famAberta='';navHist.push(snap());if(navHist.length>40)navHist.shift();if(t!=='consultar')devolvePeriodo();if(t==='consultar')consMenu=false;if(t!=='lancar'){_preSel=null;_fotosPend=[];_lancarDirty=false;_pendVolta=null;}selMode=false;selIds={};tela=t;editId=null;render();}
+function mostraSalvar(){const b=document.querySelector('.salvaFixo .btn')||document.querySelector('#view .card > .btn:not(.g)');
+  if(b&&b.scrollIntoView)b.scrollIntoView({block:'center'});toast('Falta salvar este lançamento. Nada foi apagado.',3000);}
+function irConsultar(){consSoId='';consTit='';_ultLanc=null;navHist.push(snap());if(navHist.length>40)navHist.shift();devolvePeriodo();tela='consultar';consMenu=true;consF='tudo';consQ='';editId=null;selMode=false;selIds={};render();}
 /* Busca por digitação da Consulta (Felype 2026-08-12). Dois cuidados que fazem a diferença
    entre funcionar e ser inutilizável no celular:
    1) render() recria a tela inteira — sem devolver o foco e a posição do cursor, o teclado
@@ -2821,14 +2900,14 @@ function buscaCons(el){
   consQ=v;consSoId='';expandId=null;
   clearTimeout(_buscaT);
   _buscaT=setTimeout(()=>{
-    render();
+    render();if(podaSel())render();
     const n=document.getElementById('consBusca');
     if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}
   },200);
 }
 /* [Felype 22/08 23h] entrar numa aba pelo menu volta à vista desenhada ("por nota" = a compra como o dono
    compra); irDetalhe() do Painel punha consVer='itens' e o valor ficava preso para sempre. */
-function verFiltro(f){consSoId='';consF=f;consMenu=false;consQ='';expandId=null;consVer='notas';render();}
+function verFiltro(f){consSoId='';consF=f;consMenu=false;consQ='';expandId=null;selMode=false;selIds={};consVer=verGuardada();render();}
 /* [Felype 22/08 23h] "salvei e agora estou numa página nada a ver; o voltar volta pro salvamento". Depois de
    salvar uma correção (ou um gesto iniciado numa linha — vender/guardar/coleção), voltar para ONDE a pessoa
    estava: o snapshot que abrir()/verMov()/venderDe() empurraram — aba, filtros, item aberto e rolagem.
@@ -2842,7 +2921,7 @@ function voltarDaEdicao(){_lancarDirty=false;_fotosPend=[];
   const s=navHist.length?navHist[navHist.length-1]:null;
   if(s&&s.tela&&s.tela!=='lancar')voltar();else go('consultar');
   if(pv){try{abrirPendencias(pv);}catch(e){}}}
-function voltar(){const s=navHist.pop();if(!s)return;_pendVolta=null;consSoId='';
+function voltar(){const s=navHist.pop();if(!s)return;_pendVolta=null;consSoId='';selMode=false;selIds={};
   /* [R1 2026-08-17, achado da revisão] sair do Lançar pelo "‹ voltar" não passa por go(), então
      não limpava o rascunho — e, PIOR (bug pré-existente que o R1 revelou), não limpava as
      FOTOS pendentes: fotos escolhidas num lançamento abandonado grudavam no próximo salvo. */
@@ -2892,7 +2971,7 @@ const FONTES=[
 const TONS=[{id:'padrao',rot:'Padrão do app',bg:''},{id:'quente',rot:'Quente (creme)',bg:'#F8F4EC'},{id:'frio',rot:'Frio (azulado)',bg:'#EEF3FA'},{id:'tema',rot:'Cor do jogo em foco',bg:'tema'}];
 const TEMA_MODOS=[['auto','Automático (segue o filtro de jogo)'],['fixo','Sempre o mesmo tema'],['tela','Muda a cada tela'],['tempo','Muda com o tempo']];
 const TEMA_MINS=[15,30,60,180,720];
-const TELAS_ROT={painel:'Painel',consultar:'Consultar',contas:'Fluxo de caixa',estoque:'Fluxo de estoque',relatorios:'Relatório',lancar:'Lançar',simular:'Simular'};
+const TELAS_ROT={painel:'Painel',consultar:'Consultar',contas:'Pagar e receber',estoque:'Estoque',relatorios:'Relatório',lancar:'Lançar',simular:'Simular'};
 /* JOGO NOVO DE FÁBRICA (Lorcana, Naruto, Magic...): acrescente UMA entrada neste catálogo — rot, sub, letra, cores (ink, inkEsc, ac, bg1, bg2), casa (pedaços do nome que o filtro de jogo usa; palavras inteiras e específicas — "dragon ball", nunca só "dragon" —, senão outro jogo com o mesmo começo é tomado por este),
    artes e padrao — e as imagens em temas/. Testada, listas, rota e filtro leem o catálogo (aparChaves/aparTemaDe/temaChave). Jogo criado PELA PESSOA mora em APAR.jogos (aparTemaUsuario). */
 /* topo = {h,r,t}: altura da imagem (px, numa testada de 170 px), distância da borda DIREITA e do TOPO (px; negativo = a imagem passa da borda); fundo = {py}: posição vertical em % */
@@ -3276,6 +3355,7 @@ function abrirAparencia(manter){if(manter!==true)_aparJogoSel='';_aparJogoVolta=
     ${sel('aparFonte','Fonte',FONTES.map(f=>[f.id,f.rot]),A.fonte,"aparSel('fonte',this.value)",'As fontes novas carregam da internet; sem internet o app usa a de sempre.')}
     ${sel('aparFonteEm','Aplicar a fonte em',[['valores','Só valores e títulos'],['app','O app inteiro']],A.fonteEm,"aparSel('fonteEm',this.value)",'Só valores e títulos mexe pouco no resto; o app inteiro troca todas as letras.')}
     ${sel('aparTom','Tom do fundo',TONS.map(t=>[t.id,t.rot]),A.tom,"aparSel('tom',this.value)",'A cor de trás dos cartões (no modo escuro o app mantém o escuro).')}
+    <div class="sec" style="margin-top:14px">Ordem das listas</div><div class="chips" id="ajOrdem">${ORDENS.map(([v,l])=>`<button type="button" class="chip${consOrd===v?' on':''}" aria-pressed="${consOrd===v}" onclick="consOrdSet('${v}');aparRedesenha()">${l}</button>`).join('')}</div>
     <div class="acoes" style="margin-top:14px"><button class="btn g" onclick="aparReset()" title="Volta as escolhas ao padrão de fábrica deste aparelho (seus jogos e suas imagens continuam guardados)">↺ Restaurar o padrão</button><button class="btn g" onclick="fecharModal()">Fechar</button></div>${APAR_ARQ_INPUT}
   </div></div>`;
   document.body.insertAdjacentHTML('beforeend',h);}
@@ -3327,10 +3407,12 @@ function aparJogoExclui(id){const d=(APAR.jogos&&Object.prototype.hasOwnProperty
   const jogos=Object.assign({},APAR.jogos);delete jogos[id];
   APAR=aparNorm(Object.assign({},APAR,{jogos:jogos}));if(_aparJogoSel===id)_aparJogoSel='';
   aparSalva();fecharModal();aplicaAparencia();render();if(_aparJogoVolta==='apar')abrirAparencia(true);toast('Jogo excluído ✓');}
+/* a .wrap é uma camada abaixo do cabeçalho: a barra de seleção precisa morar no body para ficar por cima dele */
+function sobeBarraSel(){const v=document.querySelector('body > #selTopo');if(v)v.remove();const n=document.querySelector('#view #selTopo');if(n)document.body.appendChild(n);}
 function render(){guardaBaldeItem();guardaBaldePend();if(_telaLoginNoAr)return;agendaRascunho();aplicaAparencia();
   if(papelAtual()==='lancamento'){if(tela!=='lancar')tela='lancar';if(navHist.length)navHist=[];}
   try{const w=document.querySelector('.wrap');if(w)w.classList.remove('largo');}catch(e){}   /* [2ª leva 05/12, P3] só a tabela alarga a coluna; toda tela começa estreita */
-  const V={painel:vPainel,lancar:vLancar,consultar:vConsultar,simular:vSimular,relatorios:vRelatorios,contas:vContas,estoque:vEstoque};document.getElementById('view').innerHTML=(temaTopoHTML()||(tourBotaoHTML()?'<div class="ajudaSo">'+tourBotaoHTML()+'</div>':''))+(V[tela]||vPainel)();document.querySelectorAll('nav button,.htop').forEach(b=>b.classList.toggle('on',b.dataset.t===tela));const bv=document.getElementById('btnVoltar');if(bv)bv.style.display=navHist.length?'block':'none';if(tela==='simular')simCalc();}
+  const V={painel:vPainel,lancar:vLancar,consultar:vConsultar,simular:vSimular,relatorios:vRelatorios,contas:vContas,estoque:vEstoque};document.getElementById('view').innerHTML=(temaTopoHTML()||(tourBotaoHTML()?'<div class="ajudaSo">'+tourBotaoHTML()+'</div>':''))+(V[tela]||vPainel)();sobeBarraSel();document.querySelectorAll('nav button,.htop').forEach(b=>b.classList.toggle('on',b.dataset.t===tela));const bv=document.getElementById('btnVoltar');if(bv)bv.style.display=navHist.length?'block':'none';if(tela==='simular')simCalc();}
 
 /* [2ª leva 05/12, P5] ACHAR ITEM de qualquer tela: procura em todo o histórico de compras (mesma regra de texto da busca da Consultar:
    todas as palavras, sem acento, nos mesmos campos) e agrupa pela SITUAÇÃO de hoje — a pergunta da Laura é justamente "onde está isso?". */
@@ -3708,19 +3790,32 @@ function proxData(iso,freq,intD,i){const d=new Date(iso+'T00:00:00');if(freq==='
 
 /* ===== [12/12, versão limpa — 03.1] COMPRAR em perguntas curtas e botões. Os campos de sempre (f_cat, f_col, f_qtd, f_val, f_cp, f_conta, f_sit...) continuam no formulário,
    escondidos; os botões só escrevem neles e disparam o 'change' que o app já usa. Nenhum botão chama render() (apagaria o que foi digitado). ===== */
-const LIMPO_ICONE={'ETB':'🎁','Booster':'🃏','Booster Box':'📦','Box da Coleção':'🧰','Single/Carta':'🎴'},LIMPO_ROT={'Single/Carta':'Carta'};
+const LIMPO_ROT={'Single/Carta':'Carta'};
 function limpoUltimos(campo,filtro,n){const l=movs.filter(m=>m.tipo==='COMPRA'&&m[campo]&&(!filtro||filtro(m)));l.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));const out=[];l.forEach(m=>{if(out.length<n&&out.indexOf(m[campo])<0)out.push(m[campo]);});return out;}
-function limpoTopCats(n){const fixa=['ETB','Booster','Booster Box','Box da Coleção','Single/Carta'].filter(x=>cats.indexOf(x)>=0);if(fixa.length>=n)return fixa.slice(0,n);const c={};movs.forEach(m=>{if(m.tipo==='COMPRA'&&m.cat&&cats.indexOf(m.cat)>=0&&fixa.indexOf(m.cat)<0)c[m.cat]=(c[m.cat]||0)+1;});return fixa.concat(Object.keys(c).sort((a,b)=>c[b]-c[a])).slice(0,n);}
+/* [12/12 — 03.1] tipo de produto em 3 famílias com desenho (cobrem 98% das compras): Carta direto; Pacotes e Caixas abrem as variantes embaixo. Os nomes gravados não mudam. */
+const FAM={pacotes:['Booster','Sleeved','Duplo','Triple','Quad'],caixas:['Mini BB','ETB','Box da Coleção','Booster Box']};
+const FAM_ICO={'Mini BB':'<span class="ic">📦</span>','ETB':'<span class="ic">🎁</span>','Box da Coleção':'<span class="ic">🧰</span>','Booster Box':'<span class="ic">📦</span>'};
+let _famAberta='';
+function famTipo(c){return !c||c==='__add__'?'':c==='Single/Carta'?'carta':FAM.pacotes.includes(c)?'pacotes':FAM.caixas.includes(c)?'caixas':'mais';}
+function icoPac(n,luva){const w=n>3?11:13,passo=w+2,x0=(64-(n*passo-2))/2;const pk=x=>`<rect x="${x}" y="5" width="${w}" height="26" rx="2.5" fill="#d9466f" stroke="#8f1f47" stroke-width="1.2"/><rect x="${x}" y="5" width="${w}" height="6" rx="2" fill="#f4b740"/><circle cx="${x+w/2}" cy="20" r="${w/3.4}" fill="#fff"/>`;
+  return `<svg class="pacSvg" viewBox="0 0 64 36" width="56" height="32" aria-hidden="true">${Array.from({length:n},(_,i)=>pk(x0+i*passo)).join('')}${luva?'<rect x="'+(x0-4)+'" y="1" width="'+(w+8)+'" height="34" rx="4" fill="rgba(74,144,226,.22)" stroke="#2a5cad" stroke-width="2"/>':''}</svg>`;}
+function famHTML(v){const f=famTipo(v),ab=_famAberta;
+  const topo=(k,ic,rot)=>{const on=f===k;return `<button type="button" class="chip fam${on?' on':''}${ab===k?' aberta':''}" data-fam="${k}" aria-pressed="${on}"${k==='carta'?'':` aria-expanded="${ab===k}"`} onclick="LIMPO.fam('${k}')"><span class="ic">${ic}</span><span>${on&&k!=='carta'?rot+': '+_eH(v):rot}</span></button>`;};
+  const vari=(c,desenho,sub)=>`<button type="button" class="chip var${v===c?' on':''}" data-f="f_cat" data-v="${_eH(c)}" aria-pressed="${v===c}" onclick="LIMPO.tap(this)">${desenho}<span>${_eH(c)}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  const PAC={'Booster':icoPac(1),'Sleeved':icoPac(1,true),'Duplo':icoPac(2),'Triple':icoPac(3),'Quad':icoPac(4)};
+  return topo('carta','🎴','Carta')+topo('pacotes','🃏','Pacotes')+topo('caixas','📦','Caixas')
+    +(ab==='pacotes'?`<div class="famDica">do menor para o maior</div><div class="famSub tres" role="group" aria-label="Qual pacote">${FAM.pacotes.map(c=>vari(c,PAC[c],CATB[c]?CATB[c]+(CATB[c]>1?' boosters':' booster'):'')).join('')}</div>`:'')
+    +(ab==='caixas'?`<div class="famDica">do menor para o maior</div><div class="famSub duas" role="group" aria-label="Qual caixa">${FAM.caixas.map(c=>vari(c,FAM_ICO[c],CATB[c]+' boosters')).join('')}</div>`:'')
+    +`<button type="button" class="chip mais famMais${f==='mais'?' on':''}" aria-pressed="${f==='mais'}" onclick="LIMPO.abrir('f_cat','Qual é o produto?',0)">${f==='mais'?'Outro tipo: '+_eH(v):'Mais tipos…'}</button>`;}
 function limpoChip(f,v,rot,on){return `<button type="button" class="chip${on?' on':''}" data-f="${f}" data-v="${_eH(v)}" onclick="LIMPO.tap(this)">${_eH(rot||v)}</button>`;}
 function limpoMais(f,tit,busca){return `<button type="button" class="chip mais" onclick="LIMPO.abrir('${f}','${_eH(tit)}',${busca?1:0})">Outra…</button>`;}
 function compraLimpa(P){
-  const jPad=P.jPad,h=P.hojeC||{},cs=limpoTopCats(5),colsU=limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===jPad,3),cps=limpoUltimos('contraparte',null,3);
-  const catChips=cs.map(c=>`<button type="button" class="chip" data-f="f_cat" data-v="${_eH(c)}" onclick="LIMPO.tap(this)"><span class="ic">${LIMPO_ICONE[c]||'🏷️'}</span>${_eH(LIMPO_ROT[c]||c)}</button>`).join('')+`<button type="button" class="chip mais" onclick="LIMPO.abrir('f_cat','Qual é o produto?',0)"><span class="ic">🔎</span>Mais tipos…</button>`;
+  const jPad=P.jPad,h=P.hojeC||{},colsU=limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===jPad,3),cps=limpoUltimos('contraparte',null,3);
   const jogoLinha=jogos.length>1?`<div class="jogoLinha">Jogo: <b>${_eH(jPad)}</b> <button type="button" class="linkb" style="min-height:44px;min-width:56px;font-size:14px" onclick="LIMPO.abrir('f_jogo','Qual jogo?',0)">trocar</button></div>`:'';
   const botFotos=`<button class="btn g" id="btnFotosLanc" style="margin-top:10px" onclick="abrirFotosPend()">📷 fotos do lançamento<span id="fotosLancTxt">${_fotosPend.length?' ('+_fotosPend.length+')':''}</span></button>`;
   return `<div class="limpoOculto" style="display:none">${P.pJT}${P.pCol}${P.pCpConta}${P.pSit}</div>
     <div id="limpoCorpo">
-    <div class="lq">O que você comprou?</div><div class="tgrid" data-chips="f_cat">${catChips}</div>${P.pCod}
+    <div class="lq">O que você comprou?</div><div class="tgrid" data-chips="f_cat">${famHTML('')}</div>${P.pCod}
     <div class="lq">De qual coleção?</div><div class="cgrid" data-chips="f_col">${colsU.map(c=>limpoChip('f_col',c,c,h.colecao===c)).join('')}${limpoMais('f_col','Qual coleção?',1)}</div>
     <div class="duo"><div><div class="lq">Quantos?</div><div class="step"><button type="button" aria-label="menos um" onclick="LIMPO.q(-1)">−</button>${P.pQtd}<button type="button" aria-label="mais um" onclick="LIMPO.q(1)">+</button></div></div>
     <div><div class="lq">Quanto pagou? <span style="font-weight:400;font-size:12px;color:var(--mut)">total</span></div><div class="moeda"><span>R$</span>${P.pVal}</div></div></div>${P.pCalc}
@@ -3734,18 +3829,18 @@ function compraLimpa(P){
 }
 const LIMPO={
   tap(b){LIMPO.set(b.dataset.f,b.dataset.v);},
-  set(fid,v){const el=document.getElementById(fid);if(!el)return;if(![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));if(fid==='f_jogo')LIMPO.refazJogo(el.value);LIMPO.sync();LIMPO.fecha();},
+  set(fid,v){const el=document.getElementById(fid);if(!el)return;if(![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));if(fid==='f_cat'){_famAberta='';}if(fid==='f_jogo')LIMPO.refazJogo(el.value);LIMPO.sync();LIMPO.fecha();},
   refazJogo(v){const jl=document.querySelector('#limpoCorpo .jogoLinha b');if(jl)jl.textContent=v;const box=document.querySelector('#limpoCorpo [data-chips="f_col"]');if(!box)return;const cur=(document.getElementById('f_col')||{}).value||'';const colsU=limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===v,3);box.innerHTML=colsU.map(c=>limpoChip('f_col',c,c,cur===c)).join('')+limpoMais('f_col','Qual coleção?',1);},
-  sync(){document.querySelectorAll('#limpoCorpo [data-chips]').forEach(box=>{const f=box.dataset.chips,v=(document.getElementById(f)||{}).value||'';const bts=[...box.querySelectorAll('.chip[data-f]')];
+  fam(k){if(k==='carta'){LIMPO.set('f_cat','Single/Carta');return;}_famAberta=_famAberta===k?'':k;LIMPO.sync();},
+  sync(){document.querySelectorAll('#limpoCorpo [data-chips]').forEach(box=>{const f=box.dataset.chips,v=(document.getElementById(f)||{}).value||'';if(f==='f_cat'){box.innerHTML=famHTML(v);return;}const bts=[...box.querySelectorAll('.chip[data-f]')];
       if(v&&v!=='__add__'&&!bts.some(b=>b.dataset.v===v)){const n=document.createElement('button');n.type='button';n.className='chip';n.dataset.f=f;n.dataset.v=v;n.textContent=(LIMPO_ROT[v]||v);n.setAttribute('onclick','LIMPO.tap(this)');const ant=bts[bts.length-1];
-        if(f==='f_cat'){const ic=document.createElement('span');ic.className='ic';ic.textContent='🏷️';n.insertBefore(ic,n.firstChild);}
-        if(f==='f_cat'&&bts.length>=5)ant.replaceWith(n);else if(bts.length>=3&&f!=='f_conta')ant.replaceWith(n);else box.insertBefore(n,box.querySelector('.mais'));}
+        if(bts.length>=3&&f!=='f_conta')ant.replaceWith(n);else box.insertBefore(n,box.querySelector('.mais'));}
       box.querySelectorAll('.chip[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));});
     const s=document.getElementById('f_sit'),cg=document.getElementById('limpoCheg');if(s&&cg)cg.classList.toggle('on',s.value==='Pedido');},
   q(d){const e=document.getElementById('f_qtd');if(!e)return;e.value=Math.max(1,(+e.value||1)+d);e.dispatchEvent(new Event('input',{bubbles:true}));},
-  cheg(){const s=document.getElementById('f_sit');if(!s)return;s.value=(s.value==='Pedido')?'Em estoque':'Pedido';LIMPO.sync();},
+  cheg(){const s=document.getElementById('f_sit');if(!s)return;s.value=(s.value==='Pedido')?'Em estoque':'Pedido';s.dispatchEvent(new Event('change',{bubbles:true}));LIMPO.sync();},
   abrir(fid,tit,busca){LIMPO.fecha();const el=document.getElementById(fid);if(!el)return;
-    const itens=[...el.options].filter(o=>o.value&&o.value!=='__add__'&&!/^—/.test(o.textContent)).map(o=>({v:o.value,r:o.textContent.replace(' ⚠ fora da lista','')}));
+    const itens=[...el.options].filter(o=>o.value&&o.value!=='__add__'&&!/^—/.test(o.textContent)).map(o=>({v:o.value,r:o.textContent.replace(' ⚠ fora da lista','')})).filter(x=>fid!=='f_cat'||famTipo(x.v)==='mais');
     const sh=document.createElement('div');sh.id='limpoSheet';sh.setAttribute('onclick','if(event.target===this)LIMPO.fecha()');sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
     sh.innerHTML=`<div class="fol"><div class="lq" style="margin-top:0">${_eH(tit)}</div>${busca?'<input id="limpoBusca" placeholder="Digite parte do nome" autocomplete="off" oninput="LIMPO.filtra()" style="height:52px;font-size:17px;margin-bottom:6px">':''}<div id="limpoLista"></div>${fid==='f_jogo'?'':`<div class="it" style="color:var(--blue);font-weight:600" onclick="LIMPO.novo('${fid}')">＋ Adicionar novo…</div>`}${fid==='f_col'?`<div class="it" data-organizar="1" style="color:var(--blue);font-weight:600" onclick="LIMPO.fecha();abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')">✎ Organizar as coleções</div>`:''}<button type="button" class="chip" style="width:100%;margin-top:12px" onclick="LIMPO.fecha()">Fechar</button></div>`;
     sh._itens=itens;sh._fid=fid;document.body.appendChild(sh);LIMPO.filtra();const b=document.getElementById('limpoBusca');if(b)b.focus();},
@@ -3841,7 +3936,7 @@ function vLancar(){
       <button class="btn" data-tour="abrir-ok" style="margin-top:12px" onclick="const _ab=document.getElementById('ab_pick').value;if(!_ab){alert('Escolha na lista o que vai abrir (digite pra filtrar e toque no item).');}else abrirTransf(_ab)">🔓 abrir isso</button>`;
   } else campos='';
   const pode=(t==='COMPRA'||t==='VENDA'||t==='TROCA'||t==='DESPESA'||(t==='CONSUMO'&&motor().disp.length>0));const ehNota=(t==='COMPRA'&&compraModo==='nota'&&!editId);const ehVV=(t==='VENDA'&&vendaModo==='varios'&&!editId);
-  return `<div class="card"><div class="types" data-tour="lancar-tipos">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
+  return `${_ultLanc?`<div class="lancou"><span>✓ Lançado: <b>${_eH(_ultLanc.rot)}</b></span>${papelAtual()==='lancamento'?'':'<button type="button" onclick="verLancado()">Ver</button>'}</div>`:''}<div class="card"><div class="types tres" data-tour="lancar-tipos">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
     ${campos}${ehNota||ehVV||t==='ABRIR'||limpoCompra?'':`<label>Data <span style="color:var(--mut);font-size:10px">(já vem a de hoje)</span></label><input id="f_data" type="date" value="${e?.data||hoje}">`}
     ${(pode||ehNota||ehVV)&&!limpoCompra?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
     ${(editId&&e&&(e.notaId||e.vendaId||e.trocaId))?`<button class="btn g" style="margin-bottom:8px" onclick="abrirFotosGrupo('${e.notaId||e.vendaId||e.trocaId}','📷 Fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)')">📷 fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)</button>`:''}
@@ -3941,7 +4036,7 @@ function salvarNota(){
     const _idIt=novoId();
     movs.push({id:_idIt,tipo:'COMPRA',data,jogo:it.jogo,cat:it.cat,colecao:it.colecao,idioma:it.idioma,condicao:it.condicao||'',qtd:it.qtd,valor:custo,vUnit:Math.round((custo/(it.qtd||1))*100)/100,codigo:it.codigo||'',boosters:+it.boosters||0,valorProduto:it.valor,freteRateio:rF[i],taxaRateio:rT[i],situacao:sit,destino:sit==='Coleção'?'Coleção':'Vender',destIni:sit==='Coleção'?'Coleção':'Em estoque',contraparte:cp,conta:(notaHead.conta&&notaHead.conta!=='__add__')?notaHead.conta:'',pgTipo:notaHead.pg||'À vista',nParc:notaHead.pg==='Parcelado'?(+notaHead.nParc||1):0,venc1:notaHead.pg==='Parcelado'?(notaHead.venc1||data):'',notaNum:notaHead.num||'',taxa:0,notaId:nid,obs:((rF[i]+rT[i])>0?`nota · +${fmt(rF[i]+rT[i])} frete/taxa`:'nota')+(notaHead.obs?' · '+notaHead.obs:'')});aplicarFotosDoItem(it.fotos,_idIt);});
   aplicarFotosPend(nid);   /* [fotos D1] a foto de cima é da NOTA inteira (comprovante) — vai para o GRUPO, não para o 1º item (a queixa de 21/08) */
-  const n=notaItens.length;notaItens=[];notaHead={frete:0,taxa:0,cp:'',conta:'',sit:'Em estoque',data:'',num:'',pg:'À vista',nParc:3,venc1:'',obs:''};save();diarioReg('lançou nota de compra',n+(n===1?' item':' itens'));limpaRascunho();toast(`Nota salva — ${n} ${n===1?'item':'itens'} ✓`);compraModo='item';go('consultar');}
+  const n=notaItens.length;notaItens=[];notaHead={frete:0,taxa:0,cp:'',conta:'',sit:'Em estoque',data:'',num:'',pg:'À vista',nParc:3,venc1:'',obs:''};save();diarioReg('lançou nota de compra',n+(n===1?' item':' itens'));limpaRascunho();toast(`Nota salva — ${n} ${n===1?'item':'itens'} ✓`);compraModo='item';go('consultar');mostraNaLista(movs.filter(m=>m.notaId===nid).map(m=>m.id));}
 function vendaForm(){
   const itens=vendaItens.length?vendaItens.map((it,i)=>`<div class="item" style="justify-content:space-between;align-items:center;padding:9px 12px"><div><b>${it.origemId?'📦 ':''}${it.cat||'item'}</b>${it.colecao?' · '+it.colecao:''} <span style="color:var(--mut);font-size:11px">${it.jogo}</span>${it.origemId?' <span style="color:var(--blue);font-size:10px">↓ baixa do estoque</span>':''}<div class="meta">${fmt(it.valor)}${it.qtd>1?' · ×'+it.qtd+(it.un==='boo'?' boosters':''):''}</div></div><button class="x" onclick="removeItemVenda(${i})">remover</button></div>`).join(''):`<div class="empty" style="padding:12px">Nenhum item ainda — adicione abaixo.</div>`;
   const tot=vendaItens.reduce((s,it)=>s+(+it.valor||0),0),app=vendaHead.canal==='App';
@@ -4004,7 +4099,7 @@ function salvarVendaVarios(){
       else alert('⚠ "'+((it.colecao?it.colecao+' · ':'')+(it.cat||'item'))+'" não está mais disponível ('+(src?('situação: '+sitS):'item não existe mais')+') — esse item da venda entra SEM vínculo e sem baixar estoque. Depois dá pra corrigir abrindo a venda e tocando "🔗 de onde saiu?".');}
     movs.push(base);aplicarFotosDoItem(it.fotos,base.id);});   /* [fotos D2] cada carta da venda leva a SUA foto */
   aplicarFotosPend(vid);   /* [fotos D1] comprovante da VENDA inteira (grupo) */
-  const n=vendaItens.length;vendaItens=[];vendaHead={cp:'',canal:'Pix',taxa:15,recDias:28,conta:'',data:''};save();diarioReg('vendeu (vários)',n+(n===1?' item':' itens'));limpaRascunho();toast(`Venda salva — ${n} ${n===1?'item':'itens'} ✓`);vendaModo='item';go('consultar');}
+  const n=vendaItens.length;vendaItens=[];vendaHead={cp:'',canal:'Pix',taxa:15,recDias:28,conta:'',data:''};save();diarioReg('vendeu (vários)',n+(n===1?' item':' itens'));limpaRascunho();toast(`Venda salva — ${n} ${n===1?'item':'itens'} ✓`);vendaModo='item';go('consultar');mostraNaLista(movs.filter(m=>m.vendaId===vid).map(m=>m.id));}
 function trocaForm(){
   /* [Felype 21/08] "nao consigo trocar nada da colecao — so tenho opcao de trocar estoque".
      A lista usava so `disp` (Em estoque). Trocar carta da colecao e normal: agora as duas
@@ -4095,7 +4190,7 @@ function salvarTroca(){
   /* dinheiro dado na troca sai de uma conta de verdade: gravado no 1º recebido (din/dinConta)
      — o saldo e o extrato da conta passam a ver essa saída */
   if(ft1&&+trocaDin>0){ft1.din=Math.round(trocaDin*100)/100;ft1.dinConta=document.getElementById('t_dinconta')?.value||'';}
-  const n=trocaRecebi.length;trocaDei=[];trocaRecebi=[];trocaDin=0;save();diarioReg('registrou troca',n+(n===1?' carta recebida':' cartas recebidas'));limpaRascunho();toast(`Troca registrada — ${n} ${n===1?'carta':'cartas'} ✓`);go('consultar');}
+  const n=trocaRecebi.length;trocaDei=[];trocaRecebi=[];trocaDin=0;save();diarioReg('registrou troca',n+(n===1?' carta recebida':' cartas recebidas'));limpaRascunho();toast(`Troca registrada — ${n} ${n===1?'carta':'cartas'} ✓`);go('consultar');mostraNaLista(movs.filter(m=>m.trocaId===tid).map(m=>m.id));}
 function simParaTroca(){const v=simVals();trocaDei=[{desc:'material da simulação',custo:Math.round(v.custoMat*100)/100}];trocaDin=v.din||0;trocaRecebi=[{desc:'carta',valorMercado:v.V,colecao:'',sit:'Em estoque'}];deiModo='avulso';tipoSel='TROCA';go('lancar');toast('Troca pré-preenchida — ajuste e registre');}
 
 function vConsultar(){
@@ -4164,13 +4259,25 @@ function vConsultar(){
       return termos.every(t=>alvo.includes(semAcento(t)));
     });
   }
-  const cmpData=(a,b)=>(a.data||'')<(b.data||'')?1:-1;
-  if(consOrd==='jogo')ord.sort((a,b)=>((a.jogo||'Pokémon').localeCompare(b.jogo||'Pokémon'))||cmpData(a,b));
-  else if(consOrd==='pessoa')ord.sort((a,b)=>((a.contraparte||'—').localeCompare(b.contraparte||'—'))||cmpData(a,b));
-  else if(consOrd==='conta')ord.sort((a,b)=>((a.conta||'—').localeCompare(b.conta||'—'))||cmpData(a,b));
-  else ord.sort(cmpData);
-  const gKey=m=>consOrd==='jogo'?(m.jogo||'Pokémon'):consOrd==='pessoa'?(m.contraparte||'(sem cliente/fornecedor)'):consOrd==='conta'?(m.conta||'—'):((m.data||'').slice(0,7)||'—');
-  const gRot=k=>consOrd==='emissao'?(k==='—'?'sem data':rotuloPer(k,'mes')):k;
+  /* [12/12] LINHA DO TEMPO única: nota, compra avulsa e venda usam a mesma regra — data mais nova no topo; mesma data, o último lançado primeiro. */
+  const cmpData=(a,b)=>{const x=a.data||'',y=b.data||'';return x<y?1:x>y?-1:0;};
+  const posM=new Map();movs.forEach((m,i)=>posM.set(m,i));
+  const chaveOrd=(m,grupo)=>{const L=grupo||[m];return {m,n:Math.max(...L.map(nascDe)),p:Math.max(...L.map(x=>posM.has(x)?posM.get(x):-1))};};
+  const porGrupo=consOrd==='jogo'||consOrd==='pessoa'||consOrd==='conta';
+  const gKey=m=>consOrd==='jogo'?(m.jogo||'Pokémon'):consOrd==='pessoa'?(m.contraparte||'(sem cliente/fornecedor)'):consOrd==='conta'?(m.conta||'—'):consOrd==='lanc'?'lanc':((m.data||'').slice(0,7)||'—');
+  const gRot=k=>consOrd==='emissao'?(k==='—'?'sem data':rotuloPer(k,'mes')):consOrd==='lanc'?'Último lançado primeiro':k;
+  const cmpK=(a,b)=>{if(porGrupo){const g=gKey(a.m).localeCompare(gKey(b.m));if(g)return g;}
+    if(consOrd!=='lanc'){const d=cmpData(a.m,b.m);if(d)return d;}
+    return (b.n-a.n)||(b.p-a.p);};
+  ord=ord.map(m=>chaveOrd(m)).sort(cmpK).map(k=>k.m);
+  const podeSel=['COMPRA','PEDIDO','ESTOQUE','COLECAO','tudo'].includes(consF)&&ord.some(m=>m.tipo==='COMPRA');
+  if(!podeSel&&selMode){selMode=false;selIds={};}
+  _selVis=new Set(ord.filter(m=>m.tipo==='COMPRA').map(m=>m.id));
+  const clsItem=ids=>'item'+(destacado(ids)?' destaque':'')+(selMode&&ids.some(i=>selIds[i])?' marcada':'');
+  const dSel=ids=>podeSel?` data-sel="${ids.join(' ')}"`:'';
+  const cx=ids=>selMode?`<span class="selCx">${ids.every(i=>selIds[i])?'☑':'☐'}</span> `:'';
+  /* junta cartões de nota/lote/avulso numa fila só; ordenando por jogo, fornecedor ou conta, o nome do grupo aparece em cima */
+  const linhaDoTempo=L=>{let ult=null;return L.sort(cmpK).map(c=>{let cab='';if(porGrupo&&gKey(c.m)!==ult){ult=gKey(c.m);cab=`<div class="ordCab">${_eH(ult)}</div>`;}return cab+c.html;}).join('');};
   /* [Felype 22/08 23h] em "Todos" o cabeçalho do mês somava compra com venda numa cifra só (R$ 380,58
      = 100,79 + 179,00 + 100,79) — "parece que é tudo venda ou tudo compra". Agora guarda por tipo. */
   /* "comprado" pela conta do Painel (entraNoComprei) no cabeçalho do mês, no rodapé e na barra de Todos — só em Compras e Todos
@@ -4210,7 +4317,7 @@ function vConsultar(){
     if(consGrupoFech[gk])return head;
     const dataBR=m.data?m.data.split('-').reverse().join('/'):'—';
     if(m.tipo==='TRANSF'){const rotT=(m.contaDe||'fora do app')+' → '+(m.contaPara||'fora do app');
-      return head+`<div class="item" style="display:block" id="mv-${m.id}">
+      return head+`<div class="${clsItem([m.id])}" data-ids="${m.id}" style="display:block" id="mv-${m.id}">
         <div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="toggleExp('${m.id}')">
           <div style="flex:1"><div class="ttl"><b>${dataBR}</b>${m.obs?` · <span style="color:var(--amber);font-style:italic;font-weight:400">${m.obs}</span>`:''}</div>
           <div class="meta">↔ ${rotT} <span class="tag c">${m.contaDe&&m.contaPara?'transferência':m.contaDe?'retirada':'aporte'}</span> <span class="chev" style="color:var(--mut);font-size:13px">${expandId===m.id?'▾':'›'}</span></div></div>
@@ -4247,9 +4354,9 @@ function vConsultar(){
     const st=venda?null:m.tipo==='DESPESA'?['c',m.natureza==='material'?'🧰 material':'🧾 ordinária']:ST[sitDe(m)];
     const orig=(venda&&m.origemId&&!thumbReal(m.fotoThumb))?movs.find(z=>z.id===m.origemId):null;
     const th=thumbReal(m.fotoThumb)||(orig&&thumbReal(orig.fotoThumb))||'',thId=thumbReal(m.fotoThumb)?m.id:(orig?orig.id:m.id);
-    return head+`<div class="item" style="display:block" id="mv-${m.id}">
-      <div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="${selMode&&m.tipo==='COMPRA'?`togSel('${m.id}')`:`toggleExp('${m.id}')`}">
-        ${selMode&&m.tipo==='COMPRA'?`<div style="flex:none;align-self:center;font-size:19px;color:${selIds[m.id]?'var(--blue)':'var(--mut)'}">${selIds[m.id]?'☑':'☐'}</div>`:''}${th?`<img src="${th}" style="width:36px;height:36px;object-fit:cover;border-radius:7px;flex:none;align-self:center" onclick="event.stopPropagation();abrirFotos('${thId}')">`:''}<div style="flex:1">
+    return head+`<div class="${clsItem([m.id])}" data-ids="${m.id}" style="display:block" id="mv-${m.id}">
+      <div${m.tipo==='COMPRA'?dSel([m.id]):''} style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="${selMode&&m.tipo==='COMPRA'?`togSel('${m.id}')`:`toggleExp('${m.id}')`}">
+        ${selMode&&m.tipo==='COMPRA'?`<div style="flex:none;align-self:center;font-size:19px;color:${selIds[m.id]?'var(--blue)':'var(--mut)'}">${selIds[m.id]?'☑':'☐'}</div>`:''}${th?`<img src="${th}" style="width:36px;height:36px;object-fit:cover;border-radius:7px;flex:none;align-self:center"${selMode?'':` onclick="event.stopPropagation();abrirFotos('${thId}')"`}>`:''}<div style="flex:1">
           <div class="ttl"><b>${nomeLinha}</b>${m.notaId?' <span style="color:var(--blue);font-size:10px">🧾nota</span>':''}${multi?` <span style="color:var(--blue);font-size:10px;cursor:pointer" onclick="event.stopPropagation();verVenda('${m.vendaId}')">🧾venda ×${vdN[m.vendaId]}</span>`:''}${m.obs?` · <span style="color:var(--amber);font-style:italic;font-weight:400">${m.obs}</span>`:''}</div>
           <div class="meta">${consF==='tudo'?tipoChip:''}${[detLinha,dataBR,m.contraparte||'—'].filter(Boolean).join(' · ')}${pedacoTag} ${(st&&!consSituacao)?`<span class="tag ${st[0]}">${st[1]}</span>`:''}${vincCompra}${loteTag}${venda?(m.origemId?' <span class="tag v">🔗 vinculada</span>':m.semOrigem==='historico'?' <span class="tag" style="background:var(--card2);color:var(--mut)">📜 histórica</span>':' <span class="tag c">sem vínculo</span>'):''} <span class="chev" style="color:var(--mut);font-size:13px">${expandId===m.id?'▾':'›'}</span></div>
         </div>
@@ -4316,7 +4423,7 @@ function vConsultar(){
         ${venda?`<button class="x" style="color:var(--green)" onclick="devolver('${m.id}')">↩ devolução</button>`:''}
         <button class="x" style="color:var(--red);margin-left:auto" onclick="excluir('${m.id}')">🗑 excluir</button></div></details></div>`:''}
     </div>`;}).join(''):`<div class="empty">${nadaTxt}</div>`;
-  const aviso=(escondidos>0&&(perDe||perAte))?`<div class="soon" style="cursor:pointer" onclick="setPer('tudo')">Mostrando só o período escolhido · há mais ${escondidos} mais antigo${escondidos>1?'s':''} · toque aqui pra ver tudo</div>`
+  const aviso=(escondidos>0&&(perDe||perAte))?`<div class="antigos" role="button" tabindex="0" title="A lista mostra só o período escolhido em Filtros" onclick="setPer('tudo')">há mais ${escondidos} antigo${escondidos>1?'s':''} · <u>ver tudo</u></div>`
     :(achadosForaPer>0?`<div class="soon">A busca procura em todo o histórico: ${ord.length} achado${ord.length>1?'s':''}, ${achadosForaPer} de antes do período escolhido.</div>`:'');
   const chip=consSoId?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer" onclick="consSoId='';render()">mostrando só este item · toque para ver a lista completa ✕</div>`:(consQ?`<div class="soon" style="background:var(--infobg);color:var(--blue);cursor:pointer" onclick="consQ='';render()">filtrando: "${consQ}" · limpar ✕</div>`:'');
   const totConsulta=ord.reduce((s,v)=>s+naSoma(v),0);
@@ -4331,10 +4438,11 @@ function vConsultar(){
      existem na tela (revisão C 23/08, A3: "comprado R$ 0 · vendido R$ 0" numa tela só de despesas era
      afirmação falsa por omissão; despesa e transferência também aparecem, cada uma com o seu nome) */
   const partesTudo=[totC?`🛒 comprado <b>${fmt(totC)}</b>${nNoComprei!==ord.length?' em '+nNoComprei+(nNoComprei===1?' lançamento':' lançamentos'):''}`:'',totV?`💰 vendido <b>${fmt(totV)}</b>`:'',totD?`🧾 despesas <b>${fmt(totD)}</b>`:'',totT?`↔ transferido <b>${fmt(totT)}</b>`:''].filter(Boolean).join(' · ');
-  const totBar0=ord.length?(consF==='tudo'?`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}</span><span style="font-size:12px;text-align:right">${partesTudo}${notaComprei?`<span style="display:block;font-size:10px;color:var(--mut)">${notaComprei}</span>`:''}</span></div>`:`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}${rotuloTot?' · '+rotuloTot:''}</span>${rotuloTot?`<span style="text-align:right"><b style="font-size:15px">${fmt(totConsulta)}</b>${(notaComprei||notaLiq)?`<span style="display:block;font-size:10px;font-weight:400;color:var(--mut)">${notaComprei||notaLiq}</span>`:''}</span>`:''}</div>`):'';
+  const totBar0=ord.length?(consF==='tudo'?`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}</span><span style="font-size:12px;text-align:right">${partesTudo}${notaComprei?`<details class="np"><summary title="o que entra neste total">ⓘ</summary><span>${notaComprei}</span></details>`:''}</span></div>`:`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink)"><span style="color:var(--mut)">${ord.length} ${ord.length===1?'lançamento':'lançamentos'}${rotuloTot?' · '+rotuloTot:''}</span>${rotuloTot?`<span style="text-align:right"><b style="font-size:15px">${fmt(totConsulta)}</b>${(notaComprei||notaLiq)?`<span style="display:block;font-size:10px;font-weight:400;color:var(--mut)">${notaComprei||notaLiq}</span>`:''}</span>`:''}</div>`):'';
   const totBar=totBar0?totBar0.replace(/^<div /,'<div data-tour="consultar-total" '):'';
-  const ordBar=ord.length?`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><select style="flex:1" onchange="consOrd=this.value;consGrupoFech={};render()">${[['emissao','Ordenar: data'],['jogo','Ordenar: jogo'],['pessoa','Ordenar: cliente / fornecedor'],['conta','Ordenar: conta']] /* [1ª leva 05/12, C8] texto curto: a 375 px cortava em "data de emi" */.map(([v,l])=>`<option value="${v}" ${consOrd===v?'selected':''}>${l}</option>`).join('')}</select><span class="lnk" style="flex:none" onclick="selMode=!selMode;selIds={};render()">${selMode?'✕ cancelar':'🧾 juntar'}</span><span class="lnk" style="flex:none" onclick="togTodosGrupos()">${Object.keys(consGrupoFech).length?'expandir tudo':'recolher tudo'}</span></div>`:'';
-  const selBar=selMode?`<div class="soon" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--infobg);color:var(--blue)"><span>${Object.keys(selIds).length} marcado(s) — soltas + item de 1 nota: entram nela · de 2+ notas: fundem</span><button class="x" style="color:var(--blue);font-weight:700;flex:none" onclick="juntarNota()">🧾 juntar</button></div>`:'';
+  /* [12/12] o seletor de Ordem aparece nas DUAS visões (antes só na detalhada, que ela quase não abre) */
+  const agrupadaAgora=(consF==='COMPRA'||consF==='PEDIDO'||consF==='VENDA')&&consVer==='notas';
+  const ordBar=ord.length?`<div class="ordLinha"><label for="consOrdSel">Ordem</label><select id="consOrdSel" onchange="consOrdSet(this.value)">${ORDENS.map(([v,l])=>`<option value="${v}" ${consOrd===v?'selected':''}>${l}</option>`).join('')}</select>${podeSel&&!selMode?`<button type="button" class="selBt" onclick="selEntra()">Selecionar</button>`:''}${agrupadaAgora?'':`<span class="lnk" style="flex:none" onclick="togTodosGrupos()">${Object.keys(consGrupoFech).length?'expandir tudo':'recolher tudo'}</span>`}</div>`:'';
   const ctxTroca=consF==='TROCA'?`<div class="ctx">Cada troca em duas pontas: itens com <span class="tag c">🔄 trocado</span> = o que <b>saiu</b> (seu material dado); itens com "(🔄 troca: dei ...)" na descrição = o que <b>entrou</b>, já com o custo do que você deu rateado.</div>`:'';
   /* Compras e Pedidos veem por NOTA por padrão (a compra do jeito que o dono compra: 1 nota =
      1 linha, toque abre os itens com produto/frete/taxa de cada) — "detalhado" disseca.
@@ -4344,15 +4452,15 @@ function vConsultar(){
   const modoNotas=abaNotas&&consVer==='notas';
   const abaVendaG=consF==='VENDA';
   const modoVendaG=abaVendaG&&consVer==='notas';
-  const segVer=abaNotas?`<div class="seg" style="margin:6px 0">${[['notas','🧾 por nota'],['itens','☰ detalhado']].map(([k,l])=>`<button class="${consVer===k?'on':''}" onclick="consVer='${k}';render()">${l}</button>`).join('')}</div>`
-    :abaVendaG?`<div class="seg" style="margin:6px 0">${[['notas','🧾 por venda'],['itens','☰ detalhado']].map(([k,l])=>`<button class="${consVer===k?'on':''}" onclick="consVer='${k}';render()">${l}</button>`).join('')}</div>`:'';
+  const segVer=abaNotas?`<div class="seg" style="margin:6px 0">${[['notas','🧾 por nota'],['itens','☰ detalhado']].map(([k,l])=>`<button class="${consVer===k?'on':''}" onclick="consVerSet('${k}')">${l}</button>`).join('')}</div>`
+    :abaVendaG?`<div class="seg" style="margin:6px 0">${[['notas','🧾 por venda'],['itens','☰ detalhado']].map(([k,l])=>`<button class="${consVer===k?'on':''}" onclick="consVerSet('${k}')">${l}</button>`).join('')}</div>`:'';
   const EMO={'Em estoque':'📦','Vendido':'💰','Coleção':'⭐','Pedido':'🚚','Aberto':'🔓','Trocado':'🔄'};
   let vistaNotas=ord.length?'':'<div class="empty">Nada nesse filtro.</div>'; /* aba vazia na vista agrupada mostrava só o botão (revisor disco r3, L1) */
   if(modoNotas&&ord.length){
     const nidsVis=[],soltos=[];const vistos={};
     ord.forEach(m=>{if(m.notaId){if(!vistos[m.notaId]){vistos[m.notaId]=1;nidsVis.push(m.notaId);}}else soltos.push(m);});
     let algumaCaixaNota=false,vEscondido=0;
-    const cardsN=nidsVis.map(nid=>{
+    const cardsN=nidsVis.map(nid=>{const _ids=movs.filter(x=>x.tipo==='COMPRA'&&x.notaId===nid).map(x=>x.id);
       const todos=movs.filter(x=>x.tipo==='COMPRA'&&x.notaId===nid);
       /* [re-checagem C, A-4] nota que só tem PEDAÇOS (raiz fora dela) não pode sair como "0 produto" */
       const origs0=todos.filter(x=>!x.loteOrigem),origs=origs0.length?origs0:todos;
@@ -4374,12 +4482,12 @@ function vConsultar(){
       const pg=(h.pgTipo==='Parcelado'&&+h.nParc>1)?`${h.nParc}× ${fmt(totNota/h.nParc)}${caixasNota.length?' · nota inteira':''}`:'à vista';
       const dataBR2=h.data?h.data.split('-').reverse().join('/'):'—';
       const parcial=noFiltro<todos.length?` <span style="color:var(--amber)">· o filtro atual mostra ${noFiltro} de ${todos.length} lançamentos desta nota</span>`:'';
-      return `<div class="item" style="display:block;cursor:pointer" onclick="abrirNota('${nid}')">
+      const html=`<div class="${clsItem(_ids)}" data-ids="${_ids.join(' ')}"${dSel(_ids)} style="display:block;cursor:pointer" onclick="${selMode?`togIds('${_ids.join(' ')}')`:`abrirNota('${nid}')`}">
         <div style="display:flex;justify-content:space-between;gap:10px">
-          <div style="flex:1"><div class="ttl"><b>${dataBR2}</b> · <b>${h.contraparte||'—'}</b>${h.notaNum?' <span style="color:var(--mut);font-size:10px">'+h.notaNum+'</span>':''}</div>
+          <div style="flex:1"><div class="ttl">${cx(_ids)}<b>${dataBR2}</b> · <b>${h.contraparte||'—'}</b>${h.notaNum?' <span style="color:var(--mut);font-size:10px">'+h.notaNum+'</span>':''}</div>
           <div class="meta">🧾 ${origs.length} produto${origs.length>1?'s':''}${resumo?' · '+resumo:''}${taxaC>0?` · <span style="color:var(--amber)">+${fmt(frete)} frete +${fmt(taxaC)} taxa incluídos</span>`:frete>0?` · <span style="color:var(--amber)">+${fmt(frete)} frete/taxa incluído</span>`:''} · ${sitTxt}${caixasNota.length?` · <span style="color:var(--mut)">sem a caixa aberta (${fmt(totNota-tot)}), que conta pelo que saiu dela</span>`:''}${parcial}</div></div>
           <div style="text-align:right;white-space:nowrap">${rotVal('custo')}<div style="font-weight:700">${fmt(tot)}</div><div style="font-size:11px;font-weight:600;color:var(--red)">${pg}</div></div>
-        </div></div>`;}).join('');
+        </div></div>`;return Object.assign(chaveOrd(h,todos),{html});});
     /* [Felype 22/08 23h] "eu preciso visualizar a minha compra como ela foi feita: uma única entrada de
        315 (3 box)... eu clico nela e ela expande e aí mostra o que saiu e o que não saiu". O lote
        fracionado (raiz + pedaços por loteOrigem) aparecia como compras separadas (R$105 vendido +
@@ -4388,8 +4496,8 @@ function vConsultar(){
        "☰ detalhado" continua dissecando pedaço por pedaço. */
     const famIdx={},famOrd=[];soltos.forEach(m=>{const rid=(raizDe(m)||m).id;if(!famIdx[rid]){famIdx[rid]=[];famOrd.push(rid);}famIdx[rid].push(m);});
     const cardSolto=m=>{const dataBR2=m.data?m.data.split('-').reverse().join('/'):'—';const s=sitDe(m);
-      return `<div class="item" style="display:block;cursor:pointer" onclick="verFicha('${m.id}')">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div class="ttl"><b>${dataBR2}</b> · ${m.contraparte||'—'} <span style="color:var(--mut);font-size:10px">${(m.loteOrigem||temPed.has(m.id))?'🧩 parte de lote · ':''}avulso, sem nota</span></div>
+      return `<div class="${clsItem([m.id])}" data-ids="${m.id}"${dSel([m.id])} style="display:block;cursor:pointer" onclick="${selMode?`togIds('${m.id}')`:`verFicha('${m.id}')`}">
+        <div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div class="ttl">${cx([m.id])}<b>${dataBR2}</b> · ${m.contraparte||'—'}${(m.loteOrigem||temPed.has(m.id))?' <span style="color:var(--mut);font-size:10px">🧩 parte de lote · avulso, sem nota</span>':''}</div>
         <div class="meta">${((m.colecao?m.colecao+' · ':'')+(m.cat||''))||'(sem produto)'}${m.qtd>1?' ×'+m.qtd:''} · ${(EMO[s]||'')+' '+s.toLowerCase()}</div></div>
         <div style="text-align:right;white-space:nowrap">${rotVal('custo')}<div style="font-weight:700">${fmt(+m.valor||0)}</div></div></div></div>`;};
     const cardLote=(rid,fam,noFiltro)=>{const raiz=movs.find(x=>x.id===rid)||fam[0];
@@ -4414,8 +4522,8 @@ function vConsultar(){
          filtro atual (período, tipo de produto) deixa partes de fora, diz quantas — senão o rodapé, que
          soma só o filtrado, parece brigar com o card. */
       const parcial=noFiltro<fam.length?` <span style="color:var(--amber)">· o filtro atual mostra ${noFiltro} de ${fam.length} partes desta compra</span>`:'';
-      return `<div class="item" style="display:block;cursor:pointer" onclick="verLote('${rid}')">
-        <div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div class="ttl"><b>${dataBR2}</b> · ${raiz.contraparte||'—'} <span style="color:var(--mut);font-size:10px">${qt?`compra de ${qt} ${catR||'un'}`:`o que saiu de ${catR||'item'} aberto`} · ${fam.length} partes</span></div>
+      return `<div class="${clsItem(fam.map(x=>x.id))}" data-ids="${fam.map(x=>x.id).join(' ')}"${dSel(fam.map(x=>x.id))} style="display:block;cursor:pointer" onclick="${selMode?`togIds('${fam.map(x=>x.id).join(' ')}')`:`verLote('${rid}')`}">
+        <div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div class="ttl">${cx(fam.map(x=>x.id))}<b>${dataBR2}</b> · ${raiz.contraparte||'—'} <span style="color:var(--mut);font-size:10px">${qt?`compra de ${qt} ${catR||'un'}`:`o que saiu de ${catR||'item'} aberto`} · ${fam.length} partes</span></div>
         <div class="meta">🧩 ${metaLote}${vds.length?` · <span style="color:var(--green)">💰 ${vds.length} venda${vds.length>1?'s':''} por ${fmt(totV)}</span>`:''}${parcial}</div></div>
         <div style="text-align:right;white-space:nowrap">${rotVal('custo')}<div style="font-weight:700">${fmt(tot)}</div><div style="font-size:11px;font-weight:600;color:var(--red)">${pg}</div></div></div></div>`;};
     /* família = partes desta compra que NÃO estão numa nota (as que estão aparecem no card da nota — sem
@@ -4423,9 +4531,9 @@ function vConsultar(){
        situação e o lote misturaria estados, revisão C A1). */
     let nAvulsos=0;
     const cardsS=famOrd.map(rid=>{const fam=consF==='COMPRA'?movs.filter(x=>x.tipo==='COMPRA'&&!x.notaId&&(raizDe(x)||x).id===rid):[];const noFiltro=famIdx[rid].length;
-      if(fam.length>1){nAvulsos++;if(noFiltro<fam.length){const vis=new Set(famIdx[rid].map(x=>x.id));vEscondido+=fam.filter(x=>!vis.has(x.id)&&!caixaRedistribuida(x)).reduce((s,x)=>s+(+x.valor||0),0);}return cardLote(rid,fam,noFiltro);}nAvulsos+=famIdx[rid].length;return famIdx[rid].map(cardSolto).join('');}).join('');
-    const dicaJuntar=soltos.length>1?` Itens avulsos que na verdade eram UMA nota? <span class="lnk" style="font-weight:700" onclick="consVer='itens';selMode=true;selIds={};render()">junte aqui</span>: marque ☑ os itens e toque 🧾 juntar.`:'';
-    vistaNotas=`<div class="ctx">🧾 <b>${nidsVis.length} nota${nidsVis.length!==1?'s':''}</b>${nAvulsos?' + '+nAvulsos+' compra(s) avulsa(s)':''} — toque na nota pra abrir os itens com produto, frete e taxa de cada um (a prova real contra a nota do fornecedor). O valor do card é a nota inteira${algumaCaixaNota?', menos a caixa aberta':''}${vEscondido>0.004?`. Com o filtro atual, ${fmt(vEscondido)} do valor dos cards são de lançamentos escondidos, que o total embaixo não soma.`:', mesmo quando esta aba mostra só parte dela.'}${dicaJuntar}</div>${cardsN}${cardsS}`;
+      if(fam.length>1){nAvulsos++;if(noFiltro<fam.length){const vis=new Set(famIdx[rid].map(x=>x.id));vEscondido+=fam.filter(x=>!vis.has(x.id)&&!caixaRedistribuida(x)).reduce((s,x)=>s+(+x.valor||0),0);}return [Object.assign(chaveOrd(movs.find(x=>x.id===rid)||fam[0]),{html:cardLote(rid,fam,noFiltro)})];}nAvulsos+=famIdx[rid].length;return famIdx[rid].map(m=>Object.assign(chaveOrd(m),{html:cardSolto(m)}));}).flat();
+    const dicaJuntar=soltos.length>1?` Itens avulsos que na verdade eram UMA nota? <span class="lnk" style="font-weight:700" onclick="selEntra()">junte aqui</span> (ou segure o dedo num cartão), marque e toque Juntar em nota.`:'';
+    vistaNotas=`<details class="ctx comoLer"><summary>🧾 <b>${nidsVis.length} nota${nidsVis.length!==1?'s':''}</b>${nAvulsos?' + '+nAvulsos+' compra(s) avulsa(s)':''} ${vEscondido>=0.005?' <span style="color:var(--amber)">· o total não inclui tudo</span>':''} <span class="s">ⓘ como ler</span></summary>Toque na nota pra abrir os itens com produto, frete e taxa de cada um (a prova real contra a nota do fornecedor). O valor do card é a nota inteira${algumaCaixaNota?', menos a caixa aberta':''}${vEscondido>0.004?`. Com o filtro atual, ${fmt(vEscondido)} do valor dos cards são de lançamentos escondidos, que o total embaixo não soma.`:', mesmo quando esta aba mostra só parte dela.'}${dicaJuntar}</details>${linhaDoTempo(cardsN.concat(cardsS))}`;
   }
   /* Aba Vendas agrupada POR VENDA (vendaId) por padrão — a venda como o cliente pagou */
   if(modoVendaG&&ord.length){
@@ -4437,18 +4545,18 @@ function vConsultar(){
       const semV=its.filter(x=>!x.origemId&&x.semOrigem!=='historico').length;
       const resumo=[...new Set(its.map(x=>((x.colecao?x.colecao+' ':'')+(x.cat||'')).trim()).filter(Boolean))].slice(0,2).join(', ');
       const dataBR2=h.data?h.data.split('-').reverse().join('/'):'—';
-      return `<div class="item" style="display:block;cursor:pointer" onclick="verVenda('${vid}')">
+      const html=`<div class="${clsItem(its.map(x=>x.id))}" data-ids="${its.map(x=>x.id).join(' ')}" style="display:block;cursor:pointer" onclick="verVenda('${vid}')">
         <div style="display:flex;justify-content:space-between;gap:10px">
           <div style="flex:1"><div class="ttl"><b>${dataBR2}</b> · <b>${h.contraparte||'—'}</b></div>
           <div class="meta">🧾 ${its.length} itens${resumo?' · '+resumo:''}${semV?` · <span class="tag c" style="font-size:9px">${semV} sem vínculo</span>`:' · <span class="tag v" style="font-size:9px">🔗 ok</span>'}</div></div>
           <div style="text-align:right;white-space:nowrap">${rotVal('venda')}<div style="font-weight:700">${fmt(tot)}</div><div style="font-size:11px;font-weight:600;color:var(--green)">${h.canal==='App'?'app':'Pix'}</div></div>
-        </div></div>`;}).join('');
+        </div></div>`;return Object.assign(chaveOrd(h,its),{html});});
     const cardsSV=soltosV.map(m=>{const dataBR2=m.data?m.data.split('-').reverse().join('/'):'—';
-      return `<div class="item" style="display:block;cursor:pointer" onclick="verFicha('${m.id}')">
+      const html=`<div class="${clsItem([m.id])}" data-ids="${m.id}" style="display:block;cursor:pointer" onclick="verFicha('${m.id}')">
         <div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1"><div class="ttl"><b>${dataBR2}</b> · ${m.contraparte||'—'}</div>
         <div class="meta">${((m.colecao?m.colecao+' · ':'')+(m.cat||''))||'(sem produto)'}${m.qtd>1?' ×'+m.qtd:''}${m.origemId?' · <span class="tag v" style="font-size:9px">🔗 vinculada</span>':m.semOrigem==='historico'?' · <span class="tag" style="font-size:9px;background:var(--card2);color:var(--mut)">📜 histórica</span>':' · <span class="tag c" style="font-size:9px">sem vínculo</span>'}</div></div>
-        <div style="text-align:right;white-space:nowrap">${rotVal('venda')}<div style="font-weight:700">${fmt(+m.valor||0)}</div></div></div></div>`;}).join('');
-    vistaNotas=`<div class="ctx">💰 <b>${vidsVis.length} venda${vidsVis.length!==1?'s':''} com vários itens</b>${soltosV.length?' + '+soltosV.length+' venda(s) de item único':''} — toque pra dissecar. "☰ detalhado" mostra item por item.</div>${cardsV}${cardsSV}`;
+        <div style="text-align:right;white-space:nowrap">${rotVal('venda')}<div style="font-weight:700">${fmt(+m.valor||0)}</div></div></div></div>`;return Object.assign(chaveOrd(m),{html});});
+    vistaNotas=`<div class="ctx">💰 <b>${vidsVis.length} venda${vidsVis.length!==1?'s':''} com vários itens</b>${soltosV.length?' + '+soltosV.length+' venda(s) de item único':''} — toque pra dissecar. "☰ detalhado" mostra item por item.</div>${linhaDoTempo(cardsV.concat(cardsSV))}`;
   }
   const modoAgrupado=modoNotas||modoVendaG;
   const buscaBar=`<div style="display:flex;gap:6px;align-items:center;margin:6px 0">
@@ -4461,7 +4569,7 @@ function vConsultar(){
   if(usaTabela){try{const w=document.querySelector('.wrap');if(w)w.classList.add('largo');}catch(e){}}
   const vistaBar=podeTabela?`<div class="vistaTog" data-tour="consultar-vista" role="group" aria-label="Ver como"><button class="${usaTabela?'on':''}" aria-pressed="${usaTabela}" onclick="consVistaSet('tabela')" title="ver como tabela: 1 linha por item">▦ tabela</button><button class="${usaTabela?'':'on'}" aria-pressed="${!usaTabela}" onclick="consVistaSet('lista')" title="ver como lista de cartões">☰ lista</button></div>`:'';
   if(usaTabela)return `${voltar}${fCons}${buscaBar}${chip}${aviso}${vistaBar}${tabelaItensHTML(ord)}<div class="acoes"><button class="btn g" onclick="imprimir()">🖨 Imprimir</button><button class="btn g" onclick="exportarPlanilha()">⬇ Planilha completa (Excel)</button></div>`;
-  return `${voltar}${fCons}${buscaBar}${chip}${aviso}${ctxTroca}${segVer}${vistaBar}${modoAgrupado?'':ordBar}${modoAgrupado?'':selBar}${semVincBar}${totBar}${modoAgrupado?vistaNotas:lista}<div class="acoes">${ord.length?`<button class="btn g" onclick="imprimir()">🖨 Imprimir</button>`:''}<button class="btn g" onclick="exportarPlanilha()">⬇ Planilha completa (Excel)</button></div>`;
+  return `${voltar}${fCons}${buscaBar}${chip}${aviso}${ctxTroca}${segVer}${vistaBar}${selMode?selTopoHTML():''}${consF==='COMPRA'?faixaHojeHTML():''}${ordBar}${semVincBar}${totBar}${modoAgrupado?vistaNotas:lista}<div class="acoes">${ord.length?`<button class="btn g" onclick="imprimir()">🖨 Imprimir</button>`:''}<button class="btn g" onclick="exportarPlanilha()">⬇ Planilha completa (Excel)</button></div>`;
 }
 /* filtro das linhas do Fluxo (compartilhado com a tabela de impressão) */
 function okCtBase(x){return (!ctPess||(x.m.contraparte||'—')===ctPess)&&(!ctJogo||(x.m.jogo||'')===ctJogo)&&(!ctConta||(x.m.conta||'')===ctConta)&&(!ctCat||(x.nota?movs.some(mm=>mm.notaId===x.nota.id&&(mm.cat||'')===ctCat):(x.m.cat||'')===ctCat));}
@@ -4785,9 +4893,11 @@ function chegouPeca(id){
   const msg=ehVenda
     ?'Confirmar que esta venda chegou de verdade?\n\nA venda já lançada não muda em nada (o dinheiro e o lucro já contam desde que foi vendida) — isso só grava a data real de chegada.'
     :'Confirmar que esta peça chegou de verdade?\n\nEla já está separada pra coleção e não muda de destino — isso só grava a data real de chegada.';
-  if(!confirm(msg))return;
-  m.dataChegada=hojeISO();
-  save();diarioReg(ehVenda?'confirmou chegada de peça pré-vendida':'confirmou chegada de peça separada pra coleção',rotDe(m));toast('Chegada confirmada ✓');render();
+  pedeChegada(m,msg,()=>{
+    const x=movs.find(y=>y.id===id);if(!x)return;
+    if(x.dataChegada){toast('A chegada desse item já estava confirmada.');return;}
+    const antes=retratoChegada(x);x.dataChegada=hojeISO();
+    save();diarioReg(ehVenda?'confirmou chegada de peça pré-vendida':'confirmou chegada de peça separada pra coleção',rotDe(x));toast('Chegada confirmada ✓');render();ofereceDesfazer([{id,antes}],rotChegada(x));});
 }
 /* Separar parte de um pedido a caminho pra COLEÇÃO, antes dele chegar (pedido do Felype
    2026-09-15: "eu queria dar entrada direto ali do que vem pra coleção... ele já tira da
@@ -4871,20 +4981,20 @@ function vEstoque(){
     g.pecas.forEach(({peca})=>base(peca,'já vendido',`chegouPeca('${peca.id}')`));
     g.colecao.forEach(m=>base(m,'pra coleção',`chegouPeca('${m.id}')`));
   });
-  linhas.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  linhas.sort((a,b)=>String(b.data).localeCompare(String(a.data))||nascDe(b)-nascDe(a));   /* [12/12] mesma data: último lançado primeiro */
   const totalACaminho=linhas.reduce((s,x)=>s+x.val,0);   /* a soma de TUDO que a lista mostra (não é o motor().pedido: ver 32i) */
-  const rowHtml=x=>`<div class="ped"><div class="tx" onclick="abrir('${x.id}')" title="${_eH(x.col+' · '+x.forn)}"><div class="n1">${_eH(x.cat)}${x.qtd>1?' · '+x.qtd+' un':''}</div><div class="n2">${_eH([fmt(x.val),x.d!=null?'há '+x.d+' dias':'',x.extra,(x.col&&x.col!=='(diversos)')?x.col:'',x.forn].filter(Boolean).join(' · '))}</div></div><button type="button" class="bt" aria-label="Chegou: ${_eH(x.cat)}" onclick="${x.cheg}">✓ Chegou</button></div>`;
+  const rowHtml=x=>`<div class="ped"><div class="tx" onclick="abrir('${x.id}')" title="${_eH(x.col+' · '+x.forn)}"><div class="n1">${_eH(x.cat)}${x.qtd>1?' · '+x.qtd+' un':''}</div><div class="n2">${_eH([fmt(x.val),x.d!=null?'há '+x.d+' dias':'',x.extra,x.forn].filter(Boolean).join(' · '))}</div>${(x.col&&x.col!=='(diversos)')?`<div class="n2 col">${_eH(x.col)}</div>`:''}</div><button type="button" class="bt" aria-label="Chegou: ${_eH(x.cat)}" onclick="${x.cheg}">✓ Chegou</button></div>`;
   const N=5,ini=linhas.slice(0,N),resto=linhas.slice(N);
   const serie=serieEstoque();
   return `<div class="card"><div class="head">Estoque</div>
     <div class="eg" style="margin-top:8px">
       <div class="ecard" onclick="consF='ESTOQUE';go('consultar')"><div class="ic">📦</div><div class="t">Tenho</div><div class="v" style="color:var(--blue)">${fmt(r.estoque)}</div><div class="s">o que paguei</div>${(vm.comN||vm.semN)?`<div class="s2">vale ${fmt(vm.val)}</div>`:''}</div>
-      <div class="ecard" onclick="var e=document.getElementById('estoqueAC');if(e)e.scrollIntoView({behavior:'smooth'})"><div class="ic">🚚</div><div class="t">A caminho</div><div class="v" style="color:var(--amber)">${fmt(totalACaminho)}</div><div class="s">${linhas.length} ${linhas.length===1?'pedido':'pedidos'} · com os já vendidos</div></div>
+      <div class="ecard" onclick="var e=document.getElementById('estoqueAC');if(e)e.scrollIntoView({behavior:'smooth'})"><div class="ic">🚚</div><div class="t">A caminho</div><div class="v" style="color:var(--amber)">${fmt(totalACaminho)}</div><div class="s">${linhas.length} ${linhas.length===1?'pedido':'pedidos'} · inclui os que você já vendeu</div></div>
     </div>
     <div class="vh" id="estoqueAC" data-tour="estoque-pedidos">A caminho</div>
     ${linhas.length?ini.map(rowHtml).join(''):'<div class="empty">Nada a caminho agora.</div>'}
     ${resto.length?`<details><summary class="linkb">Ver os outros ${resto.length} ▾</summary>${resto.map(rowHtml).join('')}</details>`:''}
-    <details class="limpo-mais" data-tour="estoque-tempo"><summary>Detalhes <span class="s">preços da Liga · gráfico</span></summary>
+    <details class="limpo-mais" data-tour="estoque-tempo"><summary>Detalhes <span class="s">preços da Liga · gráfico · avisos</span></summary><label style="display:flex;gap:10px;align-items:center;min-height:44px;margin:0"><input type="checkbox" style="width:22px;height:22px;flex:none" ${semAvisoCheg()?'':'checked'} onchange="setSemAvisoCheg(!this.checked)"> Perguntar antes de marcar que chegou</label>
       <div class="meta" style="font-size:13px;margin:6px 0 10px">${vm.comN} de ${vm.comN+vm.semN} produtos têm preço da Liga; os outros usam o custo ou o último preço visto. Preços da Liga ${precosLigaQuando()||'ainda não coletados'}.</div>
       <div class="card" style="margin-top:6px"><div class="head">Estoque ao longo do tempo (custo)</div>${graficoLinhaEstoque(serie,serieDinheiro(),serieColecao(),verCaixaEstoque,verColecaoEstoque)}</div></details>
   </div>`;
@@ -4907,15 +5017,15 @@ function abrirNota(nid){const todos=movs.filter(m=>m.notaId===nid);if(!todos.len
      própria. A faixa "a caminho" e os botões da nota inteira contam `pedidosDaNota`, que inclui esses pedaços: a lista TEM de mostrar todos os que a faixa conta. */
   const pendente=m=>sitDe(m)==='Pedido'||aguardaChegar.has(m.id);
   const volta=`abrirNota('${nid}')`;
-  const bt=(cor,rot,js,tt)=>`<button class="x" style="color:var(--${cor})"${tt?` title="${tt}"`:''} onclick="event.stopPropagation();${js}">${rot}</button>`;
+  const bt=(cor,rot,js,tt)=>`<button class="x" style="color:var(--${cor});min-height:40px;padding:8px 10px"${tt?` title="${tt}"`:''} onclick="event.stopPropagation();${js}">${rot}</button>`;
   /* "☰ mais ações" abre a linha do item na lista detalhada, onde estão TODAS as ações da compra avulsa (abrir a caixa, vincular a uma venda já lançada…):
      nenhuma ação da compra avulsa fica fora de alcance de um item da nota */
   /* `verMov` e não `irDetalhe` (revisor 03/10, achado grave): a nota abre de várias telas (Contas, Extrato, Diagnóstico, "ver nota" dentro de uma venda) e a lista pode estar numa aba ou
      filtro que NÃO mostra este item. `irDetalhe` só troca a visão e funciona só de dentro da própria Consultar; `verMov` vai pra Consultar, na aba certa, sem filtro e sem período. */
   const maisAcoes=id=>bt('mut','☰ mais ações',`verMov('${id}')`,'abrir a caixa, vincular a uma venda já lançada e as demais ações desta compra');
   const botoesSit=m=>{const s=sitDe(m),id=m.id;
-    if(s==='Pedido')return bt('amber','⭐ p/ coleção',`separarParaColecao('${id}');${volta}`,'separar parte pra coleção antes de chegar')+bt('green','✓ chegou',`chegouPedido('${id}');${volta}`)+maisAcoes(id);
-    if(aguardaChegar.has(id))return bt('green','✓ chegou',`chegouPeca('${id}');${volta}`)+(s==='Coleção'?maisAcoes(id):'');
+    if(s==='Pedido')return bt('amber','⭐ p/ coleção',`separarParaColecao('${id}');${volta}`,'separar parte pra coleção antes de chegar')+bt('green','✓ chegou',`_chegDepois=function(){${volta}};chegouPedido('${id}')`)+maisAcoes(id);
+    if(aguardaChegar.has(id))return bt('green','✓ chegou',`_chegDepois=function(){${volta}};chegouPeca('${id}')`)+(s==='Coleção'?maisAcoes(id):'');
     if(s==='Em estoque')return bt('green','💰 vender',`fecharModal();venderDe('${id}')`)+bt('amber','⭐ coleção',`fecharModal();guardarDe('${id}')`)+maisAcoes(id);
     if(s==='Coleção')return bt('green','💰 vender',`fecharModal();venderDe('${id}')`)+maisAcoes(id);
     return '';};
@@ -5457,9 +5567,9 @@ function salvar(){
     if(despFixa){const sid=novoId('s'),fq=despFreq,intD=+g('f_int')||30,d0=g('f_data');
       for(let i=0;i<12;i++)movs.push({...base,id:novoId(),data:proxData(d0,fq,intD,i),status:i===0?despStat:'apagar',serieId:sid,freq:fq});
       aplicarFotosPend((movs.find(m=>m.serieId===sid)||{}).id);
-      save();toast('Despesa fixa criada — 12 previsões ✓');editId=null;go('consultar');return;}
+      save();toast('Despesa fixa criada — 12 previsões ✓');editId=null;go('consultar');mostraNaLista(movs.filter(m=>m.serieId===sid).slice(0,1).map(m=>m.id));return;}
     const dId=novoId();movs.push({...base,id:dId,data:g('f_data'),status:despStat});aplicarFotosPend(dId);
-    save();toast(despStat==='apagar'?'Despesa registrada · a pagar ✓':'Despesa registrada ✓');editId=null;go('consultar');return;}
+    save();toast(despStat==='apagar'?'Despesa registrada · a pagar ✓':'Despesa registrada ✓');editId=null;go('consultar');mostraNaLista([dId]);return;}
   let val=+g('f_val')||0;
   if(tipoSel==='COMPRA'&&!editId){const c0=g('f_cat');if(!c0||c0==='__add__'){alert('Escolha o tipo de produto.');return;}}   /* [12/12, QA] sem tipo, essa é a primeira pergunta */
   if(val===0&&!confirm('O valor está R$ 0. Foi de graça / brinde? Toque OK pra salvar mesmo assim.'))return;
@@ -5542,8 +5652,9 @@ function salvar(){
   movs.push(obj);aplicarFotosPend(obj.id);save();diarioReg('lançou',rotDe(obj),obj.tipo);limpaRascunho();_lancarDirty=false;
   /* [revisão C 23/08, M6] venda iniciada numa LINHA da Consultar ("💰 vender" → _preSel) volta para a linha
      de onde saiu, como as edições; só o lançamento avulso fica no Lançar para "lançar o próximo". */
-  if(_preSel){_preSel=null;toast('Salvo ✓');voltarDaEdicao();return;}
-  toast('Salvo ✓ '+(obj.tipo==='COMPRA'?(+obj.qtd||1)+' × '+(obj.cat||'item')+(obj.colecao?' · '+obj.colecao:'')+' · '+fmt(+obj.valor||0):rotDe(obj))+' — pode lançar o próximo',4200);render();
+  if(_preSel){_preSel=null;toast('Salvo ✓');destaca([obj.id]);voltarDaEdicao();return;}
+  lancou(obj);if(obj.tipo==='COMPRA'){const fm=famTipo(obj.cat);_famAberta=(fm==='pacotes'||fm==='caixas')?fm:'';}
+  toast('Salvo ✓');render();window.scrollTo(0,0);
 }
 function carregarAcervo(){if(confirm('Carregar o histórico da planilha (24 compras + 34 vendas)? Substitui o que está no app agora.')){movs=SEED.map(m=>({...m}));save();fecharModal();go('painel');toast('Histórico original restaurado ✓');}}
 /* [CORRIGIDO 2026-08-20] eram 20 cópias INTEIRAS dos lançamentos guardadas no navegador,
@@ -5843,7 +5954,7 @@ function abrirConta(id){let c;if(id&&id.indexOf('auto:')===0){c={nome:id.slice(5
     ${f('titular','Titular','nome do dono da conta')}
     <div class="row2"><div><label>Saldo inicial (R$)</label><input id="cb_saldoIni" type="number" inputmode="decimal" value="${c.saldoIni??''}" placeholder="0,00"></div>
       <div><label>Saldo vale a partir de</label><input id="cb_saldoData" type="date" value="${c.saldoData||''}"></div></div>
-    <div class="ctx">O app soma o que <b>entrou</b> e <b>saiu</b> dessa conta a partir dessa data e mostra o <b>saldo atual</b> no Fluxo de caixa.</div>
+    <div class="ctx">O app soma o que <b>entrou</b> e <b>saiu</b> dessa conta a partir dessa data e mostra o <b>saldo atual</b> em Pagar e receber.</div>
     ${f('obs','Observação','')}
     <button class="btn" style="margin-top:12px" onclick="salvarConta('${id||''}')">Salvar conta</button>
     <button class="btn g" style="margin-top:8px" onclick="fecharModal()">cancelar</button></div></div>`;
@@ -6779,7 +6890,7 @@ function montarPlanilhaTCG(){
   lin('A receber (app)',arT,arT>0?((arMes>0?fmt(arMes)+' cai este mês.':'Nada cai este mês.')+' Já está somado no caixa acima.'):'Nada cai este mês.');
   lin('Investido total',_pl2(r.investido+r.despTotal),r.despTotal>0?(fmt(r.investido)+' de mercadoria · '+fmt(r.despTotal)+' de infraestrutura.'):'O que comprou.');
   if(typeof contasBanc!=='undefined'&&contasBanc.length){
-    lin('Saldo em contas',_pl2(contasBanc.reduce((s,cb)=>s+saldoConta(cb),0)),contasBanc.length+' conta'+(contasBanc.length===1?'':'s')+' · detalhe no Fluxo de caixa.');
+    lin('Saldo em contas',_pl2(contasBanc.reduce((s,cb)=>s+saldoConta(cb),0)),contasBanc.length+' conta'+(contasBanc.length===1?'':'s')+' · detalhe em Pagar e receber.');
     if(typeof saldoFisicoConta==='function')lin('Nas contas (físico hoje)',_pl2(contasBanc.reduce((s,cb)=>s+saldoFisicoConta(cb),0)),'O dinheiro que está nas contas hoje.');}
   branco();
   secao('Lucro real — pela conta do Relatório');
@@ -6841,7 +6952,7 @@ async function exportarPlanilha(){
     if(falhou)alert('A planilha foi baixada, mas saiu com erro: veja a linha com ✗ no começo do Resumo.');else toast('Planilha baixada ✓ — '+p.resumo.abas+' abas');}
   catch(e){alert('Não consegui gerar a planilha: '+(e&&e.message?e.message:e));}}
 function imprimir(){
-  const tit=tela==='painel'?'Resumo geral':tela==='relatorios'?'Relatórios':tela==='contas'?'Fluxo de caixa':({tudo:'Todos os lançamentos',COMPRA:'Compras',VENDA:'Vendas',ESTOQUE:'Estoque (a custo)',PEDIDO:'Pedidos — a caminho (a custo)',COLECAO:'Coleção (a custo)',TROCA:'Trocas',DESPESA:'Despesas',CADASTRO:'Cadastros'}[consF]||'Relatório');
+  const tit=tela==='painel'?'Resumo geral':tela==='relatorios'?'Relatórios':tela==='contas'?'Pagar e receber':({tudo:'Todos os lançamentos',COMPRA:'Compras',VENDA:'Vendas',ESTOQUE:'Estoque (a custo)',PEDIDO:'Pedidos — a caminho (a custo)',COLECAO:'Coleção (a custo)',TROCA:'Trocas',DESPESA:'Despesas',CADASTRO:'Cadastros'}[consF]||'Relatório');
   const dBR2=s=>s?s.split('-').reverse().join('/'):'';
   const per=(perDe||perAte)?`Período: ${dBR2(perDe)||'início'} a ${dBR2(perAte)||'hoje'}`:'Período: tudo';
   const jg=tela==='contas'?([ctJogo,ctCat,ctPess,ctConta].filter(Boolean).length?' · '+[ctJogo,ctCat,ctPess,ctConta].filter(Boolean).join(' · '):''):((typeof consJogo!=='undefined'&&consJogo&&consJogo!=='todos')?` · ${consJogo}`:'');
@@ -6942,9 +7053,49 @@ function aplicaChegada(m){m.situacao='Em estoque';m.destino='Vender';m.dataChega
     de sobra (editou pra Coleção via o formulário, depois editou de volta pra Pedido) — sem isto, o
     fantasma sobrevive a esta confirmação e ainda reaparece no próximo fracionamento */}
 function chegouPedido(id){const m=movs.find(x=>x.id===id);if(!m)return;
-  if(!confirm('Confirmar que o pedido chegou? Ele entra no estoque disponível hoje.'))return;
-  aplicaChegada(m);
-  save();diarioReg('marcou pedido chegado',rotDe(m));toast('Chegou — está no estoque ✓');render();}
+  pedeChegada(m,'Se o pedido chegou, ele entra no seu estoque hoje.',()=>{
+    const x=movs.find(y=>y.id===id);if(!x||sitDe(x)!=='Pedido'){toast('Esse item já não está a caminho.');return;}
+    const antes=retratoChegada(x);aplicaChegada(x);
+    save();diarioReg('marcou pedido chegado',rotDe(x));toast('Chegou — está no estoque ✓');render();ofereceDesfazer([{id,antes}],rotChegada(x));});}
+/* [12/12/2026] Felype: "se ela clicar ali sem querer vai dar transtorno — precisa aparecer aviso de que vai executar, com opção de não avisar de novo".
+   A pergunta agora é do app (diz QUAL item e o que acontece), tem "não perguntar de novo" (por aparelho, religável em Estoque › Detalhes) e, perguntando ou não, sobra o "Desfazer". */
+const CAMPOS_CHEGADA=['situacao','destino','dataChegada','origemPedido'];
+let _chegFaz=null,_chegTxt='',_chegDepois=null,_desfaz=[],_desfazT=0,_chegUlt=-1e9;
+function semAvisoCheg(){try{return localStorage.getItem('tcg_chegSemAviso')==='1';}catch(e){return false;}}
+function setSemAvisoCheg(v){try{if(v)localStorage.setItem('tcg_chegSemAviso','1');else localStorage.removeItem('tcg_chegSemAviso');}catch(e){}}
+/* [12/12 QA] a linha marcada some e a de baixo sobe para debaixo do dedo: um toque colado marcaria o item errado. Logo apos marcar, os toques de "Chegou" sao ignorados. */
+function chegadaRecente(){const a=performance.now();return a>_chegUlt&&a-_chegUlt<1200;}
+function pedeChegada(m,msg,faz){
+  const depois=_chegDepois;fechaCheg();
+  if(chegadaRecente()){toast('Um de cada vez: toque de novo em 1 segundo.');return;}
+  const feito=()=>{_chegUlt=performance.now();faz();if(depois)depois();};
+  if(semAvisoCheg()){feito();return;}
+  _chegFaz=feito;_chegTxt=msg;
+  const d=document.createElement('div');d.id='chegDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('data-t',String(Math.round(performance.now())));d.setAttribute('onclick','if(event.target===this&&performance.now()-this.dataset.t>700)fechaCheg()');
+  const item=[(+m.qtd||1)>1?m.cat+' · '+m.qtd+' un':m.cat,m.colecao&&m.colecao!=='(diversos)'?m.colecao:'',fmt(+m.valor||0)].filter(Boolean).join(' · ');
+  d.innerHTML=`<div class="cx"><div class="h">Chegou?</div><div class="it">${_eH(item)}</div><div class="tx">${_eH(msg).replace(/\n+/g,'<br>')}</div>
+    <label class="nao"><input type="checkbox" id="chegNao"> Não perguntar de novo neste aparelho</label>
+    <div class="bts"><button type="button" class="nb" onclick="fechaCheg()">Cancelar</button><button type="button" class="sb" data-t="${Math.round(performance.now())}" onclick="if(performance.now()-this.dataset.t>700)chegSim()">Sim, chegou</button></div></div>`;
+  document.body.appendChild(d);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaCheg();});
+function chegSim(){const f=_chegFaz;if(!f)return;const n=document.getElementById('chegNao');if(n&&n.checked===true)setSemAvisoCheg(true);fechaCheg();f();}
+function fechaCheg(){_chegFaz=null;_chegTxt='';_chegDepois=null;const d=document.getElementById('chegDlg');if(d)d.remove();}
+function retratoChegada(m){const r={};CAMPOS_CHEGADA.forEach(k=>{if(k in m)r[k]=m[k];});return r;}
+function fechaDesfazer(){_desfaz=[];mostraDesfazer();}
+/* uma pilha, nao um so: duas chegadas seguidas precisam das duas voltas; cada uma vence sozinha em 10 s.
+   [12/12 revisor] so desfaz se o registro esta INTEIRO como ficou na chegada: uma venda de parte do lote mexe em quantidade e valor, nao nos campos da chegada. */
+function fotoReg(m){return JSON.stringify(Object.keys(m).sort().map(k=>[k,m[k]]));}
+function rotChegada(m){return (+m.qtd||1)>1?m.cat+' · '+m.qtd+' un':(m.cat||'item');}
+function mostraDesfazer(){clearTimeout(_desfazT);const v=document.getElementById('desfBar');if(v)v.remove();const agora=performance.now();_desfaz=_desfaz.filter(u=>u.ate>agora);const u=_desfaz[_desfaz.length-1];if(!u)return;
+  const d=document.createElement('div');d.id='desfBar';d.innerHTML=`<span>Chegou: ${_eH(u.rot)}</span><button type="button" onclick="desfazChegada()">Desfazer</button>`;
+  document.body.appendChild(d);_desfazT=setTimeout(mostraDesfazer,u.ate-agora+50);}
+function ofereceDesfazer(lista,rot){_desfaz.push({rot,ate:performance.now()+10000,itens:lista.map(x=>{const m=movs.find(y=>y.id===x.id)||{};return {id:x.id,antes:x.antes,depois:fotoReg(m)};})});mostraDesfazer();}
+function desfazChegada(){const u=_desfaz.pop();mostraDesfazer();if(!u)return;
+  const regs=u.itens.map(i=>movs.find(x=>x.id===i.id));
+  if(regs.some(m=>!m)){toast('Esse item foi excluído em outro aparelho: não desfiz.',3000);return;}
+  if(regs.some((m,n)=>fotoReg(m)!==u.itens[n].depois)){toast('Esse item já mudou depois disso (venda ou edição): não desfiz.',3500);return;}
+  regs.forEach((m,n)=>{const antes=u.itens[n].antes;CAMPOS_CHEGADA.forEach(k=>{if(k in antes)m[k]=antes[k];else delete m[k];});});
+  save();diarioReg('desfez a chegada',regs.length>1?u.rot:rotDe(regs[0]));toast('Desfeito: voltou como estava');render();if(document.getElementById('modal')&&regs[0].notaId)abrirNota(regs[0].notaId);}
 /* A NOTA INTEIRA (Felype 03/10/2026: "dei entrada numa nota com vários itens... agora não tenho a opção de tirar do a caminho e colocar em
    estoque ou coleção"): a compra avulsa tinha "✓ chegou" e "⭐ coleção" e a tela da nota não tinha nenhum dos dois. Só mexe no que ainda está
    'Pedido' (a caminho) — peça já separada pra coleção ou já vendida antes de chegar tem a confirmação própria (`chegouPeca`) e não é tocada. */
@@ -6953,8 +7104,8 @@ function nItens(n){return n+(n===1?' item':' itens');}
 function resumoDaNota(its){const q=its.reduce((s,x)=>s+(+x.qtd||1),0),v=its.reduce((s,x)=>s+(+x.valor||0),0);return nItens(its.length)+', '+q+' un · '+fmt(v);}
 function chegouNota(nid){const its=pedidosDaNota(nid);if(!its.length){toast('Nenhum item desta nota está a caminho');return;}
   if(!confirm('Confirmar que chegou?\n\n'+resumoDaNota(its)+' desta nota '+(its.length===1?'está':'estão')+' a caminho — todos entram no estoque disponível hoje.\n\nSe só parte chegou, cancele e use "✓ chegou" no item que chegou. Peças já separadas pra coleção ou vendidas antes de chegar não mudam: têm a própria confirmação.'))return;
-  its.forEach(aplicaChegada);
-  save();diarioReg('marcou nota chegada',(its[0].notaNum?'nota '+its[0].notaNum+' — ':'')+nItens(its.length));toast('Nota chegou — '+nItens(its.length)+' no estoque ✓');fecharModal();abrirNota(nid);render();}
+  const voltas=its.map(x=>({id:x.id,antes:retratoChegada(x)}));its.forEach(aplicaChegada);
+  save();diarioReg('marcou nota chegada',(its[0].notaNum?'nota '+its[0].notaNum+' — ':'')+nItens(its.length));toast('Nota chegou — '+nItens(its.length)+' no estoque ✓');fecharModal();abrirNota(nid);render();ofereceDesfazer(voltas,'a nota, '+nItens(its.length));}
 function separarNotaParaColecao(nid){const its=pedidosDaNota(nid);if(!its.length){toast('Nenhum item desta nota está a caminho');return;}
   if(!confirm('Mandar pra COLEÇÃO tudo que está a caminho desta nota?\n\n'+resumoDaNota(its)+' ficam separados pra coleção: não serão vendidos e saem do estoque disponível. Continuam "aguardando chegada" até você confirmar a chegada de cada um.\n\nSe só parte vai pra coleção, cancele e use "⭐ p/ coleção" no item.'))return;
   its.forEach(m=>aplicaSeparacaoColecao(m.id,+m.qtd||1));
@@ -7699,11 +7850,11 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
   const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='12/12 00h50';
+const BUILD_TAG='12/12 10h36';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1797047440472;
+const BUILD_TS=1797082570656;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).

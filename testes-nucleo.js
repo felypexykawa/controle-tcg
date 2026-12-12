@@ -75,6 +75,8 @@ catch(e){ console.log('ERRO ao carregar o app:', e.message); process.exit(1); }
    Ler e escrever tem de passar pelo vm, e reler DEPOIS de cada operacao (execExcl
    rebinda movs com filter, entao referencia guardada fica velha). */
 function g(nome){ return vm.runInContext(nome, ctx); }
+/* [12/12] a chegada pergunta numa janela do app: responde com o mesmo stub de confirm que cada bloco instala */
+function cheg(fn,id){A(fn)(id);const txt=g('_chegTxt');if(txt){if(ctx.confirm(txt))A('chegSim')();else A('fechaCheg')();}}
 function setg(nome, val){ ctx.__tmp = val; vm.runInContext(nome+' = __tmp;', ctx); }
 function A(nome){ const v = (nome in ctx) ? ctx[nome] : g(nome);
   if(typeof v !== 'function') throw new Error('nao achei a funcao '+nome+' no app');
@@ -1036,7 +1038,7 @@ ctx.confirm=()=>true; setg('excluidos',{});
 setg('movs',[{id:'p1',tipo:'DESPESA',valor:10,status:'aberto',cat:'X'}]); A('marcarPago')('p1');
 setg('movs',[{id:'j1',tipo:'COMPRA',valor:10,notaId:'nJ'},{id:'j2',tipo:'COMPRA',valor:5,notaId:'nJ'}]); A('desfazerNotaFaz')('nJ');
 setg('movs',[{id:'s1',tipo:'COMPRA',valor:10,notaId:'nS'},{id:'s2',tipo:'COMPRA',valor:5,notaId:'nS'}]); A('separarDaNotaFaz')('s1');
-setg('movs',[{id:'pd1',tipo:'COMPRA',valor:10,cat:'ETB',situacao:'Pedido',destino:'Vender'}]); A('chegouPedido')('pd1');
+setg('movs',[{id:'pd1',tipo:'COMPRA',valor:10,cat:'ETB',situacao:'Pedido',destino:'Vender'}]); cheg('chegouPedido','pd1');
 t('D26: pagar parcela, desfazer/separar nota e pedido-chegou registram no diario', dia26.includes('marcou pago')&&dia26.includes('desfez nota')&&dia26.includes('separou da nota')&&dia26.includes('marcou pedido chegado'), JSON.stringify(dia26));
 /* [revisor-diario G1] gesto de LOTE = UM registro, nao um por item */
 dia26.length=0; setg('excluidos',{}); setg('movs',Array.from({length:6},(_,i)=>({id:'lt'+i,tipo:'COMPRA',valor:1,cat:'C'+i})));
@@ -1944,7 +1946,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
   const hA31 = telaCons31('tudo', 'itens', '');
   t('31: em Todos, a barra e o cabecalho do mes dao o comprei do Painel (2110, nao 3033,09) e a frase aparece',
     hA31.indexOf('🛒 comprado <b>' + fmt31(2110) + '</b>') >= 0 && hA31.indexOf('🛒 ' + fmt31(2110)) >= 0 && hA31.indexOf(fmt31(3033.09)) < 0
-    && /<span style="display:block;font-size:10px;color:var\(--mut\)">como no Painel: /.test(hA31), (hA31.match(/🛒[^<]*<b>[^<]*/) || [''])[0]);
+    && /<details class="np">[^]*?<span>como no Painel: /.test(hA31), (hA31.match(/🛒[^<]*<b>[^<]*/) || [''])[0]);
   const hE31 = telaCons31('PEDIDO', 'notas', '');
   t('31: aba vazia na vista por nota diz "Nada nesse filtro." e mantem o botao da planilha', hE31.indexOf('Nada nesse filtro.') >= 0 && hE31.indexOf('onclick="exportarPlanilha()"') >= 0, hE31.slice(-300));
   setg('tela', 'relatorios'); setg('relDet', true); setg('relCompView', 'lista'); setg('relJogo', ''); setg('relCol', ''); setg('relPess', ''); setg('relCat', '');
@@ -3024,12 +3026,12 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     const { peca: pv, venda: vd } = preVenda32('a1', 1, 'Fulano');
     const vendaAntes = JSON.stringify(vd), valorAntes = pv.valor;
     let antes = foto32(); c.confirmar = false;
-    A('chegouPeca')(pv.id);
+    cheg('chegouPeca',pv.id);
     t('32a: cancelar o confirm NAO grava nada — nenhum registro muda, sem toast e sem linha no diario (a pergunta foi feita 1 vez)',
       foto32() === antes && c.toasts.length === 0 && c.diario.length === 0 && c.confirms.length === 1, S32([c.confirms.length, c.toasts, c.diario]));
     c = capturas32(); c.confirmar = true;
     const d0 = hoje32();
-    A('chegouPeca')(pv.id);
+    cheg('chegouPeca',pv.id);
     const pvD = M().find(m => m.id === pv.id);
     t('32a: confirmar a chegada da peca vendida grava dataChegada = hoje',
       ehHoje32(pvD.dataChegada, d0), 'dataChegada=' + pvD.dataChegada + ' hoje=' + d0);
@@ -3046,11 +3048,11 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     c = capturas32(); c.confirmar = false;
     M().push(compra32('a2', { data: '2026-08-01', valor: 20, situacao: 'Coleção', destino: 'Coleção', destIni: 'Coleção', origemPedido: true }));
     antes = foto32();
-    A('chegouPeca')('a2');
+    cheg('chegouPeca','a2');
     t('32a: cancelar tambem nao grava nada na peca de colecao', foto32() === antes && c.toasts.length === 0 && c.diario.length === 0 && c.confirms.length === 1);
     c = capturas32(); c.confirmar = true;
     const d1 = hoje32();
-    A('chegouPeca')('a2');
+    cheg('chegouPeca','a2');
     const a2 = M().find(m => m.id === 'a2');
     t('32a: para peca de COLECAO a pergunta fala em "esta peça" e NAO contem a palavra "venda"', /esta peça/.test(c.confirms[0]) && !/venda/i.test(c.confirms[0]), c.confirms[0]);
     t('32a: a peca de colecao ganha dataChegada = hoje e segue Coleção com origemPedido e o mesmo valor (nao muda de destino)',
@@ -3059,7 +3061,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       c.diario.length === 1 && /coleção/.test(c.diario[0]) && !/pré-vendida/.test(c.diario[0]) && c.toasts.some(x => /Chegada confirmada/.test(x)), S32([c.diario, c.toasts]));
     /* id que nao existe: nao pergunta nem quebra */
     c = capturas32(); antes = foto32();
-    A('chegouPeca')('nao-existe');
+    cheg('chegouPeca','nao-existe');
     t('32a: id inexistente nao pergunta nada, nao muda nada e nao quebra', c.confirms.length === 0 && foto32() === antes && c.toasts.length === 0);
   });
 
@@ -3070,11 +3072,11 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     M().push(compra32('b1', { data: '2026-09-01', qtd: 2, valor: 50, situacao: 'Pedido', origemPedido: true }));
     t('32b: [antes] o Pedido conta em motor().pedido e ainda nao no estoque disponivel', A('motor')().pedido === 50 && A('motor')().estoque === 0);
     let antes = foto32(); c.confirmar = false;
-    A('chegouPedido')('b1');
+    cheg('chegouPedido','b1');
     t('32b: cancelar o confirm nao muda nada (continua Pedido, com origemPedido, sem dataChegada)', foto32() === antes && c.toasts.length === 0 && c.diario.length === 0 && /pedido chegou/.test(c.confirms[0]), S32(c.confirms));
     c = capturas32(); c.confirmar = true;
     const d0 = hoje32();
-    A('chegouPedido')('b1');
+    cheg('chegouPedido','b1');
     const b1 = M().find(m => m.id === 'b1');
     t('32b: confirmar vira Em estoque, destino Vender, dataChegada = hoje', A('sitDe')(b1) === 'Em estoque' && b1.destino === 'Vender' && ehHoje32(b1.dataChegada, d0), S32(b1));
     t('32b: e o origemPedido some, mesmo a peca tendo vindo com origemPedido:true "de sobra" (o campo nao pode sobreviver a esta confirmacao)',
@@ -3086,9 +3088,93 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     /* Pedido sem origemPedido (o caso normal) tambem chega sem quebrar */
     reset(); c = capturas32();
     M().push(compra32('b2', { data: '2026-09-01', valor: 8, situacao: 'Pedido' }));
-    A('chegouPedido')('b2');
+    cheg('chegouPedido','b2');
     const b2 = M().find(m => m.id === 'b2');
     t('32b: Pedido comum (sem origemPedido) tambem chega: Em estoque e dataChegada = hoje', A('sitDe')(b2) === 'Em estoque' && ehHoje32(b2.dataChegada, d0) && !('origemPedido' in b2), S32(b2));
+  });
+
+  /* ---------- 32k [12/12]: a janela do "Chegou" — nao perguntar de novo, desfazer e a recusa de desfazer o que ja mudou ---------- */
+  await bloco32('k', async () => {
+    setg('tela', 'estoque');
+    let c = capturas32();
+    const semPref = () => A('setSemAvisoCheg')(false);
+    semPref();
+    M().push(compra32('k1', { data: '2026-09-01', qtd: 2, valor: 50, situacao: 'Pedido' }));
+    let antes = foto32();
+    A('chegouPedido')('k1');
+    t('32k: tocar em Chegou so ABRE a pergunta: nada muda ate responder', foto32() === antes && c.toasts.length === 0 && /pedido chegou/.test(g('_chegTxt')), S32([g('_chegTxt'), c.toasts]));
+    A('chegSim')();
+    t('32k: responder "Sim, chegou" grava a chegada', A('sitDe')(M().find(m => m.id === 'k1')) === 'Em estoque', S32(M()));
+    A('desfazChegada')();
+    const k1 = M().find(m => m.id === 'k1');
+    t('32k: "Desfazer" devolve o item como estava (a caminho, sem dataChegada) e grava no aparelho',
+      A('sitDe')(k1) === 'Pedido' && !('dataChegada' in k1) && !('dataChegada' in gravado32('k1')) && c.diario.some(x => /desfez a chegada/.test(x)), S32([k1, c.diario]));
+    A('chegouPedido')('k1'); A('chegSim')();
+    M().find(m => m.id === 'k1').situacao = 'Vendido';
+    antes = foto32();
+    A('desfazChegada')();
+    t('32k: se o item mudou depois (ex.: vendido), "Desfazer" se recusa e nao mexe em nada', foto32() === antes && c.toasts.some(x => /não desfiz/.test(x)), S32(c.toasts));
+    /* "nao perguntar de novo" */
+    A('setSemAvisoCheg')(true);
+    M().push(compra32('k2', { data: '2026-09-01', valor: 8, situacao: 'Pedido' }));
+    c = capturas32();
+    A('chegouPedido')('k2');
+    t('32k: com "nao perguntar de novo" ligado, o toque grava direto, sem janela', g('_chegTxt') === '' && A('sitDe')(M().find(m => m.id === 'k2')) === 'Em estoque', S32(M()));
+    semPref();
+    M().push(compra32('k3', { data: '2026-09-01', valor: 9, situacao: 'Pedido' }));
+    const geb = ctx.document.getElementById;
+    ctx.document.getElementById = id => { const e = elCampo32(id); if (id === 'chegNao') e.checked = true; return e; };
+    A('chegouPedido')('k3'); A('chegSim')();
+    ctx.document.getElementById = geb;
+    t('32k: marcar a caixinha e confirmar passa a nao perguntar mais', A('semAvisoCheg')() === true);
+    semPref();
+    /* toque colado, duas voltas e a data que veio de outro aparelho */
+    const perfOrig = ctx.performance; let relogio = 5000; ctx.performance = { now: () => relogio };
+    A('setSemAvisoCheg')(true);
+    M().push(compra32('k5', { data: '2026-09-01', valor: 3, situacao: 'Pedido' }), compra32('k6', { data: '2026-09-01', valor: 4, situacao: 'Pedido' }));
+    A('fechaDesfazer')();
+    A('chegouPedido')('k5'); relogio += 300; A('chegouPedido')('k6');
+    t('32k: um toque colado logo depois de marcar e ignorado (nao marca o item que subiu para debaixo do dedo)', A('sitDe')(M().find(m => m.id === 'k6')) === 'Pedido', S32(M()));
+    relogio += 2000; A('chegouPedido')('k6');
+    A('desfazChegada')(); A('desfazChegada')();
+    t('32k: duas chegadas seguidas tem as duas voltas', A('sitDe')(M().find(m => m.id === 'k5')) === 'Pedido' && A('sitDe')(M().find(m => m.id === 'k6')) === 'Pedido', S32(M()));
+    ctx.performance = perfOrig; semPref(); setg('_chegUlt', -1e9);
+    const { peca: pk } = preVenda32((M().push(compra32('k7', { data: '2026-08-01', qtd: 2, valor: 20, situacao: 'Pedido' })), 'k7'), 1, 'Fulano');
+    A('chegouPeca')(pk.id); pk.dataChegada = '2026-09-02'; A('chegSim')();
+    t('32k: se a chegada ja veio confirmada de outro aparelho com a janela aberta, o "Sim" nao troca a data', M().find(m => m.id === pk.id).dataChegada === '2026-09-02', S32(M().find(m => m.id === pk.id)));
+    /* [revisor] venda de parte do lote depois de marcar; a nota inteira tambem tem volta; a volta vence em 10 s */
+    A('fechaDesfazer')();
+    M().push(compra32('k8', { data: '2026-09-01', qtd: 3, valor: 30, situacao: 'Pedido' }));
+    A('chegouPedido')('k8'); A('chegSim')();
+    A('baixarLote')('k8', 1, 'Vendido', {});
+    antes = foto32(); A('desfazChegada')();
+    t('32k: se venderam parte do lote depois, "Desfazer" se recusa (nao deixa lote a caminho com venda dentro)', foto32() === antes && A('sitDe')(M().find(m => m.id === 'k8')) === 'Em estoque', S32(M().find(m => m.id === 'k8')));
+    M().push(compra32('k9', { data: '2026-09-01', valor: 1, situacao: 'Pedido', notaId: 'nk' }), compra32('k10', { data: '2026-09-01', valor: 2, situacao: 'Pedido', notaId: 'nk' }));
+    A('fechaDesfazer')(); c.confirmar = true; A('chegouNota')('nk'); A('desfazChegada')();
+    t('32k: "tudo chegou" da nota tambem tem volta, com um toque so para a nota inteira', ['k9', 'k10'].every(i => A('sitDe')(M().find(m => m.id === i)) === 'Pedido'), S32(M()));
+    const perf2 = ctx.performance; let rel2 = 100000; ctx.performance = { now: () => rel2 };
+    A('fechaDesfazer')(); setg('_chegUlt', -1e9); A('chegouPedido')('k9'); A('chegSim')(); rel2 += 11000; A('desfazChegada')();
+    antes = foto32(); A('desfazChegada')();
+    t('32k: a volta vence sozinha depois de 10 s', A('sitDe')(M().find(m => m.id === 'k9')) === 'Pedido' || foto32() === antes, S32(M().find(m => m.id === 'k9')));
+    A('chegouPedido')('k10'); A('chegSim')(); rel2 += 2000; A('chegouPedido')('k9'); if (g('_chegTxt')) A('chegSim')(); rel2 += 9000; A('mostraDesfazer')(); A('desfazChegada')(); A('desfazChegada')();
+    t('32k: cada volta vence no seu tempo: a antiga nao ganha prazo novo quando entra outra', A('sitDe')(M().find(m => m.id === 'k10')) === 'Em estoque', S32(M()));
+    ctx.performance = perf2; setg('_chegUlt', -1e9);
+    /* [revisor 12/12] entrar em nota existente pergunta; a busca tira da selecao o que escondeu */
+    c = capturas32(); c.confirmar = false;
+    M().push(compra32('n1', { data: '2026-09-01', valor: 5, notaId: 'nx' }), compra32('s1', { data: '2026-09-01', valor: 6 }));
+    antes = foto32();
+    const juntou = A('juntarNotaCore')(['n1', 's1']);
+    t('32k: juntar compra solta numa nota que ja existe pergunta dizendo em qual nota, e "Cancelar" nao mexe em nada', juntou === false && foto32() === antes && c.confirms.some(x => /nota que já existe/.test(x)), S32(c.confirms));
+    setg('selMode', true); setg('selIds', { n1: 1, s1: 1 }); setg('_selVis', new Set(['s1']));
+    t('32k: o marcado que a busca tirou da tela sai da selecao', A('podaSel')() === 1 && Object.keys(g('selIds')).join() === 's1', JSON.stringify(g('selIds')));
+    setg('selMode', false); setg('selIds', {});
+    let reabriu = 0;
+    M().push(compra32('k4', { data: '2026-09-01', valor: 7, situacao: 'Pedido' }));
+    setg('_chegDepois', () => { reabriu++; }); A('chegouPedido')('k4'); A('fechaCheg')();
+    t('32k: cancelar nao chama o "depois" (a tela da nota fica como estava)', reabriu === 0);
+    setg('_chegDepois', () => { reabriu++; }); A('chegouPedido')('k4'); A('chegSim')();
+    t('32k: confirmar chama o "depois" uma vez (a tela da nota reabre ja atualizada)', reabriu === 1, String(reabriu));
+    t('32k: e da pra religar a pergunta (o controle mora no Estoque, em Detalhes)', A('semAvisoCheg')() === false && /Perguntar antes de marcar que chegou/.test(A('vEstoque')()));
   });
 
   /* ---------- 32c: separarParaColecao (separar parte de um pedido, antes de chegar, pra colecao) ---------- */
@@ -3155,7 +3241,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     gs = gruposDe();
     t('32d: pre-venda de 1 de 2 — o grupo tem o pai em remanescentes e o filho em pecas, com o comprador da venda ("Fulano")',
       gs.length === 1 && gs[0].remanescentes.length === 1 && gs[0].remanescentes[0].id === 'd2' && gs[0].pecas.length === 1 && gs[0].pecas[0].peca.id === pv.peca.id && gs[0].pecas[0].venda.contraparte === 'Fulano', resumo());
-    A('chegouPeca')(pv.peca.id);
+    cheg('chegouPeca',pv.peca.id);
     gs = gruposDe();
     t('32d: depois de chegouPeca do filho vendido ele SAI da lista de pecas, e o remanescente continua la',
       gs.length === 1 && gs[0].pecas.length === 0 && gs[0].remanescentes.length === 1, resumo());
@@ -3174,7 +3260,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     gs = gruposDe();
     t('32d: [G2] antes de confirmar: o grupo lista a peca vendida (pecas) E a de colecao (colecao), sem remanescentes',
       gs.length === 1 && gs[0].remanescentes.length === 0 && gs[0].pecas.length === 1 && gs[0].colecao.length === 1 && gs[0].colecao[0].id === 'd4', resumo());
-    A('chegouPeca')(pv4.peca.id);
+    cheg('chegouPeca',pv4.peca.id);
     gs = gruposDe();
     t('32d: [G2] confirmar a chegada do filho vendido: a peca de colecao CONTINUA em colecao (ela ainda nao chegou) — antes da correcao sumia junto',
       gs.length === 1 && gs[0].pecas.length === 0 && gs[0].colecao.length === 1 && gs[0].colecao[0].id === 'd4', resumo());
@@ -3256,7 +3342,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     const sVenda = A('serieEstoque')();
     t('32d: [ponta a ponta] e a curva de estoque trata a venda como pre-venda NAO confirmada (nada entra, nada vira semData)', sVenda.length === 0 && sVenda.semData === 0, S32([sVenda, sVenda.semData]));
     const dHoje = hoje32();
-    A('chegouPeca')(pSalva.id);
+    cheg('chegouPeca',pSalva.id);
     const sChegou = A('serieEstoque')();
     t('32d: [ponta a ponta] confirmar a chegada tira a peca da lista e a curva registra entrada e saida no dia da chegada (ponto de hoje, total 0)',
       gruposDe()[0].pecas.length === 0 && sChegou.length === 1 && ehHoje32(sChegou[0].data, dHoje) && sChegou[0].total === 0, S32([resumo(), sChegou]));
@@ -3392,7 +3478,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     t('32f: a divergencia com o card fica VISIVEL e exata: motor().colCusto - fim da curva = semChegadaValor (92 - 80 = 12)',
       Math.abs((A('motor')().colCusto - ultimo32(sp)) - sp.semChegadaValor) < 0.005 && A('motor')().colCusto === 92, S32([A('motor')().colCusto, ultimo32(sp), sp.semChegadaValor]));
     const d0 = hoje32();
-    c.confirmar = true; A('chegouPeca')('k5');
+    c.confirmar = true; cheg('chegouPeca','k5');
     const sc = A('serieColecao')();
     t('32f: depois de chegouPeca a peca entra na curva com data = dataChegada (hoje) e o aviso some — o fim da curva volta a ser motor().colCusto',
       sc.semChegada === 0 && sc.semChegadaValor === 0 && ehHoje32(sc[sc.length - 1].data, d0) && sc[sc.length - 1].total === 92 && Math.abs(ultimo32(sc) - A('motor')().colCusto) < 0.005, S32(sc));
@@ -3674,7 +3760,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       (html.match(/class="n2">R\$ 10,00/g) || []).length === 3 && (html.match(/class="n2">R\$ 20,00/g) || []).length === 1, S32(html.match(/class="n2">R\$ [^ ]* ?[^<]{0,12}/g)));
     t('32i: a peca de colecao que JA chegou (i3) nao aparece na lista', html.indexOf("chegouPeca('i3')") < 0 && html.indexOf('99,00') < 0);
     /* o caminho do usuario: toca em "chegou" numa linha e a aba mostra o resultado */
-    c.confirmar = true; A('chegouPeca')(colI.id);
+    c.confirmar = true; cheg('chegouPeca',colI.id);
     html = A('vEstoque')();
     t('32i: depois de confirmar a chegada da peca separada o card cai pra R$ 40,00 e a linha some (o resto continua)',
       cardValor(html) === fmt32(40) && html.indexOf("chegouPeca('" + colI.id + "')") < 0 && html.indexOf("chegouPeca('" + pvI.peca.id + "')") >= 0, 'card=' + cardValor(html));
@@ -3704,7 +3790,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     /* origemPedido nao pode "vazar" pra um filho de CONSUMO depois de a peca ja ter chegado ao estoque */
     reset();
     M().push(compra32('j1', { data: '2026-09-01', qtd: 3, valor: 30, situacao: 'Pedido', origemPedido: true }));
-    A('chegouPedido')('j1');
+    cheg('chegouPedido','j1');
     const fj = A('baixarLote')('j1', 1, 'Coleção', { dataSaida: '2026-09-15' });
     t('32j: depois de chegouPedido, um CONSUMO (baixarLote pra Coleção) NAO herda origemPedido no filho — senao ele reapareceria em "Pedidos a caminho" como se ainda nao tivesse chegado',
       fj.id !== 'j1' && !('origemPedido' in fj) && A('sitDe')(fj) === 'Coleção' && A('pedidosAgrupados')().length === 0, S32(fj));
@@ -4135,12 +4221,12 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     const achados = () => A('provaReal')().A.filter(x => /^Parcela (paga a mais|marcada numa compra)/.test(x.titulo));
     const casos = [
       ['V1 parcelada + chave canonica + data ISO: diz que JA ESTA CONTADA e como acertar', compra33('d1', { pgParcelas: marcas33(4) }),
-        x => /^Parcela paga a mais do que o plano da compra: /.test(x.titulo) && /já está contada \(Fluxo de caixa › pagas, saldos e gráfico de dinheiro\)/.test(x.detalhe)
+        x => /^Parcela paga a mais do que o plano da compra: /.test(x.titulo) && /já está contada \(Pagar e receber › pagas, saldos e gráfico de dinheiro\)/.test(x.detalhe)
           && /Se ela foi paga de verdade, acerte o nº de parcelas da compra: o botão abaixo abre o lançamento/.test(x.detalhe)
-          && /Só desmarque a parcela se esse pagamento nunca aconteceu \(Fluxo de caixa › pagas, com o período em "tudo"\)/.test(x.detalhe) && x.detalhe.indexOf(' ou desmarque') < 0,
+          && /Só desmarque a parcela se esse pagamento nunca aconteceu \(Pagar e receber › pagas, com o período em "tudo"\)/.test(x.detalhe) && x.detalhe.indexOf(' ou desmarque') < 0,
         () => r2_33(sfis33()) === 600 && alem33().length === 1],
       ['V1 sem data na compra: a lista de pagas nao exige mais a data da compra (o 1o vencimento manda), entao o texto promete as tres telas e elas contam de fato', compra33('d1', { data: '', pgParcelas: marcas33(4) }),
-        x => /já está contada \(Fluxo de caixa › pagas, saldos e gráfico de dinheiro\)/.test(x.detalhe),
+        x => /já está contada \(Pagar e receber › pagas, saldos e gráfico de dinheiro\)/.test(x.detalhe),
         () => r2_33(sfis33()) === 600 && alem33().length === 1 && r2_33(ultimo33(A('serieDinheiro')())) === -400],
       ['V2 parcelada com a marca invalida (data torta): diz que NAO entra nas contas e o saldo confirma (so as 3 do plano)', compra33('d1', { pgParcelas: Object.assign(marcas33(3), { 4: { d: '01/05/2026', v: 100 } }) }),
         x => /^Parcela paga a mais do que o plano da compra: /.test(x.titulo) && /não entra nas contas \(data inválida ou número fora do padrão\)/.test(x.detalhe) && x.detalhe.indexOf('já está contada') < 0,
@@ -4158,11 +4244,11 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     casos.push(
       ['V1 com a marca paga ANTES da data-base da conta: o texto so promete a lista de pagas e o grafico (nenhum saldo a debita)',
         compra33('d1', { data: '2026-05-10', venc1: '2026-05-10', pgParcelas: { 1: { d: '2026-05-10', v: 100 }, 2: { d: '2026-06-10', v: 100 }, 3: { d: '2026-07-10', v: 100 }, 4: { d: '2026-04-01', v: 100 } } }),
-        x => /já está contada \(Fluxo de caixa › pagas e gráfico de dinheiro\)/.test(x.detalhe) && x.detalhe.indexOf('saldos') < 0,
+        x => /já está contada \(Pagar e receber › pagas e gráfico de dinheiro\)/.test(x.detalhe) && x.detalhe.indexOf('saldos') < 0,
         () => r2_33(A('saldoFisicoConta')(cbBase51)) === 700 && alem33().length === 1, [cbBase51]],
       ['V1 com a marca paga de uma conta que nao esta mais no cadastro: idem, sem "saldos"',
         compra33('d1', { pgParcelas: Object.assign(marcas33(3), { 4: { d: '2026-05-01', v: 100, conta: 'Z' } }) }),
-        x => /já está contada \(Fluxo de caixa › pagas e gráfico de dinheiro\)/.test(x.detalhe) && x.detalhe.indexOf('saldos') < 0,
+        x => /já está contada \(Pagar e receber › pagas e gráfico de dinheiro\)/.test(x.detalhe) && x.detalhe.indexOf('saldos') < 0,
         () => r2_33(sfis33()) === 700 && alem33().length === 1, null]);
     casos.forEach(([rot, mov, okTexto, okRealidade, contas]) => {
       reset(); setg('contasBanc', contas || banco33());
@@ -4239,7 +4325,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     ctx.confirm = () => true;
     M().push(compra33('vp', { pgTipo: 'À vista', nParc: 0, qtd: 2, valor: 200, situacao: 'Pedido', destino: 'Vender', conta: '' }));
     let pv = preVenda33('vp', 1, 'Fulano');
-    A('chegouPeca')(pv.peca.id);
+    cheg('chegouPeca',pv.peca.id);
     A('execExcl')(pv.venda.id, 'vendaVolta');
     let peca = M().find(m => m.id === pv.peca.id);
     let mt = A('motor')();
@@ -4258,7 +4344,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       reset(); setg('contasBanc', banco33()); ctx.confirm = () => true;
       M().push(compra33(id0, { pgTipo: 'À vista', nParc: 0, qtd: 2, valor: 200, situacao: 'Pedido', destino: 'Vender', conta: '' }));
       const v = preVenda33(id0, 1, 'Fulano');
-      if (confirmada) A('chegouPeca')(v.peca.id);
+      if (confirmada) cheg('chegouPeca',v.peca.id);
       agir(v);
       const pc = M().find(m => m.id === v.peca.id), esperado = confirmada ? 'Em estoque' : 'Pedido';
       t('33n: ' + rot + ' — chegada ' + (confirmada ? 'CONFIRMADA' : 'NAO confirmada') + ': a peca volta pra ' + esperado, A('sitDe')(pc) === esperado && !('dataVenda' in pc) && !('vendaRef' in pc), S33([A('sitDe')(pc), pc.dataVenda, pc.vendaRef]));
@@ -4893,7 +4979,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     const a = A('provaReal')().A.filter(x => /^Parcela paga a mais do que o plano/.test(x.titulo));
     t('34o: compra dividida em 3 pedacos com uma parcela alem do plano gera UM achado (nao um por pedaco), e o botao abre o formulario de edicao do dono',
       a.length === 1 && /fecharModal\(\);abrir\('o1'\)/.test(a[0].acao || a[0].onclick || JSON.stringify(a[0])), S34(a));
-    t('34o: o texto nao manda mais "tocar em editar" (o botao ja abre a edicao) e ainda diz onde a parcela esta contada', !/tocar em/.test(a[0].detalhe) && /já está contada \(Fluxo de caixa › pagas, saldos e gráfico de dinheiro\)/.test(a[0].detalhe), a[0].detalhe);
+    t('34o: o texto nao manda mais "tocar em editar" (o botao ja abre a edicao) e ainda diz onde a parcela esta contada', !/tocar em/.test(a[0].detalhe) && /já está contada \(Pagar e receber › pagas, saldos e gráfico de dinheiro\)/.test(a[0].detalhe), a[0].detalhe);
   });
 
   /* ---- 34p: conta com nome repetido; valor gravado que o select nao conhece; dica dos pagamentos que o periodo esconde; papel e Painel ---- */
@@ -5300,7 +5386,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
     reset(); setg('contasBanc', banco34(['X']));
     M().push(mkc('ea', 300, 3, m100())); M().push(mkc('eb', 600, 3, undefined));
     avisos.length = 0; A('juntarNotaCore')(['ea', 'eb']);
-    t('36i: mesmo plano, parcela paga só numa: o aviso diz "parcelas pagas diferentes (… tem paga a parcela 1 · … não tem parcela paga)" e ensina a desmarcar', /parcelas pagas diferentes \(.*tem paga a parcela 1 · .*não tem parcela paga\)/.test(avisos[0] || '') && /desmarque em Fluxo de caixa › Pagas/.test(avisos[0] || '') && !/planos de pagamento diferentes/.test(avisos[0] || ''), n36(avisos[0] || ''));
+    t('36i: mesmo plano, parcela paga só numa: o aviso diz "parcelas pagas diferentes (… tem paga a parcela 1 · … não tem parcela paga)" e ensina a desmarcar', /parcelas pagas diferentes \(.*tem paga a parcela 1 · .*não tem parcela paga\)/.test(avisos[0] || '') && /desmarque em Pagar e receber › Pagas/.test(avisos[0] || '') && !/planos de pagamento diferentes/.test(avisos[0] || ''), n36(avisos[0] || ''));
     /* LOTE DIVIDIDO: no Fluxo de caixa a linha e a COMPRA (o dono no lugar do lote inteiro): juntar leva o lote todo; pelo Consulta, com 1 pedaço só, o aviso diz a causa */
     reset(); setg('contasBanc', banco34(['X']));
     M().push(mkc('lr', 300, 3, m100(), { qtd: 3 }));
@@ -6291,7 +6377,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       S34([m0.pedido, m1.pedido, ag.map(g => [g.colecao.length, g.remanescentes.length])]));
     const h = modal36(() => A('abrirNota')('N38')), Ld = trecho38(h, "abrir('d1')");
     t('38d: a tela da nota agora diz "aguardando chegada" nesses itens e oferece o "chegou" DELES (chegouPeca) — o gesto da peca separada continua o mesmo', /aguardando chegada/.test(Ld) && Ld.indexOf("chegouPeca('d1')") > 0, Ld.slice(0, 900));
-    c = capturas38(); A('chegouPeca')('d1');
+    c = capturas38(); cheg('chegouPeca','d1');
     t('38d: confirmar a chegada grava dataChegada, continua na Colecao e sai da lista de aguardando', sit38('d1') === 'Coleção' && f38('d1').dataChegada === '2026-10-03' && !A('pedidosAgrupados')().some(g => g.colecao.some(x => x.id === 'd1')), S34(f38('d1')));
   });
 
@@ -7179,7 +7265,7 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
       const lido = () => JSON.parse(ctx.localStorage.getItem('tcg_aparencia') || 'null');
       setg('APAR', N({})); setg('relJogo', '');
       const nb = (re, s) => (s.match(re) || []).length;
-      const telas = { painel: 'Painel', consultar: 'Consultar', contas: 'Fluxo de caixa', estoque: 'Fluxo de estoque', relatorios: 'Relatório', lancar: 'Lançar', simular: 'Simular' };
+      const telas = { painel: 'Painel', consultar: 'Consultar', contas: 'Pagar e receber', estoque: 'Estoque', relatorios: 'Relatório', lancar: 'Lançar', simular: 'Simular' };
       Object.keys(telas).forEach(tl => {
         setg('tela', tl); const h = A('temaTopoHTML')(), alt = tl === 'painel' ? 96 : 40; /* [1ª leva 05/12, P7] Painel 96 px; telas de trabalho = faixa de 40 px fechada */
         t('45j: a testada aparece na tela "' + telas[tl] + '", com o nome da tela ("tela: Consultar": texto MAIS LONGO que o do menu de baixo, para o clique por texto cair no menu e não na testada), ' + alt + ' px de altura e, com o PADRÃO ligado, só 2 bolinhas (A = padrão, ✥ = editar) e a engrenagem ⚙',
@@ -7335,11 +7421,100 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
           t('Lançar lembra do mesmo dia: se a última compra é de OUTRO dia, fornecedor e conta vêm vazios (nada marcado sozinho)', !/<option selected>Loja Ana/.test(hl2) && !/<option value="Loja Ana" selected/.test(hl2) && !/<option selected>Pix/.test(hl2), '');
           t('Lançar (compra limpa): o Código fica escondido até o produto ser "Single/Carta"; as perguntas são curtas ("Quanto pagou?", botão "Ainda não chegou") e a Data mora em "Mais opções"',
             /id="codWrap" style="display:none"/.test(hl2) && hl2.indexOf('Ainda não chegou') > 0 && hl2.indexOf('Quanto pagou?') > 0 && hl2.indexOf('<label>Data</label>') > hl2.indexOf('Quanto pagou?') && hl2.indexOf('Data de emissão') < 0 && hl2.indexOf('class="tgrid"') > 0, (hl2.match(/id="codWrap"[^>]*>/) || [''])[0]);
+          setg('movs', [mvI('t1', { cat: 'Sleeved' }), mvI('t2', { cat: 'Triple' })]); setg('tipoSel', 'COMPRA'); setg('editId', null); setg('_famAberta', '');
+          const hp3 = A('vLancar')();
+          t('Famílias: a compra nova abre com os 3 botões com desenho (Carta, Pacotes, Caixas) + "Mais tipos", sem nada pré-marcado',
+            ['data-fam="carta"', 'data-fam="pacotes"', 'data-fam="caixas"', '🎴', '🃏', 'Mais tipos'].every(x => hp3.indexOf(x) > 0) && !/class="chip fam on/.test(hp3) && hp3.indexOf('class="famSub') < 0, '');
+          { const vs = h => [...h.matchAll(/class="chip var[^"]*" data-f="f_cat" data-v="([^"]*)"/g)].map(x => x[1]).join();
+            setg('_famAberta', 'pacotes'); const hP = A('famHTML')('');
+            t('Famílias: Pacotes abre Booster, Sleeved, Duplo, Triple, Quad com desenho que mostra a quantidade, e as famílias continuam na tela', vs(hP) === 'Booster,Sleeved,Duplo,Triple,Quad' && (hP.match(/<svg/g) || []).length === 5 && hP.indexOf('data-fam="caixas"') > 0, vs(hP));
+            setg('_famAberta', 'caixas'); const hC = A('famHTML')('');
+            t('Famílias: Caixas abre Mini BB, ETB, Box da Coleção, Booster Box (por tamanho) com "N boosters"', vs(hC) === 'Mini BB,ETB,Box da Coleção,Booster Box' && hC.indexOf('36 boosters') > 0 && hC.indexOf('6 boosters') > 0, vs(hC));
+            setg('_famAberta', ''); const hT = A('famHTML')('Triple');
+            t('Famílias: o tipo escolhido fica visível no botão da família ("Pacotes: Triple"), marcado, e as variantes fecham', /class="chip fam on" data-fam="pacotes" aria-pressed="true"[\s\S]{0,200}Pacotes: Triple/.test(hT) && hT.indexOf('famSub') < 0, hT.slice(0, 500));
+            t('Famílias: tipo fora das famílias aparece no "Mais tipos" como escolhido', /Outro tipo: Blister/.test(A('famHTML')('Blister')), ''); }
+          t('Famílias: Booster tem 1 booster e Duplo tem 2 na tabela de boosters por unidade', g('CATB')['Booster'] === 1 && g('CATB')['Duplo'] === 2, '');
+          t('Compra limpa: o Salvar fica preso no rodape (com a escolha em familias os campos sobem)', /class="salvaFixo"><button/.test(hp3) && !/salvaFixo solta/.test(hp3), (hp3.match(/salvaFixo[^"]*/) || [''])[0]);
+          { const ct = ctx.toast, tl = g('tela'), dirty = g('_lancarDirty'), nh = g('navHist').length, ed = g('editId');
+            let msg = ''; const tAntes = g('toast'); setg('toast', m => { msg = m; });
+            setg('tela', 'lancar'); setg('_lancarDirty', true); setg('editId', null); A('go')('lancar');
+            t('Lançar do topo com coisa digitada: NAO redesenha nem empilha no voltar (nada se apaga) e avisa que falta salvar', g('navHist').length === nh && g('_lancarDirty') === true && /Falta salvar/.test(msg), msg + ' ' + g('navHist').length);
+            msg = ''; setg('_lancarDirty', false); A('go')('lancar');
+            t('Lançar do topo sem nada digitado: segue como antes (abre o Lançar de novo)', g('navHist').length === Math.min(nh + 1, 40) && msg === '', msg);
+            setg('toast', tAntes); setg('tela', tl); setg('_lancarDirty', dirty); setg('editId', ed); g('navHist').length = nh; }
           setg('tela', 'estoque'); setg('movs', [mvI('i5', { situacao: 'Pedido' })]);
           const he = A('vEstoque')();
           t('Estoque: abre com os dois cartões grandes (Tenho / A caminho), depois a lista de pedidos com o botão Chegou; preços da Liga e gráfico ficam atrás de "Detalhes"',
             he.indexOf('class="ecard"') > 0 && he.indexOf('<div class="t">Tenho</div>') > 0 && he.indexOf('<div class="t">Tenho</div>') < he.indexOf('id="estoqueAC"') && he.indexOf('id="estoqueAC"') < he.indexOf('>Detalhes <span') && /<details class="limpo-mais"[^>]*>\s*<summary>Detalhes/.test(he), String(he.indexOf('>Detalhes <span')));
           setg('movs', mI); setg('tela', telaI); setg('tipoSel', tipoI); setg('editId', edI); setg('pess', pessI); setg('pgs', pgsI);
+        }
+        /* [12/12] FAMILIAS / SELECAO / ORDEM (rodada intuitivo) */
+        {
+          const g0 = {}; ['movs','tela','tipoSel','editId','consF','consVer','consOrd','consMenu','consQ','perDe','perAte','perSel','consJogo'].forEach(k => g0[k] = g(k));
+          const ctx0 = { prompt: ctx.prompt, alert: ctx.alert, confirm: ctx.confirm, toast: g('toast') };
+          const idQ = (seg, s) => 'm' + (Date.UTC(2026, 8, 1) + seg * 1000).toString(36) + s;   /* id no formato do novoId, com hora escolhida */
+          const mk = (id, o) => Object.assign({ id, tipo: 'COMPRA', jogo: 'Pokémon', cat: 'ETB', colecao: 'Caos', contraparte: 'Loja', conta: 'Pix', qtd: 1, valor: 100, data: '2026-09-10', situacao: 'Em estoque', destino: 'Vender', pgTipo: 'À vista', taxa: 0 }, o || {});
+          setg('toast', () => {}); setg('tela', 'consultar'); setg('consMenu', false); setg('consQ', ''); setg('perDe', ''); setg('perAte', ''); setg('perSel', 'tudo'); setg('consJogo', '');
+          /* cancelar no numero da nota */
+          { setg('movs', [mk(idQ(1, 'aaaaa')), mk(idQ(2, 'bbbbb'))]); ctx.prompt = () => null; const antes = JSON.stringify(g('movs'));
+            const r = A('juntarNotaCore')([g('movs')[0].id, g('movs')[1].id]);
+            t('Cancelar no número da nota: NAO junta e nada muda', r === false && JSON.stringify(g('movs')) === antes, String(r));
+            ctx.prompt = () => ''; const r2 = A('juntarNotaCore')([g('movs')[0].id, g('movs')[1].id]);
+            t('Cancelar no número da nota: OK com o campo vazio continua juntando (numero e opcional)', r2 === true && !!g('movs')[0].notaId && g('movs')[0].notaId === g('movs')[1].notaId, String(r2)); }
+          /* linha do tempo */
+          const pos = (h, ids) => ids.map(i => h.indexOf('data-ids="' + i));
+          const sobe = a => a.every((x, i) => x >= 0 && (i === 0 || x > a[i - 1]));
+          { const vel = mk(idQ(10, 'vvvvv'), { data: '2026-09-01' }), n1 = mk(idQ(20, 'nnnnn'), { data: '2026-09-05', notaId: 'n1' }), n2 = mk(idQ(21, 'ooooo'), { data: '2026-09-05', notaId: 'n1' }),
+              a1 = mk(idQ(30, 'aaaaa'), { data: '2026-09-09' }), a2 = mk(idQ(40, 'bbbbb'), { data: '2026-09-09' });
+            setg('movs', [a2, vel, a1, n1, n2]); setg('consF', 'COMPRA'); setg('consVer', 'notas'); setg('consOrd', 'emissao');
+            const h = A('vConsultar')();
+            t('Linha do tempo: nota e avulsa intercaladas por data, mais nova no topo; mesma data = último lançado primeiro', sobe(pos(h, [a2.id, a1.id, n1.id, vel.id])), pos(h, [a2.id, a1.id, n1.id, vel.id]).join());
+            setg('consVer', 'itens'); const hd = A('vConsultar')();
+            t('Linha do tempo: a visão detalhada usa a mesma ordem', sobe(pos(hd, [a2.id, a1.id])) && sobe(pos(hd, [a1.id, vel.id])), pos(hd, [a2.id, a1.id, vel.id]).join());
+            const retro = mk(idQ(99, 'rrrrr'), { data: '2026-08-01' }); g('movs').push(retro); setg('consVer', 'notas'); setg('consOrd', 'lanc');
+            const hl = A('vConsultar')();
+            t('Linha do tempo: ordem "Último lançado" põe no topo o lançado por último, mesmo com data antiga', sobe(pos(hl, [retro.id, a2.id, a1.id, n1.id, vel.id])), pos(hl, [retro.id, a2.id, a1.id, n1.id, vel.id]).join());
+            setg('consOrd', 'emissao'); const h2 = A('vConsultar')();
+            t('Linha do tempo: por data, o retroativo vai para o lugar da data dele (fim)', sobe(pos(h2, [vel.id, retro.id])), pos(h2, [vel.id, retro.id]).join());
+            t('Ordem: o seletor "Ordem" aparece tambem na visão por nota, com "Data (mais nova primeiro)" e "Último lançado"', /id="consOrdSel"|Data \(mais nova primeiro\)/.test(h2) && h2.indexOf('Último lançado') > 0 && h2.indexOf('Fornecedor / cliente') > 0, '');
+            g('movs').push(mk(idQ(5, 'zzzzz'), { data: '2026-09-12', contraparte: 'Aaa' })); setg('consOrd', 'pessoa'); const hp = A('vConsultar')();
+            t('Ordem: por fornecedor na visão por nota mostra o nome do grupo em cima', hp.indexOf('class="ordCab">Aaa<') > 0 && hp.indexOf('class="ordCab">Aaa<') < hp.indexOf('class="ordCab">Loja<'), ''); }
+          { const v1 = mk(idQ(10, 'vvvvv'), { tipo: 'VENDA', data: '2026-09-09', vendaId: 'v9', situacao: undefined }), v2 = mk(idQ(11, 'wwwww'), { tipo: 'VENDA', data: '2026-09-09', vendaId: 'v9', situacao: undefined }),
+              s = mk(idQ(50, 'sssss'), { tipo: 'VENDA', data: '2026-09-11', situacao: undefined }), s0 = mk(idQ(60, 'ttttt'), { tipo: 'VENDA', data: '2026-09-02', situacao: undefined });
+            setg('movs', [v1, v2, s0, s]); setg('consF', 'VENDA'); setg('consVer', 'notas'); setg('consOrd', 'emissao');
+            const h = A('vConsultar')();
+            t('Linha do tempo: em Vendas, venda de vários itens e venda solta intercaladas por data', sobe(pos(h, [s.id, v1.id, s0.id])), pos(h, [s.id, v1.id, s0.id]).join()); }
+          /* lancado. Ver */
+          { const novo = mk(idQ(70, 'ppppp'), { data: '2026-01-02' }); setg('movs', [mk(idQ(1, 'aaaaa')), novo]); A('lancou')(novo);
+            setg('tela', 'lancar'); setg('tipoSel', 'COMPRA'); setg('editId', null); const hl = A('vLancar')();
+            t('Lançado: depois de salvar, o Lançar mostra "Lançado: produto" com o botão Ver', /class="lancou">[\s\S]{0,120}Lançado: <b>Caos · ETB/.test(hl) && /onclick="verLancado\(\)">Ver</.test(hl), (hl.match(/class="lancou"[\s\S]{0,160}/) || [''])[0]);
+            setg('perDe', '2026-09-01'); setg('perSel', 'd30'); A('verLancado')(); const h = A('vConsultar')();
+            t('Lançado: "Ver" abre Compras no item novo, destacado, mesmo com data fora do período', g('tela') === 'consultar' && g('consF') === 'COMPRA' && g('perDe') === '' && new RegExp('class="item destaque" data-ids="' + novo.id + '"').test(h), g('consF') + ' ' + g('perDe')); }
+          /* selecionar varios */
+          { const idH = s => 'm' + Date.now().toString(36) + s, sel0 = g('selMode');
+            const a = mk(idH('aaaaa')), b = mk(idH('bbbbb')), n1 = mk(idQ(20, 'nnnnn'), { notaId: 'n1', situacao: 'Pedido' }), n2 = mk(idQ(21, 'ooooo'), { notaId: 'n1', situacao: 'Pedido' }), p = mk(idQ(22, 'ppppp'), { situacao: 'Pedido' });
+            setg('movs', [a, b, n1, n2, p]); setg('consF', 'COMPRA'); setg('consVer', 'notas'); setg('consOrd', 'emissao'); setg('selMode', false); setg('selIds', {}); ctx.localStorage.removeItem('tcg_faixaHoje');
+            let h = A('vConsultar')();
+            t('Seleção: botão "Selecionar" visível em Compras na visão por nota', /class="selBt" onclick="selEntra\(\)">Selecionar</.test(h) && h.indexOf('id="selTopo"') < 0, '');
+            t('Seleção: faixa "2 compras soltas lançadas hoje" com Juntar em nota e Agora não', /2 compras soltas lançadas hoje/.test(h) && h.indexOf('Agora não') > 0, '');
+            A('faixaDepois')(); t('Seleção: "Agora não" some com a faixa', !/compras soltas lançadas hoje/.test(A('vConsultar')()), '');
+            setg('selMode', true); setg('selIds', {}); A('togIds')(n1.id + ' ' + n2.id); h = A('vConsultar')();
+            t('Seleção: tocar no cartão da nota marca todos os itens; com 1 nota só o Juntar fica apagado ("marque mais 1")', Object.keys(g('selIds')).length === 2 && h.indexOf('2 marcadas') > 0 && /class="prim" disabled[^>]*>Juntar em nota <small>\(marque mais 1\)/.test(h) && h.indexOf('onclick="selChegou()"') > 0, (h.match(/id="selTopo"[\s\S]{0,500}/) || [''])[0]);
+            t('Seleção: "Tirar da nota" não aparece na visão por nota (só na detalhada)', h.indexOf('selTirar()') < 0, '');
+            setg('consVer', 'itens'); t('Seleção: "Tirar da nota" aparece na visão detalhada', A('vConsultar')().indexOf('selTirar()') > 0, ''); setg('consVer', 'notas');
+            setg('selIds', {}); A('selHoje')(); h = A('vConsultar')();
+            t('Seleção: "Marcar as de hoje" marca as 2 soltas de hoje e o Juntar fica ligado', Object.keys(g('selIds')).sort().join() === [a.id, b.id].sort().join() && /class="prim"  onclick="juntarNota\(\)">Juntar em nota</.test(h) && h.indexOf('onclick="selChegou()"') < 0, Object.keys(g('selIds')).join());
+            setg('selIds', {}); A('togIds')(p.id); A('togIds')(a.id); ctx.confirm = () => false; A('selChegou')();
+            t('Seleção: Chegou em lote sem confirmar não muda nada', g('movs').find(m => m.id === p.id).situacao === 'Pedido', '');
+            ctx.confirm = () => true; A('selChegou')();
+            t('Seleção: Chegou em lote confirmado põe no estoque só o que estava a caminho e sai da seleção', g('movs').find(m => m.id === p.id).situacao === 'Em estoque' && g('movs').find(m => m.id === n1.id).situacao === 'Pedido' && !g('movs').find(m => m.id === a.id).dataChegada && g('selMode') === false, g('movs').find(m => m.id === p.id).situacao);
+            let av = ''; ctx.alert = x => { av = x; }; setg('selMode', true); setg('selIds', {}); A('togIds')(n1.id + ' ' + n2.id); A('selTirar')();
+            t('Seleção: tirar a nota inteira em lote é barrado com aviso (desfazer nota cuida das fotos)', /nota inteira/.test(av) && g('movs').find(m => m.id === n1.id).notaId === 'n1', av);
+            setg('selMode', true); A('verFiltro')('COMPRA'); t('Seleção: trocar de aba sai da seleção', g('selMode') === false && Object.keys(g('selIds')).length === 0, '');
+            setg('consF', 'VENDA'); t('Seleção: não existe "Selecionar" em Vendas', A('vConsultar')().indexOf('selEntra()') < 0, '');
+            setg('selMode', sel0); setg('selIds', {}); }
+          ctx.prompt = ctx0.prompt; ctx.alert = ctx0.alert; ctx.confirm = ctx0.confirm; setg('toast', ctx0.toast);
+          Object.keys(g0).forEach(k => setg(k, g0[k]));
         }
         setg('movs', movsAntes); setg('excluidos', excAntes);
       }

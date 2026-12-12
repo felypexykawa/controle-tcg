@@ -1189,7 +1189,9 @@ module.exports = {
         await esperarApp(p);
         await irLancar(p);
         t.igual(await p.evaluate(() => [...document.querySelectorAll('#view select')].filter(e => e.getClientRects().length).length <= 2), true, 'o Comprei novo nao pode mostrar caixas de selecao no caminho principal (so as de "Mais opções", se abertas)');
+        await p.click('[data-fam="caixas"]');   /* [12/12] tipo em famílias: Caixas abre as variantes */
         await p.click('[data-f="f_cat"][data-v="ETB"]');
+        t.igual(await p.evaluate(() => document.querySelector('[data-fam="caixas"]').innerText.includes('Caixas: ETB')), true, 'o tipo escolhido devia aparecer no botão da família');
         await p.click('.step button[aria-label="mais um"]');
         await p.fill('#f_val', '698');
         await p.click('.chips[data-chips="f_conta"] [data-v="Pix"]');
@@ -1209,6 +1211,88 @@ module.exports = {
         t.igual(apos.cat, '', 'depois de salvar o tipo devia voltar vazio');
         t.igual(apos.val, '', 'depois de salvar o valor devia voltar vazio');
         t.igual(apos.conta, 'Pix', 'no mesmo dia a conta devia continuar marcada');
+      }
+    },
+
+    /* ------------------------------------------------------------------ (selecionar, ordem e famílias, 12/12) */
+    {
+      id: 'selecionar-com-toque-longo-e-juntar',
+      titulo: 'segurar o dedo num cartão entra em seleção (rolar não entra), a barra fica no topo, junta em nota sem trocar de visão; Cancelar no número não junta; "+ Lançar" não apaga o digitado',
+      negativo: { de: 'engole=performance.now()+1500;selEntra(ids);', para: 'engole=performance.now()+1500;' },
+      limiteMs: 60000,
+      async rodar(t) {
+        const p = t.p;
+        await esperarApp(p);
+        await p.setViewportSize({ width: 390, height: 844 });
+        const foto = async n => { if (process.env.TCG_FOTOS) await p.screenshot({ path: path.join(process.env.TCG_FOTOS, n + '.png') }); };
+        await p.evaluate(() => { for (let i = 1; i <= 12; i++) movs.push({ id: novoId(), tipo: 'COMPRA', data: hojeISO(), jogo: 'Pokémon', cat: i % 2 ? 'Triple' : 'ETB', colecao: 'PROVA-SEL' + i, qtd: 1, valor: 10 * i, situacao: 'Em estoque', destino: 'Vender', contraparte: 'Loja', pgTipo: 'À vista' }); save(); irConsultar(); verFiltro('COMPRA'); });
+        await p.waitForTimeout(300); await foto('1-compras');
+        const cdp = await p.context().newCDPSession(p);
+        const toque = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y }] });
+        const centro = async () => { const el = p.locator('#view .item[data-sel]').first(); await el.scrollIntoViewIfNeeded(); await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150); const r = await el.boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+        let c = await centro();
+        await toque('touchStart', c.x, c.y); for (let i = 1; i <= 8; i++) await toque('touchMove', c.x, c.y - 20 * i); await p.waitForTimeout(700); await toque('touchEnd'); await p.waitForTimeout(400);
+        t.igual(await p.locator('#selTopo').count(), 0, 'rolar a lista NAO pode entrar em seleção');
+        c = await centro();
+        await toque('touchStart', c.x, c.y); await p.waitForTimeout(750); await toque('touchEnd'); await p.waitForTimeout(600);
+        t.igual(await p.locator('#selTopo').count(), 1, 'segurar o dedo devia entrar em seleção');
+        t.igual(await p.locator('#selTopo b').innerText(), '1 marcada', 'o cartão segurado devia estar marcado (o clique que vem depois não desmarca)');
+        t.igual(await p.locator('#modal').count(), 0, 'o toque longo não pode abrir o cartão');
+        const topo = await p.locator('#selTopo').boundingBox(); t.igual(Math.round(topo.y), 0, 'a barra devia ficar no topo');
+        t.igual(await p.evaluate(() => !!document.elementFromPoint(40, 20).closest('#selTopo')), true, 'a barra devia ficar POR CIMA do cabeçalho (visível)');
+        await p.locator('#view .item[data-sel]').nth(1).click(); await p.waitForTimeout(200);
+        t.igual(await p.locator('#selTopo b').innerText(), '2 marcadas', 'tocar no segundo cartão devia marcar'); await foto('2-selecao');
+        const emNota = () => p.evaluate(() => movs.filter(m => m.notaId && /^PROVA-SEL/.test(m.colecao)).length);
+        p.removeAllListeners('dialog'); const some = d => d.dismiss(); p.on('dialog', some);
+        await p.click('#selTopo .l2 .prim'); await p.waitForTimeout(400);
+        t.igual(await emNota(), 0, 'Cancelar no número da nota não pode juntar');
+        p.off('dialog', some); p.on('dialog', d => d.accept('PROVA-9'));
+        await p.click('#selTopo .l2 .prim'); await p.waitForTimeout(500);
+        t.igual(await emNota(), 2, 'Juntar em nota devia juntar as 2 marcadas');
+        t.igual(await p.locator('#selTopo').count(), 0, 'juntou: sai da seleção');
+        await foto('3-juntou');
+        await irLancar(p); await p.click('[data-fam="pacotes"]'); await p.waitForTimeout(150); await foto('4-pacotes');
+        await p.click('[data-fam="caixas"]'); await p.waitForTimeout(150); await foto('5-caixas');
+        await p.click('[data-f="f_cat"][data-v="Booster Box"]'); await p.waitForTimeout(150);
+        await p.fill('#f_val', '321'); await foto('6-escolhido');
+        await p.click('header .htop.main'); await p.waitForTimeout(400);
+        t.igual(await p.evaluate(() => [document.getElementById('f_val').value, document.getElementById('f_cat').value].join('|')), '321|Booster Box', '"+ Lançar" com coisa digitada não pode apagar');
+        await p.click('.salvaFixo .btn'); await p.waitForTimeout(600); await foto('7-lancado');
+        await p.click('.lancou button'); await p.waitForTimeout(500); await foto('8-ver');
+        t.igual(await p.locator('#view .item.destaque').count() >= 1, true, '"Ver" devia mostrar o item novo destacado');
+        await p.evaluate(() => abrirAparencia()); await p.waitForTimeout(300); await p.locator('#ajOrdem').scrollIntoViewIfNeeded(); await foto('9-ajustes');
+      }
+    },
+
+    /* ------------------------------------------------------------------ ("Chegou" pergunta antes, 12/12) */
+    {
+      id: 'chegou-pergunta-antes-e-da-pra-desfazer',
+      titulo: 'no Estoque, tocar em "Chegou" abre a pergunta (nada muda), "Cancelar" nao grava, "Sim, chegou" grava e "Desfazer" devolve',
+      negativo: { de: 'if(semAvisoCheg()){feito();return;}', para: 'if(true){feito();return;}' },
+      limiteMs: 40000,
+      async rodar(t) {
+        const p = t.p;
+        await esperarApp(p);
+        await p.evaluate(() => { movs.push({ id: 'cg-1', tipo: 'COMPRA', data: '2026-01-02', jogo: 'Pokémon', cat: 'ETB', colecao: 'PROVA-CHEGOU', qtd: 2, valor: 50, situacao: 'Pedido', contraparte: 'Loja' }); save(); });
+        await clicar(p, 'Estoque'); await p.waitForTimeout(400);
+        const sit = () => p.evaluate(() => movs.find(m => m.id === 'cg-1').situacao);
+        await p.click('.ped .bt'); await p.waitForTimeout(300);
+        t.igual(await p.locator('#chegDlg').count(), 1, 'tocar em "Chegou" devia abrir a pergunta do app');
+        t.igual(await sit(), 'Pedido', 'antes de responder nada pode mudar');
+        await p.click('#chegDlg .nb'); await p.waitForTimeout(1100);
+        t.igual(await sit(), 'Pedido', '"Cancelar" nao pode gravar');
+        await p.click('.ped .bt'); await p.waitForTimeout(900);
+        await p.click('#chegDlg .sb'); await p.waitForTimeout(300);
+        t.igual(await sit(), 'Em estoque', '"Sim, chegou" devia gravar a chegada');
+        await p.click('#desfBar button'); await p.waitForTimeout(300);
+        t.igual(await sit(), 'Pedido', '"Desfazer" devia devolver o item para a caminho');
+        /* sem a pergunta: um toque colado no item que subiu nao pode marcar o segundo */
+        await p.evaluate(() => { setSemAvisoCheg(true); movs.push({ id: 'cg-2', tipo: 'COMPRA', data: '2026-01-01', jogo: 'Pokémon', cat: 'Triple', colecao: 'PROVA-CHEGOU', qtd: 1, valor: 9, situacao: 'Pedido', contraparte: 'Loja' }); save(); render(); });
+        await p.waitForTimeout(1300);
+        await p.locator('.ped .bt').first().click(); await p.waitForTimeout(150);
+        await p.locator('.ped .bt').first().click(); await p.waitForTimeout(300);
+        t.igual(await p.evaluate(() => movs.filter(m => (m.id === 'cg-1' || m.id === 'cg-2') && m.situacao === 'Em estoque').length), 1, 'dois toques colados sem a pergunta tem de marcar UM item so');
+        await p.evaluate(() => setSemAvisoCheg(false));
       }
     },
 
