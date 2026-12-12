@@ -1178,6 +1178,84 @@ module.exports = {
       }
     },
 
+    /* ------------------------------------------------------------------ (vender pela tela nova, lote 1, 12/12) */
+    {
+      id: 'vender-com-botoes-sem-cortar-a-quantidade',
+      titulo: 'vender pela tela nova: o item entra num toque, o "+" para no que existe, pedir mais do que tem NAO grava, o digitado fica ao trocar de tipo e a venda certa baixa o estoque',
+      negativo: { de: 'if(qv>dispI){', para: 'if(false){' },
+      limiteMs: 60000,
+      async rodar(t) {
+        const p = t.p;
+        const todos = () => p.evaluate(() => JSON.parse(localStorage.getItem('tcg_movs_v2') || '[]'));
+        const gravar = async () => { await p.waitForTimeout(1000); const b = await achar(p, 'Salvar e lançar outro'); await centralizar(b, p); await b.click({ force: true }); await p.waitForTimeout(600); };
+        await esperarApp(p);
+        await irLancar(p);
+        await p.click('[data-fam="caixas"]');
+        await p.click('[data-f="f_cat"][data-v="ETB"]');
+        await p.click('.step button[aria-label="mais um"]');
+        await p.fill('#f_val', '200');
+        await p.click('.chips[data-chips="f_conta"] [data-v="Pix"]');
+        await gravar();
+        const lote = (await todos()).filter(m => m.tipo === 'COMPRA' && m.cat === 'ETB').pop();
+        t.igual(!!lote && +lote.qtd, 2, 'a compra de prova devia ter 2 unidades');
+        await p.click('.tbtn:has-text("Vendi")');
+        await p.click('.itemBt[data-item="' + lote.id + '"]');
+        for (let i = 0; i < 5; i++) await p.click('.step button[aria-label="mais um"]');
+        t.igual(await p.inputValue('#f_qtd'), '2', 'o "+" devia parar nas 2 unidades que existem');
+        await p.fill('#f_qtd', '9');
+        await p.fill('#f_val', '300');
+        /* cliente novo pelo botao: "Outra…" abre a lista e "Adicionar novo…" pergunta o nome */
+        const porCliente = async () => { const d = x => x.accept('PROVA-Cliente').catch(() => {}); p.removeAllListeners('dialog'); p.on('dialog', d); await p.click('[data-chips="f_cp"] .mais'); await p.click('#limpoSheet .it:has-text("Adicionar novo")'); p.removeAllListeners('dialog'); p.on('dialog', x => x.accept().catch(() => {})); t.igual(await p.inputValue('#f_cp'), 'PROVA-Cliente', 'o cliente novo devia ficar escolhido'); };
+        await porCliente();
+        const antes = (await todos()).length;
+        await gravar();
+        t.igual((await todos()).length, antes, 'pedir 9 tendo 2 nao pode gravar nada');
+        await p.fill('#f_qtd', '1');
+        await p.click('.tbtn:has-text("Despesa")');
+        await p.click('.tbtn:has-text("Vendi")');
+        t.igual(await p.inputValue('#f_val'), '300', 'o valor digitado devia continuar depois de trocar de tipo e voltar');
+        await gravar();
+        const dep = await todos(), v = dep.filter(m => m.tipo === 'VENDA').pop();
+        t.igual(!!v && [v.qtd, v.valor, v.origemId, v.custoOrigem].join('|'), ['1', '300', lote.id, '100'].join('|'), 'a venda devia gravar 1 un, R$ 300, o item de origem e o custo de R$ 100');
+        t.igual(+dep.find(m => m.id === lote.id).qtd, 1, 'o estoque devia cair de 2 para 1');
+        t.igual(await p.inputValue('#f_val'), '', 'depois de salvar o valor devia voltar vazio');
+      }
+    },
+
+    /* ------------------------------------------------------------------ (o outro aparelho vende entre escolher e salvar, revisao 12/12) */
+    {
+      id: 'vendido-no-outro-aparelho-nao-vende-de-novo',
+      titulo: 'escolhi o item, o outro aparelho vendeu (pela nuvem) e o meu Salvar avisa e NAO grava a segunda venda; o digitado fica',
+      aparelhos: 2,
+      negativo: { de: "if(mud){recusaGravar(mud);return;}\n      const it=", para: "\n      const it=" },
+      limiteMs: 60000,
+      async rodar(t) {
+        const [A, B] = t.paginas;
+        await esperarApp(A); await esperarApp(B);
+        const todos = p => p.evaluate(() => JSON.parse(localStorage.getItem('tcg_movs_v2') || '[]'));
+        const avisos = []; A.removeAllListeners('dialog'); A.on('dialog', d => { avisos.push(d.message()); d.accept().catch(() => {}); });
+        await irLancar(A);
+        await preencher(A, 'f_cat', 'ETB'); await preencher(A, 'f_val', '100');
+        await clicar(A, 'Salvar e lançar outro'); await B.waitForTimeout(1500);
+        const lote = (await todos(A)).filter(m => m.tipo === 'COMPRA' && m.cat === 'ETB').pop();
+        t.ok(!!lote && (await todos(B)).some(m => m.id === lote.id), 'o segundo aparelho nao recebeu a compra de prova');
+        const vender = async (p, valor) => {
+          await irLancar(p); await p.click('.tbtn:has-text("Vendi")');
+          await p.click('.itemBt[data-item="' + lote.id + '"]'); await p.fill('#f_val', valor);
+          await p.evaluate(() => { const s = document.getElementById('f_cp'); s.add(new Option('PROVA-Cliente', 'PROVA-Cliente')); s.value = 'PROVA-Cliente'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+        };
+        const salvar = async p => { await p.waitForTimeout(1000); const b = await achar(p, 'Salvar e lançar outro'); await centralizar(b, p); await b.click({ force: true }); await p.waitForTimeout(800); };
+        await vender(A, '150');
+        await vender(B, '200'); await salvar(B);
+        await A.waitForTimeout(2500);
+        t.igual((await todos(A)).filter(m => m.tipo === 'VENDA' && m.origemId === lote.id).length, 1, 'a venda do outro aparelho devia ter chegado neste');
+        await salvar(A);
+        t.igual((await todos(A)).filter(m => m.tipo === 'VENDA' && m.origemId === lote.id).length, 1, 'o item ja vendido nao pode ganhar uma segunda venda');
+        t.ok(avisos.some(x => /acabou de ser vendido no outro aparelho/.test(x)), 'devia avisar que o item foi vendido no outro aparelho: ' + avisos.join(' | ').slice(0, 200));
+        t.igual(await A.inputValue('#f_val'), '150', 'o valor digitado devia continuar na tela');
+      }
+    },
+
     /* ------------------------------------------------------------------ (comprar so com botoes, 12/12) */
     {
       id: 'comprar-so-com-botoes',

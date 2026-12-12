@@ -3351,6 +3351,51 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
   /* ---------- 32e: serieEstoque (curva cumulativa do estoque a custo) ---------- */
   /* [05/12, QA A3 + revisor] venda do ESTOQUE cancelada num aviso ("SEM conta") NAO pode baixar o item: a baixa so roda depois dos avisos.
      Visto VERMELHO pelo revisor contra a copia de 05/12 08:04 (antes do conserto): o item ja saia com qtd 1 e um pedaco "Vendido" sem venda. */
+  /* ---------- lt1: lote 1 das telas (12/12/2026): quantidade nunca cortada calada, data da troca, pagar com confirmacao e desfazer ---------- */
+  await bloco32('lt1', async () => {
+    const avisos = []; const prep = campos => {
+      reset(); avisos.length = 0; ctx.alert = m => { avisos.push(String(m)); }; ctx.confirm = () => true;
+      setg('editId', null); setg('_preSel', null); setg('pgTipo', 'À vista'); setg('_fotosPend', []); setg('_db', null); setg('_syncReady', false); setg('_restaurando', false); setg('excluidos', {}); setg('_baseH', {});
+      Object.keys(campos32).forEach(k => delete campos32[k]); Object.assign(campos32, campos || {}); ctx.document.getElementById = elCampo32;
+    };
+    for (const [rot, un, bo, pede, max] of [['un', 'un', 0, '999', 8], ['boo', 'boo', 3, '25', 24]]) {
+      prep({ f_val: '100', f_data: '2026-09-02', f_qtd: pede, f_cp: 'Fulano', f_origem: 'q1', f_conta: '' });
+      M().push(compra32('q1', { qtd: 8, valor: 80, situacao: 'Em estoque', boosters: bo }));
+      setg('tipoSel', 'VENDA'); setg('vendaDe', 'estoque'); setg('vendaUn', un); setg('canal', 'Pix'); A('salvar')();
+      t('lt1a ' + rot + ': vender mais do que tem avisa quanto tem e NAO grava nada', M().length === 1 && +M()[0].qtd === 8 && avisos.some(x => x.indexOf('só tem ' + max) >= 0), S32([M(), avisos]));
+    }
+    prep({}); M().push(compra32('q2', { qtd: 8, valor: 80, situacao: 'Em estoque' }));
+    setg('vendaItens', [{ origemId: 'q2', un: 'un', qtd: 5, valor: 50, jogo: 'Pokémon', cat: 'ETB' }, { origemId: 'q2', un: 'un', qtd: 5, valor: 50, jogo: 'Pokémon', cat: 'ETB' }]);
+    setg('vendaHead', { cp: 'Fulano', canal: 'Pix', taxa: 15, recDias: 28, conta: '', data: '2026-09-02' }); A('salvarVendaVarios')();
+    t('lt1b: venda de varios com o mesmo item passando do estoque (5 + 5 de 8) avisa e nao grava nada', M().length === 1 && +M()[0].qtd === 8 && avisos.some(x => /só tem 8/.test(x)), S32([M(), avisos])); setg('vendaItens', []);
+    const troca = (qtd) => { setg('trocaDei', [{ desc: 'x', custo: 10, estoqueId: 'q3', estoqueQtd: qtd, deiBoo: false }]); setg('trocaRecebi', [{ desc: 'carta', valorMercado: 20, colecao: '', sit: 'Em estoque', jogo: 'Pokémon' }]); setg('trocaDin', 0); A('salvarTroca')(); };
+    prep({ f_data: '2026-09-02' }); M().push(compra32('q3', { qtd: 2, valor: 20, situacao: 'Em estoque' })); troca(9);
+    t('lt1c: troca dando mais do que tem avisa e nao grava nada', M().length === 1 && +M()[0].qtd === 2 && avisos.some(x => /só tem 2/.test(x)), S32([M(), avisos]));
+    troca(1); const rec = M().find(m => m.origem === 'TROCA'), dado = M().find(m => m.loteOrigem === 'q3');
+    t('lt1d: a troca grava a DATA digitada no que entrou e no que saiu', !!rec && rec.data === '2026-09-02' && !!dado && dado.dataSaida === '2026-09-02', S32([rec, dado]));
+    setg('trocaDei', []); setg('trocaRecebi', []);
+    prep({}); M().push({ id: 'p9', tipo: 'DESPESA', data: '2026-09-01', valor: 30, status: 'apagar', cat: 'Luz' });
+    let pergunta = ''; ctx.confirm = m => { pergunta = String(m); return false; }; A('marcarPago')('p9');
+    t('lt1e: "paguei" pergunta dizendo qual conta e quanto; Cancelar nao muda nada', M()[0].status === 'apagar' && !('dataPagamento' in M()[0]) && /Luz/.test(pergunta) && /30,00/.test(pergunta), pergunta);
+    ctx.confirm = () => true; A('marcarPago')('p9'); const pago = M()[0].status; A('desfazChegada')();
+    t('lt1f: confirmar marca como paga e Desfazer devolve a pagar, sem data de pagamento', pago === 'pago' && M()[0].status === 'apagar' && !('dataPagamento' in M()[0]), S32(M()));
+    setg('_desfaz', []);
+    /* [revisao 12/12] o outro aparelho vende entre escolher e salvar: nada e gravado */
+    const vendePorFora = id => { A('baixarLote')(id, 1, 'Vendido', {}); };
+    const foto = () => JSON.stringify(M());
+    const avisou = () => avisos.some(x => /acabou de ser vendido no outro aparelho/.test(x));
+    const testa = (nome, campos, prepara, age) => { prep(campos); M().push(compra32('z1', { qtd: 1, valor: 10, situacao: 'Em estoque' })); prepara(); vendePorFora('z1'); const antes = foto(); age(); t(nome, foto() === antes && avisou(), S32([M(), avisos])); };
+    testa('lt1h vendi: item vendido no outro aparelho avisa e nao grava segunda venda', { f_val: '50', f_qtd: '1', f_cp: 'Fulano', f_origem: 'z1', f_data: '2026-09-02' }, () => { setg('tipoSel', 'VENDA'); setg('vendaDe', 'estoque'); setg('vendaUn', 'un'); }, () => A('salvar')());
+    testa('lt1i guardei: item vendido no outro aparelho avisa e NAO volta para a colecao', { f_item: 'z1', f_qtdbaixa: '1' }, () => { setg('tipoSel', 'CONSUMO'); setg('consUn', 'un'); }, () => A('salvar')());
+    testa('lt1j troquei: item vendido no outro aparelho avisa, sai da lista e nao grava a troca', {}, () => { setg('trocaDei', [{ desc: 'x', custo: 10, estoqueId: 'z1', estoqueQtd: 1, deiBoo: false, deiSit: 'Em estoque' }]); setg('trocaRecebi', [{ desc: 'carta', valorMercado: 20, colecao: '', sit: 'Em estoque', jogo: 'Pokémon' }]); setg('trocaDin', 0); }, () => A('salvarTroca')());
+    t('lt1j troquei: a peca vendida saiu da lista e o recebido continua', g('trocaDei').length === 0 && g('trocaRecebi').length === 1, S32([g('trocaDei'), g('trocaRecebi')])); setg('trocaRecebi', []);
+    testa('lt1k abri: caixa vendida no outro aparelho avisa e nao abre', {}, () => { setg('_abrirId', 'z1'); setg('_abrirSit', { id: 'z1', s: 'Em estoque' }); setg('abertoItens', [{ desc: 'c', cat: 'Single/Carta', qtd: 1, vm: 0, sitItem: 'vender' }]); }, () => A('transformarItem')());
+    t('lt1k abri: o que foi digitado fica guardado para a proxima caixa', (g('_abSobra') || []).length === 1, S32(g('_abSobra'))); setg('_abSobra', null);
+    testa('lt1l varios: item vendido no outro aparelho nao entra numa segunda venda', {}, () => { setg('vendaItens', [{ origemId: 'z1', un: 'un', qtd: 1, valor: 5, jogo: 'Pokémon', cat: 'ETB' }]); setg('vendaHead', { cp: 'Fulano', canal: 'Pix', taxa: 15, recDias: 28, conta: '', data: '2026-09-02' }); }, () => A('salvarVendaVarios')());
+    setg('vendaItens', []);
+
+  });
+
   await bloco32('rev', async () => {
     const c = capturas32();
     for (const [rot, un, bo] of [['un', 'un', 0], ['boo', 'boo', 3]]) {
@@ -7413,10 +7458,15 @@ const idsDe=L=>(L||[]).map(m=>m.id).join(',');
           t('Painel curto: vendeu mais do que gastou -> a frase de "ainda não é prejuízo" NÃO aparece', !/Isso ainda não é prejuízo/.test(A('vPainel')()), '');
           setg('tela', 'lancar'); setg('tipoSel', 'COMPRA'); setg('editId', null);
           setg('movs', [mvI('i3', { colecao: 'Caos', contraparte: 'Loja Ana', conta: 'Pix' })]); setg('pess', ['Loja Ana', 'Outra']); setg('pgs', ['Pix', 'Dinheiro']);
+          A('lembraConta')('COMPRA', '');
+          const hl0 = A('vLancar')();
+          t('lt1g conta: compra de hoje vinda de OUTRO aparelho NAO deixa a conta marcada', !/<option selected>Pix/.test(hl0) && !/class="chip on" data-f="f_conta"/.test(hl0), (hl0.match(/id="f_conta"[\s\S]{0,200}/) || [''])[0]);
+          A('lembraConta')('COMPRA', 'Pix');   /* a conta so vem marcada se foi usada NESTE aparelho hoje */
           const hl = A('vLancar')();
           t('Lançar lembra do mesmo dia: depois de uma compra de hoje, coleção, fornecedor e conta já vêm marcados',
             /<option value="Loja Ana" selected|<option selected>Loja Ana/.test(hl) && /<option selected>Pix/.test(hl) && /class="chip on" data-f="f_cp" data-v="Loja Ana"/.test(hl) && /class="chip on" data-f="f_conta" data-v="Pix"/.test(hl), (hl.match(/id="f_cp"[\s\S]{0,300}/) || [''])[0].slice(0, 220));
           setg('movs', [mvI('i4', { data: '2026-01-01', contraparte: 'Loja Ana', conta: 'Pix' })]);
+          A('lembraConta')('COMPRA', '');   /* de outro dia: a memoria deste aparelho nao tem nada de hoje */
           const hl2 = A('vLancar')();
           t('Lançar lembra do mesmo dia: se a última compra é de OUTRO dia, fornecedor e conta vêm vazios (nada marcado sozinho)', !/<option selected>Loja Ana/.test(hl2) && !/<option value="Loja Ana" selected/.test(hl2) && !/<option selected>Pix/.test(hl2), '');
           t('Lançar (compra limpa): o Código fica escondido até o produto ser "Single/Carta"; as perguntas são curtas ("Quanto pagou?", botão "Ainda não chegou") e a Data mora em "Mais opções"',

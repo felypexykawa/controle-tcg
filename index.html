@@ -115,6 +115,9 @@ body,.v,.num,td.num{font-variant-numeric:tabular-nums} /* na página inteira: va
 .limpo-mais{margin-top:18px}.limpo-mais>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--blue);cursor:pointer;list-style:none}.limpo-mais>summary::-webkit-details-marker{display:none}.limpo-mais>summary .s{font-weight:400;color:var(--mut);font-size:12px;margin-left:8px}
 .linkb{min-height:48px;display:flex;align-items:center;color:var(--blue);font-size:15px;font-weight:600;cursor:pointer;background:none;border:none;padding:0;list-style:none}
 .jogoLinha{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;color:var(--mut)}.jogoLinha b{color:var(--ink);font-size:15px}
+.onde{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.onde .chip{padding:0 6px;font-size:14px}.onde .chip.on::before,.itemBt.on::before{content:none}.onde .chip.on,.itemBt.on{box-shadow:inset 0 0 0 1px var(--blue)}.itens3{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.chip.itemBt{justify-content:flex-start;text-align:left;gap:10px;min-height:56px;padding:6px 10px;width:100%}.itemBt .ic{flex:none;font-size:26px;line-height:1}.itemBt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.itemBt .tag{flex:none;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:3px 8px}.ordemItens{margin:0 0 6px}.itemBt b{font-size:15px;overflow-wrap:anywhere}.itemBt small{font-weight:400;font-size:12px;color:var(--mut)}.itemBt.on b::before{content:'✓ ';color:var(--blue)}.chip.mini1{min-height:44px;padding:0 12px;font-size:13px}.lq .peq{font-weight:400;font-size:12px;color:var(--mut)}.calc:empty{display:none}
+#limpoCorpo input:not([type=checkbox]),#limpoCorpo select{min-height:44px}.salvaFixo .btn{min-height:48px}#limpoCorpo .toggle .o{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center}.bloco{border:2px solid var(--line);border-radius:14px;margin-top:10px}.bloco.aberto{border-color:var(--blue)}.bloco .bh{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;padding:0 12px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}.bh .peq{font-weight:400;font-size:13px;color:var(--mut)}.bloco .bc{display:none;padding:0 10px 12px}.bloco.aberto .bc{display:block}.chip.juntar{width:100%;margin-top:14px;border-color:var(--blue);color:var(--blue);font-weight:800}.lnks{display:flex;flex-wrap:wrap;gap:6px}.lnks .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-size:13px}
+#limpoCorpo .toggle .o.on,.limpoJan .toggle .o.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}#limpoCorpo .toggle .o.on::before,.limpoJan .toggle .o.on::before{content:'✓';color:var(--blue);font-weight:800;margin-right:6px}.limpoJan input,.limpoJan select{min-height:44px}.limpoJan .duo select{height:56px}.limpoJan .toggle .o{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center}.btn:disabled{background:#8b929c!important;border-color:#8b929c!important;color:#fff!important;opacity:1;cursor:not-allowed}
 #limpoSheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}#limpoSheet .fol{background:var(--card);width:100%;max-height:80vh;border-radius:18px 18px 0 0;padding:14px 14px 20px;overflow:auto}#limpoSheet .it{min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 8px;text-align:center;cursor:pointer}.ecard .ic{font-size:25px;line-height:1}.ecard .t{font-weight:700;margin-top:6px}.ecard .v{font-size:21px;font-weight:700;margin-top:4px}.ecard .s{font-size:12px;color:var(--mut);margin-top:2px}.ecard .s2{font-size:13px;color:var(--green);font-weight:600;margin-top:4px}
 .ped{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line)}.ped .tx{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.ped .n1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .n2{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ped .n1{order:-2}.ped .n2.col{order:-1;white-space:normal;color:var(--ink)}
@@ -658,7 +661,7 @@ function abrirLixeira(){const old=document.getElementById('modal');if(old)old.re
    Registro leve de cada gesto que grava (quem, quando, o quê) — subcoleção `diario` na nuvem, cofre local no modo
    local. Nunca bloqueia nada; a tela 👣 chega na fatia seguinte, o REGISTRO começa a acumular desde já. */
 function diarioRef(){return _db?_db.collection('controle').doc('dados').collection('diario'):null;}
-function diarioReg(acao,alvo,det){try{const reg={id:novoId('d'),ts:Date.now(),quem:(_userEmail||'').split('@')[0]||'',acao:String(acao||''),alvo:String(alvo||'').slice(0,80),det:String(det||'').slice(0,120)};
+function diarioReg(acao,alvo,det){if(!/cheg/i.test(String(acao)))fechaDesfazer();try{const reg={id:novoId('d'),ts:Date.now(),quem:(_userEmail||'').split('@')[0]||'',acao:String(acao||''),alvo:String(alvo||'').slice(0,80),det:String(det||'').slice(0,120)};
   if(USAR_NUVEM){const ref=diarioRef();if(ref)ref.doc(reg.id).set(reg).catch(()=>{});return;}
   idbOpen(db=>{if(!db)return;try{db.transaction('diario','readwrite').objectStore('diario').put(reg);}catch(e){}});}catch(e){}}
 /* tela 👣 — o pedido do dono: folhear quem fez o quê, com filtro por pessoa. Leitura falhada devolve null (avisa). */
@@ -1120,9 +1123,10 @@ function confirmVinculo(otherId){const m=movs.find(x=>x.id===_vincId);const outr
   const dispQ=boo?(+compra.qtd||1)*bpu:(+compra.qtd||1),vQ=Math.max(1,Math.min(+venda.qtd||1,dispQ));
   const vU=(+compra.valor||0)/dispQ,custo=Math.round(vU*vQ*100)/100;
   const unidRot=boo?'booster':'unidade';
+  const aviQtd=(+venda.qtd||1)>dispQ?'\n\n⚠ A venda diz '+venda.qtd+', mas este item só tem '+dispQ+': o custo entra só sobre '+dispQ+'.':'';
   const parcial=vQ<dispQ?` (${vQ} de ${dispQ} ${unidRot}${dispQ>1?'s':''} — o resto continua ativo)`:'';
   const aviPed=sitDe(compra)==='Pedido'?'\n\n🚚 Esse item está marcado como PEDIDO (a caminho). Vinculando, essa parte sai do pedido direto como vendida — o que sobrar continua a caminho.':'';
-  if(!confirm('Vincular "'+((compra.colecao?compra.colecao+' · ':'')+(compra.cat||'item'))+'" (custo '+fmt(compra.valor)+') com a venda de '+fmt(venda.valor)+' em '+(venda.data?dBR(new Date(venda.data+'T00:00:00')):'—')+'?'+parcial+aviPed+'\n\nCusto atribuído: '+fmt(custo)))return;
+  if(!confirm('Vincular "'+((compra.colecao?compra.colecao+' · ':'')+(compra.cat||'item'))+'" (custo '+fmt(compra.valor)+') com a venda de '+fmt(venda.valor)+' em '+(venda.data?dBR(new Date(venda.data+'T00:00:00')):'—')+'?'+parcial+aviQtd+aviPed+'\n\nCusto atribuído: '+fmt(custo)))return;
   const sitAntes=sitDe(compra);
   const alvo=boo?baixarBoosters(compra.id,vQ,'Vendido',{dataVenda:venda.data,dataSaida:venda.data}):baixarLote(compra.id,vQ,'Vendido',{dataVenda:venda.data,dataSaida:venda.data});
   venda.origemId=alvo.id;venda.custoOrigem=custo;venda.vendaTipo=sitAntes==='Coleção'?'colecao':'material';venda.vendaDe=sitAntes==='Coleção'?'colecao':(sitAntes==='Pedido'?'pedido':'estoque');venda.condicao=alvo.condicao||'';delete venda.semOrigem;alvo.vendaRef=venda.id;
@@ -2454,11 +2458,11 @@ function setBpu(itemId,inputId){const n=+document.getElementById(inputId)?.value
   if(inputId==='vuntog_bpu')vendaUnHint();else if(inputId==='cuntog_bpu')consUnHint();else if(inputId==='duntog_bpu')trocaUnHint();else render();}
 function unHintGen(selId,rowId,togId,hintId,un,setter){const sel=document.getElementById(selId),row=document.getElementById(rowId);if(!sel||!row)return;const it=movs.find(m=>m.id===sel.value);
   row.style.display='block';row.innerHTML='<label>'+(row.dataset.rot||'Baixar em')+'</label>'+unMiolo(it,togId,hintId,setter,un);}
-function vendaUnHint(){unHintGen('f_origem','vunrow','vuntog','vunhint',vendaUn,'setVendaUn');}
+function vendaUnHint(){unHintGen('f_origem','vunrow','vuntog','vunhint',vendaUn,'setVendaUn');vendiMax();}
 function setVendaUn(v){vendaUn=v;vendaUnHint();}
-function consUnHint(){unHintGen('f_item','cunrow','cuntog','cunhint',consUn,'setConsUn');}
+function consUnHint(){unHintGen('f_item','cunrow','cuntog','cunhint',consUn,'setConsUn');vendiMax();}
 function setConsUn(v){consUn=v;consUnHint();}
-function trocaUnHint(){unHintGen('d_item','dunrow','duntog','dunhint',trocaUn,'setTrocaUn');}
+function trocaUnHint(){unHintGen('d_item','dunrow','duntog','dunhint',trocaUn,'setTrocaUn');vendiMax();}
 function setTrocaUn(v){trocaUn=v;trocaUnHint();}
 /* ===== SELECT COM BUSCA (typeahead) — escolher ITEM em lista grande: digita e filtra por
    TODAS as palavras, sem acento/caixa ("pitch tr" acha "Pitch black · Triple"). O ID escolhido
@@ -2790,12 +2794,13 @@ function pagarParcela(id,pi,pn,valor){const m=movs.find(x=>x.id===id);if(!m)retu
   /* com contas cadastradas, o pagamento diz DE QUAL CONTA saiu (default = conta da compra)
      — é o que faz o saldo físico por conta bater com a vida real */
   if(!contasBanc.length){
-    if(!confirm('Marcar a parcela '+pi+' de '+pn+' ('+fmt(valor)+') como PAGA'+(dpad===hj?' hoje':' em '+dpad.split('-').reverse().join('/'))+'?'))return;
+    if(!confirm([m.colecao,m.cat,m.contraparte].filter(Boolean).join(' · ')+'\n\nMarcar a parcela '+pi+' de '+pn+' ('+fmt(valor)+') como PAGA'+(dpad===hj?' hoje':' em '+dpad.split('-').reverse().join('/'))+'?'))return;
     m.pgParcelas=m.pgParcelas||{};m.pgParcelas[pi]={d:dpad,v:Math.round((+valor||0)*100)/100};
     save();toast('Parcela '+pi+'/'+pn+' paga ✓');render();return;}
   const ops=contasBanc.map(cb=>`<option ${((m.conta||'')===cb.nome)?'selected':''}>${cb.nome}</option>`).join('');
   const hh=`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px">
     <div class="sec" style="margin-top:0">✓ Pagar parcela ${pi} de ${pn} — ${fmt(valor)}</div>
+    <div class="meta" style="margin-bottom:6px">${_eH([m.colecao,m.cat,m.contraparte].filter(Boolean).join(' · '))}</div>
     <label>Saiu de qual conta?</label><select id="pp_conta"><option value="—">(de fora das contas cadastradas — não mexe em saldo nenhum)</option>${ops}</select>
     <label style="margin-top:8px">Pago em</label><input id="pp_data" type="date" value="${dpad}" max="${hj}">
     <button class="btn" style="margin-top:12px" onclick="confirmarPagarParcela('${m.id}',${pi},${pn},${+valor||0})">✓ paguei</button>
@@ -3409,10 +3414,10 @@ function aparJogoExclui(id){const d=(APAR.jogos&&Object.prototype.hasOwnProperty
   aparSalva();fecharModal();aplicaAparencia();render();if(_aparJogoVolta==='apar')abrirAparencia(true);toast('Jogo excluído ✓');}
 /* a .wrap é uma camada abaixo do cabeçalho: a barra de seleção precisa morar no body para ficar por cima dele */
 function sobeBarraSel(){const v=document.querySelector('body > #selTopo');if(v)v.remove();const n=document.querySelector('#view #selTopo');if(n)document.body.appendChild(n);}
-function render(){guardaBaldeItem();guardaBaldePend();if(_telaLoginNoAr)return;agendaRascunho();aplicaAparencia();
+function render(){guardaBaldeItem();guardaBaldePend();if(_telaLoginNoAr)return;agendaRascunho();guardaDigitado();aplicaAparencia();
   if(papelAtual()==='lancamento'){if(tela!=='lancar')tela='lancar';if(navHist.length)navHist=[];}
   try{const w=document.querySelector('.wrap');if(w)w.classList.remove('largo');}catch(e){}   /* [2ª leva 05/12, P3] só a tabela alarga a coluna; toda tela começa estreita */
-  const V={painel:vPainel,lancar:vLancar,consultar:vConsultar,simular:vSimular,relatorios:vRelatorios,contas:vContas,estoque:vEstoque};document.getElementById('view').innerHTML=(temaTopoHTML()||(tourBotaoHTML()?'<div class="ajudaSo">'+tourBotaoHTML()+'</div>':''))+(V[tela]||vPainel)();sobeBarraSel();document.querySelectorAll('nav button,.htop').forEach(b=>b.classList.toggle('on',b.dataset.t===tela));const bv=document.getElementById('btnVoltar');if(bv)bv.style.display=navHist.length?'block':'none';if(tela==='simular')simCalc();}
+  const V={painel:vPainel,lancar:vLancar,consultar:vConsultar,simular:vSimular,relatorios:vRelatorios,contas:vContas,estoque:vEstoque};document.getElementById('view').innerHTML=(temaTopoHTML()||(tourBotaoHTML()?'<div class="ajudaSo">'+tourBotaoHTML()+'</div>':''))+(V[tela]||vPainel)();posLancar();sobeBarraSel();document.querySelectorAll('nav button,.htop').forEach(b=>b.classList.toggle('on',b.dataset.t===tela));const bv=document.getElementById('btnVoltar');if(bv)bv.style.display=navHist.length?'block':'none';if(tela==='simular')simCalc();}
 
 /* [2ª leva 05/12, P5] ACHAR ITEM de qualquer tela: procura em todo o histórico de compras (mesma regra de texto da busca da Consultar:
    todas as palavras, sem acento, nos mesmos campos) e agrupa pela SITUAÇÃO de hoje — a pergunta da Laura é justamente "onde está isso?". */
@@ -3504,19 +3509,20 @@ const TOUR={
   vendi:[TP('#vdetog','Onde ela está','Estoque, minha coleção ou fora do app.'),
     TP('#f_val','Valor','Informe por quanto vendeu.'),
     TP('#cntog','Canal','Pix na hora, ou pelo app com taxa e prazo.','Com taxa, o app desconta do valor que você recebe.'),
-    TP('#f_cp','Cliente','Diga para quem vendeu.'),
-    TP('#f_conta','Onde recebeu','Escolha a conta onde o dinheiro entra.'),
+    TP('[data-chips="f_cp"]','Cliente','Toque em quem comprou.'),
+    TP('[data-chips="f_conta"]','Onde recebeu','Toque em como o dinheiro entrou.'),
+    TP('#view .limpo-mais>summary','Mais opções','Data, descrição, venda por app e fotos ficam aqui.'),
     TP('.salvaFixo','Salvar','Salve para o item sair do estoque.')],
   despesa:[TP('#nattog','Tipo de despesa','Ordinária é gasto do dia a dia; material é insumo.'),
     TP('#f_val','Valor','Informe quanto custou.'),
     TP('#stattog','Situação','Marque se já pagou ou se ainda vai pagar.'),
-    TP('#f_conta','Conta','Escolha de onde saiu o dinheiro.'),
+    TP('[data-chips="f_conta"]','Conta','Toque em como pagou.'),
     TP('.salvaFixo','Salvar','Salve a despesa.')]  ,
   /* [07/12] as 7 telas que faltavam. Alvo ausente é pulado pelo próprio tour (ex.: pedido a caminho quando não há nenhum). */
   troquei:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
-    TP('#d_item_q','O que você deu','Escolha o que saiu e toque em adicionar.','Pode adicionar vários itens, um de cada vez.'),
-    TP('#t_dinconta','Dinheiro que você deu','Se completou com dinheiro, diga de qual conta saiu.'),
-    TP('#r_desc','O que você recebeu','Descreva o que chegou e quanto vale no mercado.','Preencha jogo, tipo e coleção para o item entrar organizado no estoque.'),
+    TP('#limpoCorpo [data-b="1"]>.bh','O que você deu','Escolha o que saiu e toque em + Juntar.','Pode juntar vários itens, um de cada vez.'),
+    TP('#limpoCorpo [data-b="2"]>.bh','O que você recebeu','Diga o que chegou, quanto vale, e toque + Juntar.'),
+    TP('#limpoCorpo [data-b="3"]>.bh','Com quem','Com quem trocou e, se deu dinheiro, de qual conta saiu.'),
     TP('button[onclick="salvarTroca()"]','Registrar','Registre quando os dois lados estiverem prontos.')],
   colecao:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
     TP('#f_item_q','O que você vai guardar','Escolha o item que vai para a sua coleção.','Digite parte do nome para filtrar a lista.'),
@@ -3525,7 +3531,7 @@ const TOUR={
     TP('.salvaFixo','Salvar','Salve para o item passar para a coleção.')],
   abrir:[TP('[data-tour="lancar-tipos"]','Tipo de lançamento','Aqui você escolhe o que vai registrar.'),
     TP('#ab_pick_q','O que abrir','Escolha a caixa ou o booster que vai abrir.','Digite parte do nome para filtrar a lista.'),
-    TP('[data-tour="abrir-ok"]','Abrir','Toque para abrir o item que você escolheu.'),
+    TP('[data-tour="abrir-ok"]','Abrir','Toque no item que quer abrir.'),
     TP('nav','Menu','Use o menu de baixo para trocar de tela.')],
   contas:[TP('#view .card','A pagar e a receber','Quanto falta pagar e receber, conforme o filtro.'),
     TP('.mini.click[onclick*="ctFOpen"]','Filtros','Escolha o período e o que quer ver.'),
@@ -3551,6 +3557,7 @@ const TOUR={
     TP('#simout','Resultado','O custo de verdade e quanto você ganha.'),
     TP('button[onclick^="simParaTroca"]','Virar troca','Fechou o negócio? Registre como troca.')]
 };
+['vendi','despesa','colecao','abrir','troquei'].forEach(k=>TOUR[k].forEach(p=>p.desde='2026-12-12'));   /* telas do Lançar redesenhadas no lote 1 */
 const TOUR_SEM=[];   /* todas as telas têm passo a passo desde 07/12 */
 function telaTour(){if(tela==='lancar')return ({COMPRA:'comprei',VENDA:'vendi',TROCA:'troquei',CONSUMO:'colecao',DESPESA:'despesa',ABRIR:'abrir'})[tipoSel]||'';
   if(tela==='consultar'&&expandId&&movs.some(m=>m.id===expandId&&m.tipo==='COMPRA'))return 'ficha';return tela;}   /* [QA 05/12, A5] pelo estado, não pelo DOM de antes do render */
@@ -3603,7 +3610,7 @@ function tourMostra(){if(!_tour)return;const b=document.getElementById('tourBala
     b.style.left=left+'px';b.style.top=top+'px';};
   b.style.visibility='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>{posiciona();b.style.visibility='';const pr=document.getElementById('tourProx');if(pr)pr.focus();}));}
 function fecharTour(marca,concluiu){if(!_tour)return;const t=_tour;_tour=null;
-  if(marca!==false&&t.viu){const v=tourVisto();v[t.k]=TOUR_D;try{localStorage.setItem('tcg_tour_visto',JSON.stringify(v));}catch(e){}}
+  if(marca!==false&&t.viu){const v=tourVisto();v[t.k]=(TOUR[t.k]||[]).reduce((a,p)=>p.desde>a?p.desde:a,TOUR_D);try{localStorage.setItem('tcg_tour_visto',JSON.stringify(v));}catch(e){}}
   const c=document.getElementById('tourCamada');if(c)c.remove();['header','#view','nav'].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=false;});
   document.removeEventListener('keydown',tourTecla,true);removeEventListener('resize',tourMostra);removeEventListener('popstate',tourPop);
   if(concluiu)toast('Reveja quando quiser em Como usar');
@@ -3783,7 +3790,7 @@ function togPg(t){pgTipo=t;document.querySelectorAll('#pgtog .o').forEach(o=>o.c
 function togCanal(t){canal=t;document.querySelectorAll('#cntog .o').forEach(o=>o.classList.toggle('on',o.dataset.v===t));document.getElementById('appDiv').style.display=t==='App'?'block':'none';vcalc();}
 function setVendaDe(t){vendaDe=t;render();}
 function togNat(t){despNat=t;document.querySelectorAll('#nattog .o').forEach(o=>o.classList.toggle('on',o.dataset.v===t));}
-function togStat(t){despStat=t;document.querySelectorAll('#stattog .o').forEach(o=>o.classList.toggle('on',o.dataset.v===t));}
+function togStat(t){despStat=t;document.querySelectorAll('#stattog .o').forEach(o=>o.classList.toggle('on',o.dataset.v===t));const l=document.getElementById('lblData');if(l)l.textContent=t==='apagar'?'Vence em':'Data';}
 function togFixa(v){despFixa=!!v;document.querySelectorAll('#fixtog .o').forEach(o=>o.classList.toggle('on',+o.dataset.v===v));const b=document.getElementById('freqbox');if(b)b.style.display=v?'block':'none';}
 function freqChg(v){despFreq=v;const ib=document.getElementById('intbox');if(ib)ib.style.display=v==='dias'?'block':'none';}
 function proxData(iso,freq,intD,i){const d=new Date(iso+'T00:00:00');if(freq==='mensal')d.setMonth(d.getMonth()+i);else if(freq==='semanal')d.setDate(d.getDate()+7*i);else if(freq==='anual')d.setFullYear(d.getFullYear()+i);else d.setDate(d.getDate()+(intD||30)*i);return isoLocal(d);}
@@ -3791,7 +3798,7 @@ function proxData(iso,freq,intD,i){const d=new Date(iso+'T00:00:00');if(freq==='
 /* ===== [12/12, versão limpa — 03.1] COMPRAR em perguntas curtas e botões. Os campos de sempre (f_cat, f_col, f_qtd, f_val, f_cp, f_conta, f_sit...) continuam no formulário,
    escondidos; os botões só escrevem neles e disparam o 'change' que o app já usa. Nenhum botão chama render() (apagaria o que foi digitado). ===== */
 const LIMPO_ROT={'Single/Carta':'Carta'};
-function limpoUltimos(campo,filtro,n){const l=movs.filter(m=>m.tipo==='COMPRA'&&m[campo]&&(!filtro||filtro(m)));l.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));const out=[];l.forEach(m=>{if(out.length<n&&out.indexOf(m[campo])<0)out.push(m[campo]);});return out;}
+function limpoUltimos(campo,filtro,n,tipo){const l=movs.filter(m=>m.tipo===(tipo||'COMPRA')&&m[campo]&&(!filtro||filtro(m)));l.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));const out=[];l.forEach(m=>{if(out.length<n&&out.indexOf(m[campo])<0)out.push(m[campo]);});return out;}
 /* [12/12 — 03.1] tipo de produto em 3 famílias com desenho (cobrem 98% das compras): Carta direto; Pacotes e Caixas abrem as variantes embaixo. Os nomes gravados não mudam. */
 const FAM={pacotes:['Booster','Sleeved','Duplo','Triple','Quad'],caixas:['Mini BB','ETB','Box da Coleção','Booster Box']};
 const FAM_ICO={'Mini BB':'<span class="ic">📦</span>','ETB':'<span class="ic">🎁</span>','Box da Coleção':'<span class="ic">🧰</span>','Booster Box':'<span class="ic">📦</span>'};
@@ -3799,14 +3806,14 @@ let _famAberta='';
 function famTipo(c){return !c||c==='__add__'?'':c==='Single/Carta'?'carta':FAM.pacotes.includes(c)?'pacotes':FAM.caixas.includes(c)?'caixas':'mais';}
 function icoPac(n,luva){const w=n>3?11:13,passo=w+2,x0=(64-(n*passo-2))/2;const pk=x=>`<rect x="${x}" y="5" width="${w}" height="26" rx="2.5" fill="#d9466f" stroke="#8f1f47" stroke-width="1.2"/><rect x="${x}" y="5" width="${w}" height="6" rx="2" fill="#f4b740"/><circle cx="${x+w/2}" cy="20" r="${w/3.4}" fill="#fff"/>`;
   return `<svg class="pacSvg" viewBox="0 0 64 36" width="56" height="32" aria-hidden="true">${Array.from({length:n},(_,i)=>pk(x0+i*passo)).join('')}${luva?'<rect x="'+(x0-4)+'" y="1" width="'+(w+8)+'" height="34" rx="4" fill="rgba(74,144,226,.22)" stroke="#2a5cad" stroke-width="2"/>':''}</svg>`;}
-function famHTML(v){const f=famTipo(v),ab=_famAberta;
-  const topo=(k,ic,rot)=>{const on=f===k;return `<button type="button" class="chip fam${on?' on':''}${ab===k?' aberta':''}" data-fam="${k}" aria-pressed="${on}"${k==='carta'?'':` aria-expanded="${ab===k}"`} onclick="LIMPO.fam('${k}')"><span class="ic">${ic}</span><span>${on&&k!=='carta'?rot+': '+_eH(v):rot}</span></button>`;};
-  const vari=(c,desenho,sub)=>`<button type="button" class="chip var${v===c?' on':''}" data-f="f_cat" data-v="${_eH(c)}" aria-pressed="${v===c}" onclick="LIMPO.tap(this)">${desenho}<span>${_eH(c)}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+function famHTML(v,fid){fid=fid||'f_cat';const f=famTipo(v),ab=_famAberta;
+  const topo=(k,ic,rot)=>{const on=f===k;return `<button type="button" class="chip fam${on?' on':''}${ab===k?' aberta':''}" data-fam="${k}" aria-pressed="${on}"${k==='carta'?'':` aria-expanded="${ab===k}"`} onclick="LIMPO.fam('${k}','${fid}')"><span class="ic">${ic}</span><span>${on&&k!=='carta'?rot+': '+_eH(v):rot}</span></button>`;};
+  const vari=(c,desenho,sub)=>`<button type="button" class="chip var${v===c?' on':''}" data-f="${fid}" data-v="${_eH(c)}" aria-pressed="${v===c}" onclick="LIMPO.tap(this)">${desenho}<span>${_eH(c)}</span>${sub?`<small>${sub}</small>`:''}</button>`;
   const PAC={'Booster':icoPac(1),'Sleeved':icoPac(1,true),'Duplo':icoPac(2),'Triple':icoPac(3),'Quad':icoPac(4)};
   return topo('carta','🎴','Carta')+topo('pacotes','🃏','Pacotes')+topo('caixas','📦','Caixas')
     +(ab==='pacotes'?`<div class="famDica">do menor para o maior</div><div class="famSub tres" role="group" aria-label="Qual pacote">${FAM.pacotes.map(c=>vari(c,PAC[c],CATB[c]?CATB[c]+(CATB[c]>1?' boosters':' booster'):'')).join('')}</div>`:'')
     +(ab==='caixas'?`<div class="famDica">do menor para o maior</div><div class="famSub duas" role="group" aria-label="Qual caixa">${FAM.caixas.map(c=>vari(c,FAM_ICO[c],CATB[c]+' boosters')).join('')}</div>`:'')
-    +`<button type="button" class="chip mais famMais${f==='mais'?' on':''}" aria-pressed="${f==='mais'}" onclick="LIMPO.abrir('f_cat','Qual é o produto?',0)">${f==='mais'?'Outro tipo: '+_eH(v):'Mais tipos…'}</button>`;}
+    +`<button type="button" class="chip mais famMais${f==='mais'?' on':''}" aria-pressed="${f==='mais'}" onclick="LIMPO.abrir('${fid}','Qual é o produto?',0)">${f==='mais'?'Outro tipo: '+_eH(v):'Mais tipos…'}</button>`;}
 function limpoChip(f,v,rot,on){return `<button type="button" class="chip${on?' on':''}" data-f="${f}" data-v="${_eH(v)}" onclick="LIMPO.tap(this)">${_eH(rot||v)}</button>`;}
 function limpoMais(f,tit,busca){return `<button type="button" class="chip mais" onclick="LIMPO.abrir('${f}','${_eH(tit)}',${busca?1:0})">Outra…</button>`;}
 function compraLimpa(P){
@@ -3820,7 +3827,7 @@ function compraLimpa(P){
     <div class="duo"><div><div class="lq">Quantos?</div><div class="step"><button type="button" aria-label="menos um" onclick="LIMPO.q(-1)">−</button>${P.pQtd}<button type="button" aria-label="mais um" onclick="LIMPO.q(1)">+</button></div></div>
     <div><div class="lq">Quanto pagou? <span style="font-weight:400;font-size:12px;color:var(--mut)">total</span></div><div class="moeda"><span>R$</span>${P.pVal}</div></div></div>${P.pCalc}
     <div class="lq">De quem?</div><div class="cgrid" data-chips="f_cp">${cps.map(c=>limpoChip('f_cp',c,c,h.contraparte===c)).join('')}${limpoMais('f_cp','De quem comprou?',1)}</div>
-    <div class="lq">Pagou com?</div><div class="chips" data-chips="f_conta">${pgs.slice(0,4).map(c=>limpoChip('f_conta',c,c,h.conta===c)).join('')}${pgs.length>4?limpoMais('f_conta','Pagou com?',0):''}</div>
+    <div class="lq">Pagou com?</div><div class="chips" data-chips="f_conta">${pgs.slice(0,4).map(c=>limpoChip('f_conta',c,c,contaDeHoje('COMPRA')===c)).join('')}${pgs.length>4?limpoMais('f_conta','Pagou com?',0):''}</div>
     <div style="margin-top:14px"><button type="button" class="chip" id="limpoCheg" onclick="LIMPO.cheg()">🚚 Ainda não chegou</button></div>
     <details class="limpo-mais" ${P.maisAberto?'open':''} ontoggle="try{localStorage.setItem('tcg_compraMais',this.open?'1':'0')}catch(e){}"><summary>Mais opções <span class="s">jogo · data · idioma · parcelado · fotos</span></summary>
       ${jogoLinha}<label>Data</label><input id="f_data" type="date" value="${P.hoje}">${P.pMaisCorpo}${botFotos}
@@ -3829,18 +3836,18 @@ function compraLimpa(P){
 }
 const LIMPO={
   tap(b){LIMPO.set(b.dataset.f,b.dataset.v);},
-  set(fid,v){const el=document.getElementById(fid);if(!el)return;if(![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));if(fid==='f_cat'){_famAberta='';}if(fid==='f_jogo')LIMPO.refazJogo(el.value);LIMPO.sync();LIMPO.fecha();},
+  set(fid,v){const el=document.getElementById(fid);if(!el)return;if(![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));if(fid==='f_cat'||fid==='r_cat'){_famAberta='';}if(fid==='f_jogo')LIMPO.refazJogo(el.value);LIMPO.sync();LIMPO.fecha();},
   refazJogo(v){const jl=document.querySelector('#limpoCorpo .jogoLinha b');if(jl)jl.textContent=v;const box=document.querySelector('#limpoCorpo [data-chips="f_col"]');if(!box)return;const cur=(document.getElementById('f_col')||{}).value||'';const colsU=limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===v,3);box.innerHTML=colsU.map(c=>limpoChip('f_col',c,c,cur===c)).join('')+limpoMais('f_col','Qual coleção?',1);},
-  fam(k){if(k==='carta'){LIMPO.set('f_cat','Single/Carta');return;}_famAberta=_famAberta===k?'':k;LIMPO.sync();},
-  sync(){document.querySelectorAll('#limpoCorpo [data-chips]').forEach(box=>{const f=box.dataset.chips,v=(document.getElementById(f)||{}).value||'';if(f==='f_cat'){box.innerHTML=famHTML(v);return;}const bts=[...box.querySelectorAll('.chip[data-f]')];
+  fam(k,fid){if(k==='carta'){LIMPO.set(fid||'f_cat','Single/Carta');return;}_famAberta=_famAberta===k?'':k;LIMPO.sync();},
+  sync(){document.querySelectorAll('#limpoCorpo [data-chips]').forEach(box=>{const f=box.dataset.chips,v=(document.getElementById(f)||{}).value||'';if(f==='f_cat'||f==='r_cat'){box.innerHTML=famHTML(v,f);return;}const bts=[...box.querySelectorAll('.chip[data-f]')];
       if(v&&v!=='__add__'&&!bts.some(b=>b.dataset.v===v)){const n=document.createElement('button');n.type='button';n.className='chip';n.dataset.f=f;n.dataset.v=v;n.textContent=(LIMPO_ROT[v]||v);n.setAttribute('onclick','LIMPO.tap(this)');const ant=bts[bts.length-1];
         if(bts.length>=3&&f!=='f_conta')ant.replaceWith(n);else box.insertBefore(n,box.querySelector('.mais'));}
       box.querySelectorAll('.chip[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));});
     const s=document.getElementById('f_sit'),cg=document.getElementById('limpoCheg');if(s&&cg)cg.classList.toggle('on',s.value==='Pedido');},
-  q(d){const e=document.getElementById('f_qtd');if(!e)return;e.value=Math.max(1,(+e.value||1)+d);e.dispatchEvent(new Event('input',{bubbles:true}));},
+  q(d,id){const e=document.getElementById(id||'f_qtd');if(!e)return;e.value=Math.max(1,(+e.value||1)+d);if(+e.max&&+e.value>+e.max)e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}));},
   cheg(){const s=document.getElementById('f_sit');if(!s)return;s.value=(s.value==='Pedido')?'Em estoque':'Pedido';s.dispatchEvent(new Event('change',{bubbles:true}));LIMPO.sync();},
   abrir(fid,tit,busca){LIMPO.fecha();const el=document.getElementById(fid);if(!el)return;
-    const itens=[...el.options].filter(o=>o.value&&o.value!=='__add__'&&!/^—/.test(o.textContent)).map(o=>({v:o.value,r:o.textContent.replace(' ⚠ fora da lista','')})).filter(x=>fid!=='f_cat'||famTipo(x.v)==='mais');
+    const itens=[...el.options].filter(o=>o.value&&o.value!=='__add__'&&!/^—/.test(o.textContent)).map(o=>({v:o.value,r:o.textContent.replace(' ⚠ fora da lista','')})).filter(x=>(fid!=='f_cat'&&fid!=='r_cat')||famTipo(x.v)==='mais');
     const sh=document.createElement('div');sh.id='limpoSheet';sh.setAttribute('onclick','if(event.target===this)LIMPO.fecha()');sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
     sh.innerHTML=`<div class="fol"><div class="lq" style="margin-top:0">${_eH(tit)}</div>${busca?'<input id="limpoBusca" placeholder="Digite parte do nome" autocomplete="off" oninput="LIMPO.filtra()" style="height:52px;font-size:17px;margin-bottom:6px">':''}<div id="limpoLista"></div>${fid==='f_jogo'?'':`<div class="it" style="color:var(--blue);font-weight:600" onclick="LIMPO.novo('${fid}')">＋ Adicionar novo…</div>`}${fid==='f_col'?`<div class="it" data-organizar="1" style="color:var(--blue);font-weight:600" onclick="LIMPO.fecha();abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')">✎ Organizar as coleções</div>`:''}<button type="button" class="chip" style="width:100%;margin-top:12px" onclick="LIMPO.fecha()">Fechar</button></div>`;
     sh._itens=itens;sh._fid=fid;document.body.appendChild(sh);LIMPO.filtra();const b=document.getElementById('limpoBusca');if(b)b.focus();},
@@ -3850,11 +3857,172 @@ const LIMPO={
   novo(fid){const el=document.getElementById(fid);if(!el)return;LIMPO.fecha();el.value='__add__';el.dispatchEvent(new Event('change',{bubbles:true}));LIMPO.sync();},
   fecha(){const e=document.getElementById('limpoSheet');if(e)e.remove();}
 };
+/* ===== [12/12, lote 1] as outras telas do Lançar no mesmo vocabulário do Comprei. Os campos gravados são os de sempre; só a forma de escolher muda. ===== */
+function limpoFotos(rot){return `<button type="button" class="btn g" id="btnFotosLanc" style="margin-top:10px" onclick="abrirFotosPend()">${rot||'📷 fotos do lançamento'}<span id="fotosLancTxt">${_fotosPend.length?' ('+_fotosPend.length+')':''}</span></button>`;}
+function limpoMaisDet(sub,corpo,aberto){return `<details class="limpo-mais"${aberto?' open':''}><summary>Mais opções <span class="s">${sub}</span></summary>${corpo}</details>`;}
+function limpoData(){return `<label id="lblData">Data</label><input id="f_data" type="date" value="${hojeISO()}">`;}
+function limpoStep(id,max){return `<div class="step"><button type="button" aria-label="menos um" onclick="LIMPO.q(-1,'${id}')">−</button><input id="${id}" type="number" inputmode="numeric" value="1" min="1"${max?` max="${max}"`:''}><button type="button" aria-label="mais um" onclick="LIMPO.q(1,'${id}')">+</button></div>`;}
+function limpoContas(sel){return `<div class="chips" data-chips="f_conta">${pgs.slice(0,4).map(c=>limpoChip('f_conta',c,c,sel===c)).join('')}${limpoMais('f_conta','Qual conta ou forma de pagamento?',0)}</div>`;}
+function contaDeHoje(t){try{const d=JSON.parse(localStorage.getItem('tcg_contaHoje')||'{}');return d.dia===hojeISO()&&d[t]?String(d[t]):'';}catch(e){return '';}}
+function lembraConta(t,c){try{let d=JSON.parse(localStorage.getItem('tcg_contaHoje')||'{}');if(d.dia!==hojeISO())d={dia:hojeISO()};d[t]=c&&c!=='__add__'?c:'';localStorage.setItem('tcg_contaHoje',JSON.stringify(d));}catch(e){}}
+function itemNome(m){const solta=m.cat==='Single/Carta';const n=solta?(m.obs||m.codigo||'Carta'):(m.cat||'item');return [String(n).slice(0,40),m.colecao&&m.colecao!=='(diversos)'?m.colecao:''].filter(Boolean).join(' · ');}
+/* os 3 últimos itens como botões largos; a busca continua logo abaixo para os outros */
+function itemIco(m){const f=famTipo(m.cat);return f==='carta'?'🎴':f==='pacotes'?'🃏':'📦';}
+/* os 3 itens de data de compra mais nova (empate: o lancado por ultimo) como botoes largos; a busca continua logo abaixo para os outros */
+function itemBotoes(lista,sbId){const ult=lista.map((m,i)=>[m,i]).sort((a,b)=>String(b[0].data||'').localeCompare(String(a[0].data||''))||b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const chave=m=>itemNome(m)+'|'+(m.jogo||'Pokémon');
+  return ult.length?`<div class="dica1 ordemItens">${lista.length>3?'Os 3 de compra mais nova primeiro · os outros na busca':'Compra mais nova primeiro'}</div><div class="itens3">${ult.map(m=>{const q=+m.qtd||1,s=sitDe(m),dd=String(m.data||'').split('-');
+    const l2=[q+(q===1?' unidade':' unidades'),m.jogo&&m.jogo!=='Pokémon'?m.jogo:'',m.idioma&&m.idioma!=='—'&&m.idioma!=='Inglês'?m.idioma:'',m.condicao||'',m.cat!=='Single/Carta'&&m.obs?String(m.obs).slice(0,30):'',ult.filter(o=>chave(o)===chave(m)).length>1&&dd[2]?'entrou '+dd[2]+'/'+dd[1]:''].filter(Boolean).join(' · ');
+    return `<button type="button" class="chip itemBt" data-item="${m.id}" onclick="sbPick('${sbId}','${m.id}')"><span class="ic" aria-hidden="true">${itemIco(m)}</span><span class="tx"><b>${_eH(itemNome(m))}</b><small>${_eH(l2)}</small></span><span class="tag">${s==='Pedido'?'a caminho':s==='Coleção'?'coleção':'estoque'}</span></button>`;}).join('')}</div>`:'';}
+function itemRot(d){return `${sitDe(d)==='Pedido'?'🚚 ':''}${d.jogo&&d.jogo!=='Pokémon'?'['+d.jogo+'] ':''}${itemNome(d)}${d.idioma&&d.idioma!=='—'?' ('+d.idioma+')':''}${d.condicao?' ['+d.condicao+']':''}${d.cat!=='Single/Carta'&&d.obs?' · '+String(d.obs).slice(0,40):''}${(+d.qtd||1)>1?' · '+(+d.qtd||1)+' un':''}`;}
+function limpoMarca(id){document.querySelectorAll('#limpoCorpo .itemBt').forEach(b=>b.classList.toggle('on',b.dataset.item===id));
+  const c=document.querySelector('#view .card[data-lanc]');if(c&&id)c.dataset.sujo='1';}
+const escolhaCfg=()=>tipoSel==='CONSUMO'?{sel:'f_item',row:'cunrow',q:'f_qtdbaixa',un:consUn,hint:consUnHint,rot:'Guardar booster solto'}
+  :tipoSel==='TROCA'?{sel:'d_item',row:'dunrow',q:'d_qtd',un:trocaUn,hint:trocaUnHint,rot:'Dar booster solto'}
+  :{sel:'f_origem',row:'vunrow',q:'f_qtd',un:vendaUn,hint:vendaUnHint,rot:'Vender booster solto'};
+function vendiEscolheu(){const C=escolhaCfg(),id=(document.getElementById(C.sel)||{}).value||'',it=movs.find(m=>m.id===id);limpoMarca(id);
+  const row=document.getElementById(C.row);if(row){row.style.display=it?'block':'none';
+    if(it){if(Math.max(1,+it.boosters||1)>1)C.hint();else row.innerHTML='<button type="button" class="linkb" onclick="escolhaCfg().hint()">'+C.rot+'</button>';}}
+  vendiMax();}
+/* o "+" para no que existe; o que foi DIGITADO acima disso não é cortado: a tela diz quanto tem e o salvar recusa */
+function vendiMax(){const C=escolhaCfg(),q=document.getElementById(C.q),mx=document.getElementById('vendiMax'),cu=document.getElementById('vendiCusto');if(!q||!mx)return;
+  const it=movs.find(m=>m.id===((document.getElementById(C.sel)||{}).value||''));
+  if(!it){q.max='';mx.textContent='';if(cu)cu.textContent='';return;}
+  const bpu=Math.max(1,+it.boosters||1),boo=(C.un==='boo'&&bpu>1),disp=(+it.qtd||1)*(boo?bpu:1);
+  q.max=disp;mx.textContent='máx. '+disp+(boo?' boosters':'');if(cu)cu.textContent='Custou '+fmt((+it.valor||0)/disp)+' cada'+(boo?' booster':'');}
+const semItem=(txt)=>`<div class="soon">${txt}</div><div class="chips"><button type="button" class="chip" onclick="tipoSel='COMPRA';render()">Lançar uma compra</button></div>`;
+function despesaLimpa(){
+  const hj=hojeISO(),usadas=limpoUltimos('cat',null,3,'DESPESA'),cats3=usadas.length?usadas:despCats.slice(0,3);
+  const conta=contaDeHoje('DESPESA');
+  const tg=(id,fn,ops,val)=>`<div class="toggle" id="${id}">${ops.map(([v,l])=>`<div class="o ${String(val)===String(v)?'on':''}" data-v="${v}" onclick="${fn}(${typeof v==='number'?v:"'"+v+"'"})">${l}</div>`).join('')}</div>`;
+  const mais=`<label>Pra quem?</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd())}</select><label>Observação</label><input id="f_obs">
+    <label id="lblData">${despStat==='apagar'?'Vence em':'Data'}</label><input id="f_data" type="date" value="${hj}">${limpoFotos()}`;
+  return `<div class="limpoOculto" style="display:none"><select id="f_dcat" onchange="novo(this,'despcat')">${selOpts(despCats)}</select><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,conta)}</select></div>
+    <div id="limpoCorpo">
+    <div class="lq">Gastou com o quê?</div><div class="cgrid" data-chips="f_dcat">${cats3.map(c=>limpoChip('f_dcat',c,c,false)).join('')}${limpoMais('f_dcat','Que categoria?',0)}</div>
+    <div class="lq">Que tipo?</div>${tg('nattog','togNat',[['ordinaria','Conta (luz, advogado)'],['material','Material (sleeve, sacola)']],despNat)}
+    <div class="lq">Quanto?</div><div class="moeda"><span>R$</span><input id="f_val" type="number" inputmode="decimal" placeholder="0,00"></div>
+    <div class="lq">Já pagou?</div>${tg('stattog','togStat',[['pago','Pago'],['apagar','Falta pagar']],despStat)}
+    <div class="lq">Pagou com?</div>${limpoContas(conta)}
+    <div class="lq">Repete?</div>${tg('fixtog','togFixa',[[0,'Só uma vez'],[1,'Repete']],despFixa?1:0)}
+    <div id="freqbox" style="display:${despFixa?'block':'none'}"><label>De quanto em quanto tempo?</label><select id="f_freq" onchange="freqChg(this.value)">${[['mensal','todo mês'],['semanal','toda semana'],['anual','todo ano'],['dias','a cada X dias']].map(([v,l])=>`<option value="${v}" ${despFreq===v?'selected':''}>${l}</option>`).join('')}</select><div id="intbox" style="display:${despFreq==='dias'?'block':'none'}"><label>A cada quantos dias</label><input id="f_int" type="number" value="30"></div>
+      <details class="ib"><summary>ⓘ Cria 12 previsões a pagar</summary><div class="ctx">Você confirma cada pagamento; nada vira pago sozinho.</div></details></div>
+    ${limpoMaisDet('pra quem · observação · data · fotos',mais)}
+    <details class="ib"><summary>ⓘ O que é despesa</summary><div class="ctx">Custo que não é mercadoria de revenda: entra no resultado, não no estoque.</div></details>
+    </div>`;
+}
+function guardeiLimpo(disp){
+  if(!disp.length)return semItem('Nada no estoque para guardar.');
+  return `<div id="limpoCorpo" data-escolha="1">
+    <div class="lq">O que vai para a coleção?</div>${itemBotoes(disp,'f_item')}${selBusca('f_item',disp.map(d=>({id:d.id,rot:itemRot(d)})),_preSel,'Digite o nome do produto',()=>vendiEscolheu())}<div class="dica1" id="vendiCusto"></div>
+    <div class="lq">Quantas? <span class="peq" id="vendiMax"></span></div>${limpoStep('f_qtdbaixa')}
+    ${limpoMaisDet('booster solto · observação · data · fotos',`<div id="cunrow" data-rot="Pra coleção em" style="display:none"></div><label>Observação</label><input id="f_obs">${limpoData()}${limpoFotos()}`)}
+    </div>`;
+}
+function abriLimpo(disp){
+  if(!disp.length)return semItem('Nada para abrir.');
+  return `<div id="limpoCorpo">
+    <div class="lq">O que você vai abrir?</div><div data-tour="abrir-ok">${itemBotoes(disp,'ab_pick')}</div>${selBusca('ab_pick',disp.map(d=>({id:d.id,rot:itemRot(d)+(sitDe(d)==='Coleção'?' · ⭐ coleção':'')})),null,'Digite o nome do produto',id=>abrirTransf(id))}
+    <details class="ib"><summary>ⓘ O que acontece</summary><div class="ctx">Caixa ou pacote vira as cartas que saíram de dentro, e o custo é dividido entre elas.</div></details>
+    </div>`;
+}
+/* Troquei: três blocos numerados, um aberto por vez. Trocar de bloco só troca a classe (nada é redesenhado). */
+let _trocaBloco=1,_trocaDinAb=false;
+function trocaBloco(n){_trocaBloco=n;document.querySelectorAll('#limpoCorpo .bloco').forEach(b=>b.classList.toggle('aberto',+b.dataset.b===n));}
+function trocaDinAbre(){_trocaDinAb=!_trocaDinAb;const e=document.getElementById('dinBox');if(e)e.style.display=_trocaDinAb?'block':'none';}
+function troqueiLimpo(dei,recebi,dispc){
+  const com=limpoUltimos('contraparte',m=>!!m.trocaId,3),lk=(acao,rot)=>`<button type="button" class="linkb" onclick="${acao}">${rot}</button>`;
+  const bl=(n,tit,qt,corpo)=>`<div class="bloco${_trocaBloco===n?' aberto':''}" data-b="${n}"><button type="button" class="bh" onclick="trocaBloco(${n})"><span>${n} · ${tit}</span><span class="peq">${qt} ▾</span></button><div class="bc">${corpo}</div></div>`;
+  const juntar=fn=>`<button type="button" class="chip juntar" onclick="${fn}()">+ Juntar</button>`;
+  const c1=dei+(deiModo==='estoque'?(dispc.length?itemBotoes(dispc,'d_item')+selBusca('d_item',dispc.map(d=>({id:d.id,rot:(sitDe(d)==='Coleção'?'⭐ ':'')+itemRot(d)})),null,'Digite o nome do produto',()=>vendiEscolheu())+`<div class="dica1" id="vendiCusto"></div><div class="lq">Quantas? <span class="peq" id="vendiMax"></span></div>${limpoStep('d_qtd')}<div id="dunrow" data-rot="Dar em" style="display:none"></div>${juntar('addDei')}`:`<div class="soon">Nada no estoque nem na coleção.</div>`)+lk("deiModo='avulso';render()",'Não está no app →')
+    :`<label>O que era</label><input id="d_desc" placeholder="ex: 14 quads"><label>Quanto custou (R$)</label><input id="d_custo" type="number" inputmode="decimal">${juntar('addDei')}`+lk("deiModo='estoque';render()",'← Está no app'));
+  const links=`<span class="lnk" onclick="escanearCod('r_cod','r_idi','r_desc','r_val','rCodHint')">📷 escanear</span> <span class="lnk" onclick="buscarLigaCampo('r_cod','r_jogo')">🔎 ver na Liga</span> <span class="lnk" onclick="colarLinkLiga('r_cod','r_desc','rCodHint')">🔗 colar link</span> <span class="lnk" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('r_cod','∞')">∞</span> <span class="lnk" onclick="abrirPadroesCod()">❔ padrões</span>`;
+  const det=`<label>Jogo</label><select id="r_jogo" onchange="reColR(this.value)">${jogos.map(x=>`<option>${x}</option>`).join('')}</select>
+    <label>Coleção</label><select id="r_col" onchange="novo(this,'col')">${selColOpts('Pokémon')}</select>
+    <label>Código</label><div class="lnks">${links}</div><input id="r_cod" placeholder="ex: 245/198" oninput="assistCod('r_cod','r_desc','r_val','rCodHint')"><div class="meta" id="rCodHint"></div>
+    <label>Idioma</label><select id="r_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option>${x}</option>`).join('')}</select>
+    <label>Situação</label><select id="r_sit">${['Em estoque','Coleção'].map(x=>`<option>${x}</option>`).join('')}</select>
+    <label>Condição</label><select id="r_cond">${CONDS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+    <label>Boosters / un. (se caixa ou ETB)</label><input id="r_boo" type="number" inputmode="numeric" value="0">
+    <button type="button" class="btn g" style="margin-top:10px" onclick="abrirFotosItem()">📷 foto DESTA carta<span id="fotoItemTxt">${_fotosItem.length?' ('+_fotosItem.length+')':''}</span></button>`;
+  const c2=recebi+`<div class="lq">Nome</div><input id="r_desc" placeholder="ex: SAR Kubone">
+    <select id="r_cat" style="display:none" onchange="novo(this,'cat')">${selOpts(cats,'Single/Carta')}</select><div class="lq">Que produto?</div><div class="tgrid" data-chips="r_cat">${famHTML('Single/Carta','r_cat')}</div>
+    <div class="lq">Quanto vale?</div><div class="moeda"><span>R$</span><input id="r_val" type="number" inputmode="decimal" placeholder="0,00"></div>
+    ${juntar('addRecebi')}<details class="limpo-mais"><summary>Mais detalhes <span class="s">coleção · código · situação · foto</span></summary>${det}</details>`;
+  const c3=`<select id="t_cp" style="display:none" onchange="novo(this,'pess')">${selOpts(pessOrd())}</select><div class="cgrid" data-chips="t_cp">${com.map(c=>limpoChip('t_cp',c,c,false)).join('')}${limpoMais('t_cp','Com quem trocou?',1)}</div>
+    <button type="button" class="chip" style="margin-top:12px" onclick="trocaDinAbre()">Deu dinheiro também?</button>
+    <div id="dinBox" style="display:${_trocaDinAb||trocaDin?'block':'none'}"><label>Quanto você deu (R$)</label><input type="number" inputmode="decimal" value="${trocaDin||''}" oninput="trocaDin=+this.value||0;trocaRatPrev()"><label>Saiu de qual conta?</label><select id="t_dinconta"><option value="">— selecionar —</option>${contasBanc.map(cb=>`<option>${cb.nome}</option>`).join('')}</select></div>
+    ${limpoMaisDet('data · fotos',limpoData()+limpoFotos('📷 fotos da troca (comprovante)'))}`;
+  return `<div id="limpoCorpo" data-troca="1" data-escolha="1">${bl(1,'O que você deu?',trocaDei.length||'',c1)}${bl(2,'O que você recebeu?',trocaRecebi.length||'',c2)}${bl(3,'Com quem?','',c3)}<div class="calc" id="trocaRat">${trocaRatTxt()}</div></div>`;
+}
+function vendiLimpa(){
+  const av=vendaDe==='avulsa',hj=hojeISO();
+  let itens=av?[]:movs.filter(m=>m.tipo==='COMPRA'&&(vendaDe==='colecao'?sitDe(m)==='Coleção':(sitDe(m)==='Em estoque'||sitDe(m)==='Pedido')));
+  const jgs=[...new Set(itens.map(d=>d.jogo||'Pokémon'))].sort();
+  if(vendaJogoF&&jgs.includes(vendaJogoF))itens=itens.filter(d=>(d.jogo||'Pokémon')===vendaJogoF);
+  const filtro=jgs.length>1?`<div class="jogoLinha" style="flex-wrap:wrap">Jogo: ${[''].concat(jgs).map(j=>{const on=(jgs.includes(vendaJogoF)?vendaJogoF:'')===j;return `<button type="button" class="chip mini1${on?' on':''}" data-j="${_eH(j)}" onclick="vendaJogoF=this.dataset.j;render()">${_eH(j||'todos')}</button>`;}).join('')}</div>`:'';
+  const conta=contaDeHoje('VENDA');
+  const cps=limpoUltimos('contraparte',null,3,'VENDA');
+  const bt=(k,rot)=>`<button type="button" class="chip${vendaDe===k?' on':''}" aria-pressed="${vendaDe===k}" onclick="setVendaDe('${k}')">${rot}</button>`;
+  const jPad='Pokémon',colsU=av?limpoUltimos('colecao',m=>(m.jogo||'Pokémon')===jPad,3):[];
+  const oculto=`<div class="limpoOculto" style="display:none"><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd())}</select><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,conta)}</select>`
+    +(av?`<select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${jPad===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats)}</select><select id="f_col" onchange="novo(this,'col')">${selColOpts(jPad)}</select>`:'')+`</div>`;
+  let item;
+  if(av)item=`<div class="jogoLinha">Jogo: <b>${_eH(jPad)}</b> <button type="button" class="linkb" style="min-width:56px" onclick="LIMPO.abrir('f_jogo','Qual jogo?',0)">trocar</button><button type="button" class="linkb" style="margin-left:auto" onclick="abrirJogos()">✎ editar jogos</button></div>
+    <div class="tgrid" data-chips="f_cat">${famHTML('')}</div><div class="lq">De qual coleção?</div><div class="cgrid" data-chips="f_col">${colsU.map(c=>limpoChip('f_col',c,c,false)).join('')}${limpoMais('f_col','Qual coleção?',1)}</div>`;
+  else if(!itens.length)item=filtro+`<div class="soon">Nada ${vendaDe==='estoque'?'no estoque':'na coleção'}.</div><div class="chips"><button type="button" class="chip" onclick="setVendaDe('avulsa')">Não está no app</button><button type="button" class="chip" onclick="tipoSel='COMPRA';render()">Lançar uma compra</button></div>`;
+  else item=filtro+itemBotoes(itens,'f_origem')+selBusca('f_origem',itens.map(d=>({id:d.id,rot:itemRot(d)})),_preSel,'Digite o nome do produto',()=>vendiEscolheu())+`<div class="dica1" id="vendiCusto"></div>`;
+  const codigo=av?`<label>Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span></label><input id="f_cod" placeholder="ex: SV3-125" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div><label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option>${x}</option>`).join('')}</select>`:'';
+  const mais=`<label>Descrição</label><input id="f_desc" placeholder="detalhe extra: holo, edição…">${limpoData()}
+    <label>Como foi?</label><div class="toggle" id="cntog"><div class="o ${canal==='Pix'?'on':''}" data-v="Pix" onclick="togCanal('Pix')">Na hora (Pix)</div><div class="o ${canal==='App'?'on':''}" data-v="App" onclick="togCanal('App')">Por app, a prazo</div></div>
+    <div id="appDiv" style="display:${canal==='App'?'block':'none'}"><div class="row2"><div><label>Taxa do app (%)</label><input id="f_tax" type="number" inputmode="decimal" value="15" oninput="vcalc()"></div><div><label>Recebo em (dias)</label><input id="f_recdias" type="number" inputmode="numeric" value="28"></div></div></div>
+    <div id="vunrow" data-rot="Vender em" style="display:none"></div>${codigo}${limpoFotos()}
+    <button type="button" class="linkb" onclick="vendaModo='varios';render()">Vendi vários de uma vez →</button>`;
+  return oculto+`<div id="limpoCorpo" data-venda="1">
+    <div class="lq">O que você vendeu?</div><div class="onde" id="vdetog">${bt('estoque','Estoque')}${bt('colecao','Coleção')}${bt('avulsa','Não está no app')}</div>
+    ${item}
+    <div class="duo"><div><div class="lq">Quantas? <span class="peq" id="vendiMax"></span></div>${limpoStep('f_qtd')}</div>
+    <div><div class="lq">Por quanto? <span class="peq">total</span></div><div class="moeda"><span>R$</span><input id="f_val" type="number" inputmode="decimal" placeholder="0,00" oninput="vcalc()"></div></div></div><div class="calc" id="calc"></div>
+    <div class="lq">Pra quem?</div><div class="cgrid" data-chips="f_cp">${cps.map(c=>limpoChip('f_cp',c,c,false)).join('')}${limpoMais('f_cp','Pra quem vendeu?',1)}</div>
+    <div class="lq">Recebeu como?</div>${limpoContas(conta)}
+    ${limpoMaisDet('descrição · data · app · fotos',mais,canal==='App')}
+    </div>`;
+}
+/* depois de cada desenho do Lançar: devolve o que estava digitado e acerta os botões */
+function posLancar(){if(tela!=='lancar'||!document.querySelector)return;
+  if(document.querySelector('#limpoCorpo[data-venda],#limpoCorpo[data-escolha]'))vendiEscolheu();
+  repoeDigitado();
+  if(document.querySelector('#limpoCorpo'))LIMPO.sync();}
+/* [12/12, lote 1] o que foi digitado não some ao trocar de tipo ou de aba. Só na memória desta página (não mexe no rascunho gravado),
+   só lançamento NOVO, vale no mesmo dia e é apagado quando o lançamento é salvo. */
+const DIGIT_IDS=['f_jogo','f_cat','f_col','f_idi','f_cod','f_val','f_qtd','f_cp','f_conta','f_data','f_desc','f_obs','f_dcat','f_tax','f_recdias','f_qtdbaixa','f_freq','f_int','f_origem','f_item','t_cp','t_dinconta','f_sit','f_cond','f_boo','f_nparc','f_venc1','d_desc','d_custo','r_desc','r_val','r_cat','r_jogo','r_col','r_cod','r_idi','r_sit','r_cond','r_boo'];
+let _digit={},_digitPula=false,_digitLarga='';   /* _digitLarga: prefixo dos campos que acabaram de ser juntados (não voltam) */
+function esqueceDigitado(){fechaDesfazer();delete _digit[tipoSel];_digitPula=true;}
+function guardaDigitado(){if(_digitPula){_digitPula=false;return;}
+  const c=document.querySelector&&document.querySelector('#view .card[data-lanc]');if(!c||!c.dataset.lanc||c.dataset.sujo!=='1')return;
+  const ant=_digit[c.dataset.lanc],v=ant&&ant.dia===hojeISO()?ant.v:{};
+  const larga=_digitLarga;_digitLarga='';
+  DIGIT_IDS.forEach(id=>{if(larga&&id.indexOf(larga)===0){delete v[id];return;}const el=document.getElementById(id);if(!el)return;if(el.value&&el.value!=='__add__')v[id]=el.value;else delete v[id];});
+  _digit[c.dataset.lanc]={dia:hojeISO(),v,vun:vendaUn,cun:consUn,fixa:despFixa,freq:despFreq,pre:_preSel};}
+function repoeDigitado(){const c=document.querySelector('#view .card[data-lanc]');if(!c||!c.dataset.lanc)return;const d=_digit[c.dataset.lanc];if(!d)return;
+  if(d.dia!==hojeISO()||(_preSel&&d.pre!==_preSel)){delete _digit[c.dataset.lanc];return;}
+  c.dataset.sujo='1';_lancarDirty=true;
+  if(c.dataset.lanc==='DESPESA'){if(d.fixa)togFixa(1);despFreq=d.freq||'mensal';}
+  DIGIT_IDS.forEach(id=>{const x=d.v[id],el=document.getElementById(id);if(x==null||!el)return;
+    if(id==='f_origem'||id==='f_item'){sbPick(id,x);return;}
+    if(el.options&&![...el.options].some(o=>o.value===x))return;
+    el.value=x;
+    if(id==='f_jogo'){reCol(x);LIMPO.refazJogo(x);}
+    if(id==='r_jogo')reColR(x);
+    if(id==='f_freq')freqChg(x);});
+  if(d.vun==='boo'&&c.dataset.lanc==='VENDA')setVendaUn('boo');
+  if(d.cun==='boo'&&c.dataset.lanc==='CONSUMO')setConsUn('boo');
+  vcalc();bcalc();}
 function vLancar(){
   const t=tipoSel,hoje=hojeISO(),e=editId?movs.find(m=>m.id===editId):null;
   if(e){pgTipo=e.pgTipo||'À vista';canal=e.canal||'Pix';despNat=e.natureza||'ordinaria';despStat=e.status||'pago';despFixa=!!e.serieId;despFreq=e.freq||'mensal';}else{despFixa=false;despFreq='mensal';}
   const tipos=[['COMPRA','🛒','Comprei'],['VENDA','💰','Vendi'],['TROCA','🔄','Troquei'],['CONSUMO','⭐','Guardei'],['DESPESA','🧾','Despesa'],['ABRIR','🔓','Abri']];
-  let campos='',limpoCompra=false;
+  let campos='',limpo=false;
   if(t==='COMPRA'){
     campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${compraModo==='item'||editId?'on':''}" onclick="compraModo='item';render()">1 item</div><div class="o ${compraModo==='nota'&&!editId?'on':''}" onclick="if(!editId){compraModo='nota';render()}">Nota · vários + frete</div></div>`;
     if(compraModo==='nota'&&!editId){campos+=notaForm();}
@@ -3866,7 +4034,7 @@ function vLancar(){
         pCod=`<div id="codLink" class="lnk" style="display:${(e?.cat==='Single/Carta'||e?.codigo)?'none':'block'};margin-top:6px" onclick="var w=document.getElementById('codWrap');if(w){w.dataset.aberto='1';w.style.display='block';}this.style.display='none'">+ adicionar o código da carta (opcional)</div><div id="codWrap" style="display:${(e?.cat==='Single/Carta'||e?.codigo)?'block':'none'}"><label>Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="escanearCod('f_cod','f_idi','f_obs','','ligaHintCod')">📷 escanear</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="colarLinkLiga('f_cod','f_obs','ligaHintCod')">🔗 colar link</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block;color:var(--mut)" onclick="abrirPadroesCod()">❔ padrões</span></label><input id="f_cod" value="${(e?.codigo||'').replace(/"/g,'&quot;')}" placeholder="ex: 245/198 · JP/C: ver ❔" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div></div>`,
         pQtd=`<input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}" oninput="bcalc()">`,
         pVal=`<input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}" oninput="bcalc()">`,
-        pCpConta=`<div class="row2"><div><label>Comprei de</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte||hojeC?.contraparte)}</select></div><div><label>Paguei com</label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?.conta||hojeC?.conta)}</select></div></div>`,
+        pCpConta=`<div class="row2"><div><label>Comprei de</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte||hojeC?.contraparte)}</select></div><div><label>Paguei com</label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?e.conta:contaDeHoje('COMPRA'))}</select></div></div>`,
         pSit=`<label>Já chegou?</label><select id="f_sit">${[['Em estoque','Sim, está comigo (estoque)'],['Pedido','🚚 Ainda não, está a caminho'],['Vendido','Já vendi'],['Coleção','Guardei pra mim']].map(([v,l])=>`<option value="${v}" ${(e?.situacao||(e?.destino==='Coleção'?'Coleção':'Em estoque'))===v?'selected':''}>${l}</option>`).join('')}</select>`,
         pMaisCorpo=`<div class="row2"><div><label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${iPad===x?'selected':''}>${x}</option>`).join('')}</select></div>
         <div><label>Boosters / un.</label><input id="f_boo" type="number" inputmode="numeric" value="${e?.boosters??(CATB[e?.cat]||0)}"></div></div>
@@ -3875,40 +4043,33 @@ function vLancar(){
       <label>Condição <span style="color:var(--mut);font-size:10px">(afeta o preço na Liga — opcional)</span></label><select id="f_cond">${CONDS.map(([v,l])=>`<option value="${v}" ${(e?.condicao||'—')===v?'selected':''}>${l}</option>`).join('')}</select>
       <label>Observação (opcional)</label><input id="f_obs" value="${(e?.obs||'').replace(/"/g,'&quot;')}">`,
         pCalc=`<div class="calc" id="calc"></div>`;
-      limpoCompra=!e;   /* [12/12 — 03.1] compra nova: perguntas curtas e botões; editar uma compra existente segue com o formulário completo */
-      if(limpoCompra)campos=compraLimpa({pJT,pCol,pCod,pQtd,pVal,pCpConta,pSit,pMaisCorpo,pCalc,jPad,hojeC,maisAberto,hoje});
+      limpo=!e;   /* [12/12 — 03.1] compra nova: perguntas curtas e botões; editar uma compra existente segue com o formulário completo */
+      if(limpo)campos=compraLimpa({pJT,pCol,pCod,pQtd,pVal,pCpConta,pSit,pMaisCorpo,pCalc,jPad,hojeC,maisAberto,hoje});
       else campos+=pJT+pCol+pCod+`<div class="row2"><div><label>Quantidade</label>${pQtd}</div><div><label>Quanto paguei (total, R$)</label>${pVal}</div></div>`+pCpConta+pSit+`<details class="maisDet" ${maisAberto?'open':''} ontoggle="try{localStorage.setItem('tcg_compraMais',this.open?'1':'0')}catch(e){}"><summary>mais detalhes ▾ <span style="color:var(--mut);font-weight:400">· idioma, pagamento, condição, boosters, observação</span></summary>`+pMaisCorpo+`</details>`+pCalc;}
   } else if(t==='VENDA'){
     campos=`<div class="toggle" style="margin-bottom:12px"><div class="o ${vendaModo==='item'||editId?'on':''}" onclick="vendaModo='item';render()">Um item</div><div class="o ${vendaModo==='varios'&&!editId?'on':''}" onclick="if(!editId){vendaModo='varios';render()}">Vários itens</div></div>`;
     if(vendaModo==='varios'&&!editId){campos+=vendaForm();}
+    else if(!editId){vendaUn='un';limpo=true;campos=vendiLimpa();}
     else{
-      const avulso=(vendaDe==='avulsa'||editId);let vun='';vendaUn='un';
-      campos+= !editId?`<label style="margin-top:0">Onde ela está?</label><div class="toggle" id="vdetog"><div class="o ${vendaDe==='estoque'?'on':''}" onclick="setVendaDe('estoque')">📦 No estoque</div><div class="o ${vendaDe==='colecao'?'on':''}" onclick="setVendaDe('colecao')">⭐ Na minha coleção</div><div class="o ${vendaDe==='avulsa'?'on':''}" onclick="setVendaDe('avulsa')">✍ Não está no app</div></div>`:'';
-      if(avulso){campos+=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${(e?.jogo||'Pokémon')===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>
+      vendaUn='un';
+      {campos+=`<div class="row2"><div><label style="margin-top:0">Jogo <span onclick="abrirJogos()" style="color:var(--blue);cursor:pointer;font-size:10px">✎ editar</span></label><select id="f_jogo" onchange="selJogo(this)">${jogos.map(x=>`<option ${(e?.jogo||'Pokémon')===x?'selected':''}>${x}</option>`).join('')}<option value="__add__">➕ novo…</option></select></div><div><label style="margin-top:0">Tipo de produto</label><select id="f_cat" onchange="novo(this,'cat')">${selOpts(cats,e?.cat)}</select></div></div>
       <label>Coleção <span style="color:var(--mut);font-size:10px">(do jogo)</span> <span onclick="abrirCols(document.getElementById('f_jogo')?.value||'Pokémon')" style="color:var(--blue);cursor:pointer;font-size:10px">✎ organizar</span></label><select id="f_col" onchange="novo(this,'col')">${selColOpts(e?.jogo||'Pokémon',e?.colecao)}</select>
       <label>Código <span style="color:var(--mut);font-size:10px">(opcional)</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="buscarLigaCampo('f_cod','f_jogo')">🔎 ver na Liga</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('f_cod','∞')">∞</span></label><input id="f_cod" value="${(e?.codigo||'').replace(/"/g,'&quot;')}" placeholder="ex: SV3-125" onchange="this.value=fixaParenteses(this.value);ligaHint(this.value,'ligaHintCod')" oninput="ligaHint(this.value,'ligaHintCod')"><div class="meta" id="ligaHintCod"></div>
       <label>Idioma</label><select id="f_idi">${['Inglês','Português','Japonês','Coreano','Chinês','—'].map(x=>`<option ${(e?.idioma||'Inglês')===x?'selected':''}>${x}</option>`).join('')}</select>`;}
-      else{let itens=vendaDe==='estoque'?movs.filter(m=>m.tipo==='COMPRA'&&(sitDe(m)==='Em estoque'||sitDe(m)==='Pedido')):movs.filter(m=>m.tipo==='COMPRA'&&sitDe(m)==='Coleção');
-        const jgsIt=[...new Set(itens.map(d=>d.jogo||'Pokémon'))].sort();
-        if(vendaJogoF&&jgsIt.includes(vendaJogoF))itens=itens.filter(d=>(d.jogo||'Pokémon')===vendaJogoF);
-        const selJg=jgsIt.length>1?`<label>Jogo <span style="color:var(--mut);font-size:10px">(filtra a lista abaixo)</span></label><select onchange="vendaJogoF=this.value;render()"><option value="">todos os jogos</option>${jgsIt.map(j=>`<option ${vendaJogoF===j?'selected':''}>${j}</option>`).join('')}</select>`:'';
-        const sbIt=itens.map(d=>({id:d.id,rot:`${sitDe(d)==='Pedido'?'🚚 ':''}${d.jogo&&d.jogo!=='Pokémon'?'['+d.jogo+'] ':''}${(d.colecao?d.colecao+' · ':'')+(d.cat||'item')}${d.idioma&&d.idioma!=='—'?' ('+d.idioma+')':''}${d.condicao?' ['+d.condicao+']':''}${(+d.qtd||1)>1?' · '+(+d.qtd||1)+' un':''} — custou ${fmt(+d.valor||0)}`}));
-        campos+= itens.length?`${selJg}<label>Qual item você vendeu? <span style="color:var(--mut);font-size:10px">(digite o nome · sai do estoque sozinho · 🚚 = ainda a caminho)</span></label>${selBusca('f_origem',sbIt,_preSel,'digite pra filtrar… (ex.: pitch triple)',()=>vendaUnHint())}`:selJg+`<div class="soon">Nada ${vendaDe==='estoque'?'em estoque':'na coleção'} ${vendaJogoF?'desse jogo':''} ainda — use "Avulsa".</div>`;
-        const it0=itens.find(d=>d.id===_preSel),bpu0=it0?Math.max(1,+it0.boosters||1):1;
-        vun=itens.length?`<div id="vunrow" data-rot="Vender em" style="display:${it0?'block':'none'}"><label>Vender em</label>${it0?unMiolo(it0,'vuntog','vunhint','setVendaUn',vendaUn):''}</div>`:'';}
       campos+=`<label>Descrição (opcional)</label><input id="f_desc" placeholder="detalhe extra: holo, edição…" value="${(e?.obs||'').replace(/"/g,'&quot;')}">
       <div class="row2"><div><label>Valor da venda (R$)</label><input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}" oninput="vcalc()"></div>
-        <div><label>Quantidade</label><input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}"></div></div>${vun}
+        <div><label>Quantidade</label><input id="f_qtd" type="number" inputmode="numeric" value="${e?.qtd??1}"></div></div>
       <label>Canal</label><div class="toggle" id="cntog"><div class="o ${canal==='Pix'?'on':''}" data-v="Pix" onclick="togCanal('Pix')">Pix / na hora</div><div class="o ${canal==='App'?'on':''}" data-v="App" onclick="togCanal('App')">App / a prazo</div></div>
       <div id="appDiv" style="display:${canal==='App'?'block':'none'}"><div class="row2"><div><label>Taxa do app (%)</label><input id="f_tax" type="number" inputmode="decimal" value="${e?.taxa??15}" oninput="vcalc()"></div><div><label>Recebo em (dias)</label><input id="f_recdias" type="number" inputmode="numeric" value="${e?.recDias??28}"></div></div></div>
       <label class="req">Cliente</label><select id="f_cp" onchange="novo(this,'pess')">${selOpts(pessOrd(),e?.contraparte)}</select>
       <label>Conta / onde recebi</label><select id="f_conta" onchange="novo(this,'pg')">${selOpts(pgs,e?.conta)}</select>
       <div class="calc" id="calc"></div>`;}
   } else if(t==='TROCA'){
-    campos=trocaForm();
+    campos=trocaForm();limpo=!editId;
   } else if(t==='CONSUMO'){
     const dispc=motor().disp;
-    if(!dispc.length)campos=`<div class="soon">Nada em estoque pra mandar pra coleção. Lance uma compra primeiro.</div>`;
+    if(!editId){consUn='un';limpo=true;campos=guardeiLimpo(dispc);}
+    else if(!dispc.length)campos=`<div class="soon">Nada em estoque pra mandar pra coleção. Lance uma compra primeiro.</div>`;
     else{consUn='un';const cit0=dispc.find(d=>d.id===_preSel),cbpu0=cit0?Math.max(1,+cit0.boosters||1):1;
       const sbIt=dispc.map(d=>({id:d.id,rot:`${d.jogo&&d.jogo!=='Pokémon'?'['+d.jogo+'] ':''}${(d.obs||((d.colecao?d.colecao+' · ':'')+(d.cat||'item'))).slice(0,38)}${(+d.qtd||1)>1?' · '+(+d.qtd||1)+' un':''} — ${fmt(+d.valor||0)}`}));
       campos=`<div class="ctx" style="margin-bottom:8px">Tirar do estoque pra sua <b>coleção pessoal</b> — foi pra coleção, não foi vendido.</div>
@@ -3917,7 +4078,8 @@ function vLancar(){
       <div id="cunrow" data-rot="Pra coleção em" style="display:${cit0?'block':'none'}"><label>Pra coleção em</label>${cit0?unMiolo(cit0,'cuntog','cunhint','setConsUn',consUn):''}</div>
       <label>Observação (opcional)</label><input id="f_obs" value="">`;}
   } else if(t==='DESPESA'){
-    campos=`<div class="ctx" style="margin-bottom:8px">Custo que <b>não é mercadoria</b> de revenda — entra no resultado, não no estoque.</div>
+    if(!e){limpo=true;campos=despesaLimpa();}
+    else campos=`<div class="ctx" style="margin-bottom:8px">Custo que <b>não é mercadoria</b> de revenda — entra no resultado, não no estoque.</div>
       <label>Tipo de despesa</label><div class="toggle" id="nattog"><div class="o ${despNat==='ordinaria'?'on':''}" data-v="ordinaria" onclick="togNat('ordinaria')">Ordinária · luz, advogado</div><div class="o ${despNat==='material'?'on':''}" data-v="material" onclick="togNat('material')">Material · sleeve, sacola</div></div>
       <label>Categoria</label><select id="f_dcat" onchange="novo(this,'despcat')">${selOpts(despCats,e?.cat)}</select>
       <div class="row2"><div><label>Valor (R$)</label><input id="f_val" type="number" inputmode="decimal" placeholder="0,00" value="${e?.valor??''}"></div>
@@ -3929,18 +4091,14 @@ function vLancar(){
       <div class="toggle" id="fixtog"><div class="o ${!despFixa?'on':''}" data-v="0" onclick="togFixa(0)">Avulsa · uma vez</div><div class="o ${despFixa?'on':''}" data-v="1" onclick="togFixa(1)">Fixa · repete</div></div>
       <div id="freqbox" style="display:${despFixa?'block':'none'}"><div class="row2"><div><label>Frequência</label><select id="f_freq" onchange="freqChg(this.value)">${[['mensal','todo mês'],['semanal','toda semana'],['anual','todo ano'],['dias','a cada X dias']].map(([v,l])=>`<option value="${v}" ${despFreq===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="intbox" style="display:${despFreq==='dias'?'block':'none'}"><label>A cada quantos dias</label><input id="f_int" type="number" value="30"></div></div><div class="ctx">Gero as próximas <b>12 previsões</b> como "a pagar" — você confirma cada pagamento, nada vira pago sozinho.</div></div>`:(e&&e.serieId?`<div class="ctx" style="background:var(--infobg);color:var(--blue)">✎ Despesa fixa: o que mudar aqui vale <b>desta data pra frente</b>; as já pagas não mudam.</div>`:'')}`;
   } else if(t==='ABRIR'){
-    const dispA=abrivelDisp();
-    if(!dispA.length)campos=`<div class="soon">Nada em estoque ou na coleção pra abrir. Lance uma compra primeiro.</div>`;
-    else campos=`<div class="ctx" style="margin-bottom:8px">Transforma um lote (caixa, ETB, booster) nas cartas que saíram de dentro — o custo é dividido entre elas. Mesmo gesto do "🔓 abrir" no item expandido da Consultar.</div>
-      <label>O que você vai abrir? <span style="color:var(--mut);font-size:10px">(digite pra filtrar)</span></label>${selBusca('ab_pick',dispA.map(d=>({id:d.id,rot:`${d.jogo&&d.jogo!=='Pokémon'?'['+d.jogo+'] ':''}${(d.obs||((d.colecao?d.colecao+' · ':'')+(d.cat||'item'))).slice(0,40)}${(+d.qtd||1)>1?' · '+(+d.qtd||1)+' un':''} — ${fmt(+d.valor||0)}${sitDe(d)==='Coleção'?' · ⭐ coleção':' · 📦 estoque'}`})),null,'digite pra filtrar…',null)}
-      <button class="btn" data-tour="abrir-ok" style="margin-top:12px" onclick="const _ab=document.getElementById('ab_pick').value;if(!_ab){alert('Escolha na lista o que vai abrir (digite pra filtrar e toque no item).');}else abrirTransf(_ab)">🔓 abrir isso</button>`;
+    const dispA=abrivelDisp();campos=abriLimpo(dispA);
   } else campos='';
   const pode=(t==='COMPRA'||t==='VENDA'||t==='TROCA'||t==='DESPESA'||(t==='CONSUMO'&&motor().disp.length>0));const ehNota=(t==='COMPRA'&&compraModo==='nota'&&!editId);const ehVV=(t==='VENDA'&&vendaModo==='varios'&&!editId);
-  return `${_ultLanc?`<div class="lancou"><span>✓ Lançado: <b>${_eH(_ultLanc.rot)}</b></span>${papelAtual()==='lancamento'?'':'<button type="button" onclick="verLancado()">Ver</button>'}</div>`:''}<div class="card"><div class="types tres" data-tour="lancar-tipos">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
-    ${campos}${ehNota||ehVV||t==='ABRIR'||limpoCompra?'':`<label>Data <span style="color:var(--mut);font-size:10px">(já vem a de hoje)</span></label><input id="f_data" type="date" value="${e?.data||hoje}">`}
-    ${(pode||ehNota||ehVV)&&!limpoCompra?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
+  return `${_ultLanc?`<div class="lancou"><span>✓ Lançado: <b>${_eH(_ultLanc.rot)}</b></span>${papelAtual()==='lancamento'?'':'<button type="button" onclick="verLancado()">Ver</button>'}</div>`:''}<div class="card" data-lanc="${e||ehNota||ehVV?'':t}"><div class="types tres" data-tour="lancar-tipos">${tipos.map(([k,ic,l])=>`<div class="tbtn ${t===k?'on':''}" onclick="tipoSel='${k}';editId=${editId?`'${editId}'`:'null'};render()"><span style="font-size:16px;margin-right:3px">${ic}</span>${l}</div>`).join('')}</div>
+    ${campos}${ehNota||ehVV||t==='ABRIR'||limpo?'':`<label>Data <span style="color:var(--mut);font-size:10px">(já vem a de hoje)</span></label><input id="f_data" type="date" value="${e?.data||hoje}">`}
+    ${(pode||ehNota||ehVV)&&!limpo?`<button class="btn g" id="btnFotosLanc" style="margin-bottom:8px" onclick="${editId?`abrirFotos('${editId}')`:'abrirFotosPend()'}">${editId?'📷 fotos do lançamento':ehNota?'📷 fotos da nota (comprovante)':ehVV?'📷 fotos da venda (comprovante)':tipoSel==='TROCA'?'📷 fotos da troca (comprovante)':'📷 fotos do lançamento'}<span id="fotosLancTxt">${(()=>{const n=(editId?((e&&+e.nFotos)||0):0)+_fotosPend.length;return n?' ('+n+')':'';})()}</span> <span style="color:var(--mut);font-size:10px">${(!editId&&(ehNota||ehVV||tipoSel==='TROCA'))?'da operação inteira; cada carta tem o seu "📷 foto DESTA carta"':'nota, boleto, a carta…'}</span></button>`:''}
     ${(editId&&e&&(e.notaId||e.vendaId||e.trocaId))?`<button class="btn g" style="margin-bottom:8px" onclick="abrirFotosGrupo('${e.notaId||e.vendaId||e.trocaId}','📷 Fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)')">📷 fotos da ${e.notaId?'nota':e.vendaId?'venda':'troca'} (comprovante)</button>`:''}
-    ${ehNota?`<button class="btn" onclick="salvarNota()">Salvar nota · ${notaItens.length} ${notaItens.length===1?'item':'itens'}</button>`:ehVV?`<button class="btn" onclick="salvarVendaVarios()">Salvar venda · ${vendaItens.length} ${vendaItens.length===1?'item':'itens'}</button>`:t==='TROCA'?`<button class="btn" onclick="salvarTroca()">Registrar troca</button>`:(pode?`<div class="salvaFixo"><button class="btn" onclick="salvar()">${e?'Salvar alteração':'Salvar e lançar outro'}</button></div>`:'')}
+    ${ehNota?`<button class="btn" onclick="salvarNota()">Salvar nota · ${notaItens.length} ${notaItens.length===1?'item':'itens'}</button>`:ehVV?`<button class="btn" onclick="salvarVendaVarios()">Salvar venda · ${vendaItens.length} ${vendaItens.length===1?'item':'itens'}</button>`:t==='TROCA'?`<div class="salvaFixo" data-salvar="troca"><button class="btn"${!editId&&trocaFaltaTxt()?' disabled':''} onclick="salvarTroca()">${editId?'Registrar troca':'Salvar troca'}</button>${editId?'':`<div class="dica1" id="trocaFalta">${trocaFaltaTxt()}</div>`}</div>`:(pode?`<div class="salvaFixo"><button class="btn" onclick="salvar()">${e?'Salvar alteração':t==='DESPESA'?'Salvar despesa':t==='CONSUMO'?'Guardar na coleção':'Salvar e lançar outro'}</button></div>`:'')}
     ${e?`<button class="btn g" onclick="editId=null;go('consultar')">Cancelar</button>`:''}
     ${USAR_NUVEM&&_userEmail&&papelAtual()==='lancamento'?`<div class="lnk" style="margin-top:10px" onclick="sairConta()">🚪 sair da conta (${_userEmail})</div>`:''}</div>`;
 }
@@ -3950,7 +4108,8 @@ function bcalc(){const c=document.getElementById('calc');if(!c||tipoSel!=='COMPR
   if(pgTipo==='Parcelado'){const np=+document.getElementById('f_nparc')?.value||1;if(np>0&&v>0)t+=` ${np}× de <b>${fmt(v/np)}</b>.`;}c.innerHTML=t;}
 function vcalc(){const c=document.getElementById('calc');if(!c||tipoSel!=='VENDA')return;
   const v=+document.getElementById('f_val')?.value||0,tax=canal==='App'?(+document.getElementById('f_tax')?.value||0):0,liq=v*(1-tax/100);
-  c.innerHTML=`Você recebe <b>${fmt(liq)}</b>${tax>0?` (−${tax}%)`:''}${canal==='App'?', daqui '+(+document.getElementById('f_recdias')?.value||0)+' dias':' na hora'}. Entra como receita — o lucro aparece no painel.`;}
+  if(!v){c.innerHTML='';return;}
+  c.innerHTML=`Você recebe <b>${fmt(liq)}</b>${tax>0?` (−${tax}%)`:''}${canal==='App'?', daqui '+(+document.getElementById('f_recdias')?.value||0)+' dias':' na hora'}.`;}
 function tcalc(){const c=document.getElementById('calc');if(!c||tipoSel!=='TROCA')return;const custo=(+document.getElementById('f_custou')?.value||0)+(+document.getElementById('f_din')?.value||0);c.innerHTML=custo>0?`A carta entra no acervo a custo de <b>${fmt(custo)}</b> — o que o material + dinheiro te custaram.`:'Informe quanto o material te custou.';}
 function notaForm(){
   const itens=notaItens.length?notaItens.map((it,i)=>`<div class="item" style="justify-content:space-between;align-items:center;padding:9px 12px"><div><b>${it.cat}</b>${it.colecao?' · '+it.colecao:''}${it.condicao?' ['+it.condicao+']':''} <span style="color:var(--mut);font-size:11px">${it.jogo}</span><div class="meta">${it.qtd>1?it.qtd+' × '+fmt(it.vUnit||(it.valor/it.qtd))+' = ':''}${fmt(it.valor)}${it.codigo?' · cód '+it.codigo:''}</div></div><div style="flex:none;display:flex;gap:10px"><button class="x" style="color:var(--blue)" onclick="editItemNota(${i})">✎ corrigir</button><button class="x" onclick="removeItemNota(${i})">remover</button></div></div>`).join(''):`<div class="empty" style="padding:12px">Nenhum item ainda — adicione abaixo.</div>`;
@@ -4036,7 +4195,7 @@ function salvarNota(){
     const _idIt=novoId();
     movs.push({id:_idIt,tipo:'COMPRA',data,jogo:it.jogo,cat:it.cat,colecao:it.colecao,idioma:it.idioma,condicao:it.condicao||'',qtd:it.qtd,valor:custo,vUnit:Math.round((custo/(it.qtd||1))*100)/100,codigo:it.codigo||'',boosters:+it.boosters||0,valorProduto:it.valor,freteRateio:rF[i],taxaRateio:rT[i],situacao:sit,destino:sit==='Coleção'?'Coleção':'Vender',destIni:sit==='Coleção'?'Coleção':'Em estoque',contraparte:cp,conta:(notaHead.conta&&notaHead.conta!=='__add__')?notaHead.conta:'',pgTipo:notaHead.pg||'À vista',nParc:notaHead.pg==='Parcelado'?(+notaHead.nParc||1):0,venc1:notaHead.pg==='Parcelado'?(notaHead.venc1||data):'',notaNum:notaHead.num||'',taxa:0,notaId:nid,obs:((rF[i]+rT[i])>0?`nota · +${fmt(rF[i]+rT[i])} frete/taxa`:'nota')+(notaHead.obs?' · '+notaHead.obs:'')});aplicarFotosDoItem(it.fotos,_idIt);});
   aplicarFotosPend(nid);   /* [fotos D1] a foto de cima é da NOTA inteira (comprovante) — vai para o GRUPO, não para o 1º item (a queixa de 21/08) */
-  const n=notaItens.length;notaItens=[];notaHead={frete:0,taxa:0,cp:'',conta:'',sit:'Em estoque',data:'',num:'',pg:'À vista',nParc:3,venc1:'',obs:''};save();diarioReg('lançou nota de compra',n+(n===1?' item':' itens'));limpaRascunho();toast(`Nota salva — ${n} ${n===1?'item':'itens'} ✓`);compraModo='item';go('consultar');mostraNaLista(movs.filter(m=>m.notaId===nid).map(m=>m.id));}
+  lembraConta('COMPRA',notaHead.conta);const n=notaItens.length;notaItens=[];notaHead={frete:0,taxa:0,cp:'',conta:'',sit:'Em estoque',data:'',num:'',pg:'À vista',nParc:3,venc1:'',obs:''};save();diarioReg('lançou nota de compra',n+(n===1?' item':' itens'));limpaRascunho();toast(`Nota salva — ${n} ${n===1?'item':'itens'} ✓`);compraModo='item';go('consultar');mostraNaLista(movs.filter(m=>m.notaId===nid).map(m=>m.id));}
 function vendaForm(){
   const itens=vendaItens.length?vendaItens.map((it,i)=>`<div class="item" style="justify-content:space-between;align-items:center;padding:9px 12px"><div><b>${it.origemId?'📦 ':''}${it.cat||'item'}</b>${it.colecao?' · '+it.colecao:''} <span style="color:var(--mut);font-size:11px">${it.jogo}</span>${it.origemId?' <span style="color:var(--blue);font-size:10px">↓ baixa do estoque</span>':''}<div class="meta">${fmt(it.valor)}${it.qtd>1?' · ×'+it.qtd+(it.un==='boo'?' boosters':''):''}</div></div><button class="x" onclick="removeItemVenda(${i})">remover</button></div>`).join(''):`<div class="empty" style="padding:12px">Nenhum item ainda — adicione abaixo.</div>`;
   const tot=vendaItens.reduce((s,it)=>s+(+it.valor||0),0),app=vendaHead.canal==='App';
@@ -4085,6 +4244,10 @@ function salvarVendaVarios(){
   const cp=(vendaHead.cp&&vendaHead.cp!=='__add__')?vendaHead.cp:'';if(!cp){alert('O cliente é obrigatório.');return;}
   if(!avisaSemConta((vendaHead.conta&&vendaHead.conta!=='__add__')?vendaHead.conta:'','Venda'))return;
   const temF=_fotosPend.length>0||vendaItens.some(it=>it.fotos&&it.fotos.length)||vendaItens.some(it=>{if(!it.origemId)return false;const s=movs.find(z=>z.id===it.origemId);return s&&(((+s.nFotos)||0)>0||s.fotoThumb);});
+  const _foi=vendaItens.filter(it=>it.origemId&&itemMudou(it.origemId,['Em estoque','Pedido']));
+  if(_foi.length){const msg=itemMudou(_foi[0].origemId,['Em estoque','Pedido']);vendaItens=vendaItens.filter(it=>_foi.indexOf(it)<0);recusaGravar(msg+' Tirei da lista.');return;}
+  const _falta=faltaEstoque(vendaItens.filter(it=>{const s=it.origemId&&movs.find(m=>m.id===it.origemId);return s&&(sitDe(s)==='Em estoque'||sitDe(s)==='Pedido');}).map(it=>({id:it.origemId,qtd:it.qtd,boo:it.un==='boo'})));
+  if(_falta){alert(_falta+' Remova da lista o que passou.');return;}
   if(!temF&&!confirm('📷 Essa venda vai ficar SEM foto (nenhuma carta tem foto e nenhum item de origem tem).\n\nOK = salvar sem foto · Cancelar = voltar pra anexar em "📷 fotos da venda (comprovante)" ou em "📷 foto DESTA carta".'))return;
   const app=vendaHead.canal==='App',data=vendaHead.data||hojeISO(),conta=(vendaHead.conta&&vendaHead.conta!=='__add__')?vendaHead.conta:'',vid=novoId('v');let k=0;
   vendaItens.forEach(it=>{const base={id:novoId(),tipo:'VENDA',data,jogo:it.jogo,cat:it.cat,colecao:it.colecao,idioma:it.idioma,condicao:it.condicao||'',qtd:it.qtd,valor:it.valor,codigo:it.codigo||'',canal:vendaHead.canal,taxa:app?(+vendaHead.taxa||0):0,recDias:app?(+vendaHead.recDias||0):0,conta,contraparte:cp,destino:'Vender',vendaId:vid,obs:''};
@@ -4099,7 +4262,7 @@ function salvarVendaVarios(){
       else alert('⚠ "'+((it.colecao?it.colecao+' · ':'')+(it.cat||'item'))+'" não está mais disponível ('+(src?('situação: '+sitS):'item não existe mais')+') — esse item da venda entra SEM vínculo e sem baixar estoque. Depois dá pra corrigir abrindo a venda e tocando "🔗 de onde saiu?".');}
     movs.push(base);aplicarFotosDoItem(it.fotos,base.id);});   /* [fotos D2] cada carta da venda leva a SUA foto */
   aplicarFotosPend(vid);   /* [fotos D1] comprovante da VENDA inteira (grupo) */
-  const n=vendaItens.length;vendaItens=[];vendaHead={cp:'',canal:'Pix',taxa:15,recDias:28,conta:'',data:''};save();diarioReg('vendeu (vários)',n+(n===1?' item':' itens'));limpaRascunho();toast(`Venda salva — ${n} ${n===1?'item':'itens'} ✓`);vendaModo='item';go('consultar');mostraNaLista(movs.filter(m=>m.vendaId===vid).map(m=>m.id));}
+  lembraConta('VENDA',conta);esqueceDigitado();const n=vendaItens.length;vendaItens=[];vendaHead={cp:'',canal:'Pix',taxa:15,recDias:28,conta:'',data:''};save();diarioReg('vendeu (vários)',n+(n===1?' item':' itens'));limpaRascunho();toast(`Venda salva — ${n} ${n===1?'item':'itens'} ✓`);vendaModo='item';go('consultar');mostraNaLista(movs.filter(m=>m.vendaId===vid).map(m=>m.id));}
 function trocaForm(){
   /* [Felype 21/08] "nao consigo trocar nada da colecao — so tenho opcao de trocar estoque".
      A lista usava so `disp` (Em estoque). Trocar carta da colecao e normal: agora as duas
@@ -4109,6 +4272,7 @@ function trocaForm(){
   const dispc=(_mt.disp||[]).concat(_mt.colItens||[]);trocaUn='un';const dit0=dispc[0],dbpu0=dit0?Math.max(1,+dit0.boosters||1):1;
   const dei=trocaDei.length?trocaDei.map((d,i)=>`<div class="item" style="justify-content:space-between;align-items:center;padding:9px 12px"><div><b>${d.desc}</b>${d.estoqueId?(d.deiSit==='Coleção'?' <span style="color:var(--amber);font-size:10px">⭐ sai da sua coleção</span>':' <span style="color:var(--blue);font-size:10px">↓ baixa do estoque</span>'):''}<div class="meta">custou ${fmt(d.custo)}</div></div><div style="flex:none;display:flex;gap:10px"><button class="x" style="color:var(--blue)" onclick="editDei(${i})">✎ corrigir</button><button class="x" onclick="removeDei(${i})">remover</button></div></div>`).join(''):`<div class="empty" style="padding:10px">Nada ainda.</div>`;
   const recebi=trocaRecebi.length?trocaRecebi.map((r,i)=>`<div class="item" style="justify-content:space-between;align-items:center;padding:9px 12px"><div><b>${r.desc}</b>${r.colecao?' · '+r.colecao:''}${r.condicao?' ['+r.condicao+']':''}<div class="meta">vale ${fmt(r.valorMercado)} · ${r.sit}</div></div><div style="flex:none;display:flex;gap:10px"><button class="x" style="color:var(--blue)" onclick="editRecebi(${i})">✎ corrigir</button><button class="x" onclick="removeRecebi(${i})">remover</button></div></div>`).join(''):`<div class="empty" style="padding:10px">Nada ainda.</div>`;
+  if(!editId)return troqueiLimpo(trocaDei.length?dei:'',trocaRecebi.length?recebi:'',dispc);
   return `<div class="ctx">Troca de vários × vários. O custo do que você deu é rateado nas cartas que recebeu, proporcional ao valor de cada uma.</div>
     <div class="sec">📤 O que eu dei (${trocaDei.length})</div>${dei}
     <div class="card" style="background:var(--card2);margin:8px 0">
@@ -4135,14 +4299,15 @@ function trocaForm(){
     <label>Com quem troquei</label><select id="t_cp" onchange="novo(this,'pess')">${selOpts(pessOrd())}</select>
     <div class="calc" id="trocaRat" style="margin-top:10px">${trocaRatTxt()}</div>`;
 }
-function addDei(){if(deiModo==='estoque'){const id=document.getElementById('d_item')?.value;const m=movs.find(x=>x.id===id);if(!m){alert('Nada em estoque pra escolher.');return;}
+function addDei(){if(deiModo==='estoque'){const id=document.getElementById('d_item')?.value;const mud=id?itemMudou(id,['Em estoque','Coleção','Pedido']):'';if(mud){recusaGravar(mud);return;}const m=movs.find(x=>x.id===id);if(!m){alert('Nada em estoque pra escolher.');return;}
   const bpu=Math.max(1,+m.boosters||1),boo=(trocaUn==='boo'&&bpu>1);
   const dispM=boo?(+m.qtd||1)*bpu:(+m.qtd||1),vU=(+m.valor||0)/dispM;let q=+document.getElementById('d_qtd')?.value||1;
   if(q>dispM){alert('Você só tem '+dispM+(boo?' boosters':' em estoque')+' desse item.');return;}
-  trocaDei.push({desc:(m.obs||((m.colecao?m.colecao+' · ':'')+(m.cat||'item'))).slice(0,40)+(boo?' ('+q+' boosters)':(dispM>1?' ('+q+' un)':'')),custo:Math.round(vU*q*100)/100,estoqueId:id,estoqueQtd:q,deiBoo:boo,deiSit:sitDe(m)});}else{const desc=document.getElementById('d_desc')?.value||'material',custo=+document.getElementById('d_custo')?.value||0;trocaDei.push({desc,custo});}render();}
+  trocaDei.push({desc:(m.obs||((m.colecao?m.colecao+' · ':'')+(m.cat||'item'))).slice(0,40)+(boo?' ('+q+' boosters)':(dispM>1?' ('+q+' un)':'')),custo:Math.round(vU*q*100)/100,estoqueId:id,estoqueQtd:q,deiBoo:boo,deiSit:sitDe(m)});}else{const desc=document.getElementById('d_desc')?.value||'material',custo=+document.getElementById('d_custo')?.value||0;trocaDei.push({desc,custo});}_digitLarga='d_';render();}
 function removeDei(i){trocaDei.splice(i,1);render();}
 /* Corrigir item já adicionado nas listas da troca: volta pros campos (em vez de redigitar tudo) */
 function editDei(i){const d=trocaDei.splice(i,1)[0];
+  _trocaBloco=1;
   if(d.estoqueId){deiModo='estoque';render();
     trocaUn=d.deiBoo?'boo':'un'; /* DEPOIS do render — trocaForm reseta trocaUn='un' a cada render; setar antes perdia o modo boosters e o custo inflava 36× em silêncio */
     sbPick('d_item',d.estoqueId); /* typeahead: pick preenche texto+id e dispara o hint (que redesenha o toggle já com o modo certo) */
@@ -4151,7 +4316,7 @@ function editDei(i){const d=trocaDei.splice(i,1)[0];
     const dd=document.getElementById('d_desc'),dc=document.getElementById('d_custo');
     if(dd)dd.value=d.desc||'';if(dc)dc.value=d.custo||'';}
   toast('De volta nos campos — corrija e toque em "+ adicionar" de novo');}
-function editRecebi(i){if(!baldeItemLivre())return;const r=trocaRecebi.splice(i,1)[0];_fotosItem=(r&&r.fotos)?r.fotos.slice():[];render();
+function editRecebi(i){if(!baldeItemLivre())return;const r=trocaRecebi.splice(i,1)[0];_fotosItem=(r&&r.fotos)?r.fotos.slice():[];_trocaBloco=2;render();
   const s=id=>document.getElementById(id);
   if(s('r_jogo')){s('r_jogo').value=r.jogo||'Pokémon';reColR(r.jogo||'Pokémon');}
   if(s('r_desc'))s('r_desc').value=r.desc||'';
@@ -4164,10 +4329,13 @@ function editRecebi(i){if(!baldeItemLivre())return;const r=trocaRecebi.splice(i,
   if(s('r_boo'))s('r_boo').value=r.boosters||0;
   if(s('r_cond'))s('r_cond').value=r.condicao||'—';
   if(r.linkUrl)_linkPend['r_cod']=r.linkUrl;
-  toast('De volta nos campos — corrija e toque em "+ adicionar" de novo');}
-function addRecebi(){const g=id=>document.getElementById(id)?.value;const desc=g('r_desc')||'item',val=+g('r_val')||0,col=g('r_col'),sit=g('r_sit')||'Em estoque',jogo=g('r_jogo')||'Pokémon',idi=g('r_idi')||'—';const cat=(g('r_cat')&&g('r_cat')!=='__add__')?g('r_cat'):'Single/Carta';trocaRecebi.push({desc,valorMercado:val,colecao:(col&&col!=='__add__')?col:'',sit,jogo,idioma:idi,cat,codigo:(g('r_cod')||'').trim(),boosters:+g('r_boo')||0,condicao:(g('r_cond')&&g('r_cond')!=='—')?g('r_cond'):'',linkUrl:_linkPend['r_cod']||'',fotos:_fotosItem.slice()});_fotosItem=[];delete _linkPend['r_cod'];render();}
+  if(document.querySelector&&document.querySelector('#limpoCorpo[data-troca]'))LIMPO.sync();
+  toast('De volta nos campos — corrija e toque em "+ Juntar" de novo');}
+function addRecebi(){const g=id=>document.getElementById(id)?.value;const desc=g('r_desc')||'item',val=+g('r_val')||0,col=g('r_col'),sit=g('r_sit')||'Em estoque',jogo=g('r_jogo')||'Pokémon',idi=g('r_idi')||'—';const cat=(g('r_cat')&&g('r_cat')!=='__add__')?g('r_cat'):'Single/Carta';trocaRecebi.push({desc,valorMercado:val,colecao:(col&&col!=='__add__')?col:'',sit,jogo,idioma:idi,cat,codigo:(g('r_cod')||'').trim(),boosters:+g('r_boo')||0,condicao:(g('r_cond')&&g('r_cond')!=='—')?g('r_cond'):'',linkUrl:_linkPend['r_cod']||'',fotos:_fotosItem.slice()});_fotosItem=[];delete _linkPend['r_cod'];_digitLarga='r_';render();}
 function removeRecebi(i){const it=trocaRecebi[i];if(it&&it.fotos&&it.fotos.length&&!confirm('Este item tem '+it.fotos.length+' foto'+(it.fotos.length>1?'s':'')+' da carta. Remover o item da troca apaga a foto também. Remover?'))return;trocaRecebi.splice(i,1);render();}
-function trocaRatPrev(){const el=document.getElementById('trocaRat');if(el)el.innerHTML=trocaRatTxt();}
+function trocaFaltaTxt(){const d=trocaDei.length||+trocaDin>0,r=trocaRecebi.length;return d&&r?'':'Falta '+[d?'':'o que você deu',r?'':'o que você recebeu'].filter(Boolean).join(' e ')+' (toque em + Juntar).';}
+function trocaRatPrev(){const el=document.getElementById('trocaRat');if(el)el.innerHTML=trocaRatTxt();
+  const b=document.querySelector&&document.querySelector('[data-salvar="troca"] .btn');if(b&&!editId){b.disabled=!!trocaFaltaTxt();const f=document.getElementById('trocaFalta');if(f)f.textContent=trocaFaltaTxt();}}
 function trocaRatTxt(){const custoTot=trocaDei.reduce((s,d)=>s+(+d.custo||0),0)+(+trocaDin||0),vTot=trocaRecebi.reduce((s,r)=>s+(+r.valorMercado||0),0);
   if(!trocaDei.length&&!trocaDin)return 'Adicione o que você deu pra ver o custo.';
   if(!trocaRecebi.length)return `Você deu <b>${fmt(custoTot)}</b> de custo. Adicione o que recebeu.`;
@@ -4175,11 +4343,18 @@ function trocaRatTxt(){const custoTot=trocaDei.reduce((s,d)=>s+(+d.custo||0),0)+
 function salvarTroca(){
   if(!trocaDei.length&&!trocaDin){alert('Informe o que você deu (material ou dinheiro).');return;}
   if(!baldeItemFechaBem('troca'))return;
-  if(!trocaRecebi.length){alert('Informe o que você recebeu.');return;}
+  const _tl=document.getElementById('limpoCorpo');
+  const _solto=!!(_tl&&_tl.dataset&&_tl.dataset.troca==='1')&&['r_desc','d_desc'].some(id=>{const el=document.getElementById(id);return el&&(''+(el.value||'')).trim()!=='';});
+  if(_solto){alert('Falta tocar em "+ Juntar": o que você digitou ainda não entrou na lista.');return;}
+  const _sits=d=>d.deiSit?[d.deiSit]:['Em estoque','Coleção','Pedido'],_foi=trocaDei.filter(d=>d.estoqueId&&itemMudou(d.estoqueId,_sits(d)));
+  if(_foi.length){const msg=itemMudou(_foi[0].estoqueId,_sits(_foi[0]));trocaDei=trocaDei.filter(d=>_foi.indexOf(d)<0);_trocaBloco=1;recusaGravar(msg+' Tirei da lista o que você ia dar.');return;}
+  if(!trocaRecebi.length){alert('Informe o que você recebeu.');trocaBloco(2);return;}
+  const _falta=faltaEstoque(trocaDei.filter(d=>d.estoqueId).map(d=>({id:d.estoqueId,qtd:d.estoqueQtd||1,boo:d.deiBoo})));
+  if(_falta){recusaGravar(_falta+' Remova da lista o que passou.');return;}
   if(+trocaDin>0&&!avisaSemConta(document.getElementById('t_dinconta')?.value||'','O dinheiro dado na troca'))return;
   const custoTot=trocaDei.reduce((s,d)=>s+(+d.custo||0),0)+(+trocaDin||0),vTot=trocaRecebi.reduce((s,r)=>s+(+r.valorMercado||0),0);
   const cp=document.getElementById('t_cp')?.value,cont=(cp&&cp!=='__add__')?cp:'';
-  const data=hojeISO(),tid=novoId('t');let k=0;
+  const data=document.getElementById('f_data')?.value||hojeISO(),tid=novoId('t');let k=0;
   trocaDei.forEach(d=>{if(d.estoqueId){const ex={dataSaida:data};if(d.deiBoo)baixarBoosters(d.estoqueId,d.estoqueQtd||1,'Trocado',ex);else baixarLote(d.estoqueId,d.estoqueQtd||1,'Trocado',ex);}});
   const deiDesc=trocaDei.map(d=>d.desc).join(' + ')||'dinheiro';
   trocaRecebi.forEach(r=>{const c=vTot>0?custoTot*(r.valorMercado/vTot):custoTot/trocaRecebi.length;
@@ -4190,7 +4365,7 @@ function salvarTroca(){
   /* dinheiro dado na troca sai de uma conta de verdade: gravado no 1º recebido (din/dinConta)
      — o saldo e o extrato da conta passam a ver essa saída */
   if(ft1&&+trocaDin>0){ft1.din=Math.round(trocaDin*100)/100;ft1.dinConta=document.getElementById('t_dinconta')?.value||'';}
-  const n=trocaRecebi.length;trocaDei=[];trocaRecebi=[];trocaDin=0;save();diarioReg('registrou troca',n+(n===1?' carta recebida':' cartas recebidas'));limpaRascunho();toast(`Troca registrada — ${n} ${n===1?'carta':'cartas'} ✓`);go('consultar');mostraNaLista(movs.filter(m=>m.trocaId===tid).map(m=>m.id));}
+  esqueceDigitado();_trocaBloco=1;_trocaDinAb=false;const n=trocaRecebi.length;trocaDei=[];trocaRecebi=[];trocaDin=0;save();diarioReg('registrou troca',n+(n===1?' carta recebida':' cartas recebidas'));limpaRascunho();toast(`Troca registrada — ${n} ${n===1?'carta':'cartas'} ✓`);go('consultar');mostraNaLista(movs.filter(m=>m.trocaId===tid).map(m=>m.id));}
 function simParaTroca(){const v=simVals();trocaDei=[{desc:'material da simulação',custo:Math.round(v.custoMat*100)/100}];trocaDin=v.din||0;trocaRecebi=[{desc:'carta',valorMercado:v.V,colecao:'',sit:'Em estoque'}];deiModo='avulso';tipoSel='TROCA';go('lancar');toast('Troca pré-preenchida — ajuste e registre');}
 
 function vConsultar(){
@@ -4918,7 +5093,7 @@ function separarParaColecao(id){
   const qtd=Math.min(qtdRaw,dispQ);
   const peca=aplicaSeparacaoColecao(id,qtd);
   if(!peca){alert('Não consegui separar essa quantidade.');return;}
-  save();diarioReg('separou pedido a caminho p/ coleção',rotDe(peca));toast('Separado pra coleção ✓ — já sai da expectativa de estoque disponível');render();
+  save();diarioReg('separou pedido a caminho p/ coleção',rotDe(peca));toast(qtdRaw>dispQ?'Só havia '+dispQ+': separei '+dispQ+' pra coleção ✓':'Separado pra coleção ✓ — já sai da expectativa de estoque disponível',qtdRaw>dispQ?3500:0);render();
 }
 /* O EFEITO de separar parte (ou tudo) de um pedido a caminho pra coleção, escrito UMA vez (03/10/2026): `separarParaColecao` (uma peça, com a
    quantidade que ele digita) e `separarNotaParaColecao` (a nota inteira, quantidade cheia) chamam esta função. */
@@ -5532,16 +5707,27 @@ function aplicaEdicaoCompra(i,obj,e){
     if(Math.abs(qNova-qAntiga)>0.0001){
       const custoUnit=(+e.custoOrigem||0)/qAntiga;
       movs[i].custoOrigem=Math.round(custoUnit*qNova*100)/100;}}}
+/* [12/12, lote 1] nenhuma gravação corta a quantidade calada: pediu mais do que tem = avisa e não grava nada. pedidos = [{id,qtd,boo}] */
+function faltaEstoque(pedidos){const soma={};pedidos.forEach(p=>{const s=soma[p.id]||(soma[p.id]={un:0,boo:0});if(p.boo)s.boo+=+p.qtd||1;else s.un+=+p.qtd||1;});
+  for(const id in soma){const m=movs.find(x=>x.id===id);if(!m)continue;const q=+m.qtd||1,bpu=Math.max(1,+m.boosters||1),s=soma[id];
+    if(s.un+Math.ceil(s.boo/bpu)>q){const boo=s.boo&&!s.un,nome=[m.colecao,m.cat].filter(Boolean).join(' · ');return 'Você só tem '+(boo?q*bpu+' boosters':q)+' desse item'+(nome?' ('+nome+')':'')+'.';}}
+  return '';}
+/* [12/12, revisao] entre escolher e salvar o outro aparelho pode ter vendido o item: reconfere existencia e situacao na hora de gravar */
+function itemMudou(id,sits){const m=movs.find(x=>x.id===id);if(!m||estaExcluido(id))return 'Esse item acabou de ser apagado no outro aparelho.';const s=sitDe(m);if(sits.indexOf(s)>=0)return '';
+  return 'Esse item acabou de '+({'Vendido':'ser vendido','Trocado':'ser trocado','Aberto':'ser aberto','Coleção':'ir para a coleção','Em estoque':'voltar para o estoque','Pedido':'ser marcado como a caminho'}[s]||'mudar')+' no outro aparelho.';}
+/* nao grava; redesenha a lista e o que estava digitado volta */
+function recusaGravar(msg){alert(msg+' Nada foi gravado.');const c=document.querySelector&&document.querySelector('#view .card[data-lanc]');if(c&&c.dataset&&c.dataset.lanc)c.dataset.sujo='1';render();}
 function salvar(){
   const g=id=>document.getElementById(id)?.value;
   const e=editId?movs.find(m=>m.id===editId):null;
-  if(tipoSel==='CONSUMO'){const m=movs.find(x=>x.id===g('f_item'));if(!m){alert('Escolha o item que foi pra coleção.');return;}
+  if(tipoSel==='CONSUMO'){const mud=!editId&&g('f_item')?itemMudou(g('f_item'),['Em estoque']):'';if(mud){recusaGravar(mud);return;}
+    const m=movs.find(x=>x.id===g('f_item'));if(!m){alert('Escolha o item que foi pra coleção.');return;}
     const bpu=Math.max(1,+m.boosters||1),boo=(consUn==='boo'&&bpu>1);
     const disp=boo?(+m.qtd||1)*bpu:(+m.qtd||1);let n=+g('f_qtdbaixa')||1;
-    if(n>disp){alert('Você só tem '+disp+(boo?' boosters':' em estoque')+' desse item.');return;}
+    if(n>disp){recusaGravar('Você só tem '+disp+(boo?' boosters':' em estoque')+' desse item.');return;}
     const o=g('f_obs');const ex={dataSaida:g('f_data')||hojeISO()};if(o)ex.obs=(m.obs?m.obs+' · ':'')+o;
     const pedC=boo?baixarBoosters(m.id,n,'Coleção',ex):baixarLote(m.id,n,'Coleção',ex);aplicarFotosPend(pedC&&pedC.id);
-    save();toast('Foi pra coleção — '+n+(boo?' boosters':' un')+' ✓');editId=null;voltarDaEdicao();return;}
+    esqueceDigitado();save();toast('Foi pra coleção — '+n+(boo?(n===1?' booster':' boosters'):(n===1?' unidade':' unidades'))+' ✓');editId=null;voltarDaEdicao();return;}
   if(tipoSel==='TROCA'){
     /* o form atual de troca é o multi-item (salvarTroca); este caminho só é alcançado EDITANDO
        troca do formato antigo — os campos f_custou/f_din não existem no form novo, então sem o
@@ -5564,12 +5750,13 @@ function salvar(){
       const i=movs.findIndex(m=>m.id===editId);movs[i]={...movs[i],...base,id:editId,data:g('f_data'),status:despStat};
       save();toast('Despesa atualizada ✓');editId=null;voltarDaEdicao();return;}
     if(!avisaSemConta(base.conta,'Despesa'))return;
+    lembraConta('DESPESA',base.conta);
     if(despFixa){const sid=novoId('s'),fq=despFreq,intD=+g('f_int')||30,d0=g('f_data');
       for(let i=0;i<12;i++)movs.push({...base,id:novoId(),data:proxData(d0,fq,intD,i),status:i===0?despStat:'apagar',serieId:sid,freq:fq});
       aplicarFotosPend((movs.find(m=>m.serieId===sid)||{}).id);
-      save();toast('Despesa fixa criada — 12 previsões ✓');editId=null;go('consultar');mostraNaLista(movs.filter(m=>m.serieId===sid).slice(0,1).map(m=>m.id));return;}
+      esqueceDigitado();save();toast('Despesa fixa criada — 12 previsões ✓');editId=null;go('consultar');mostraNaLista(movs.filter(m=>m.serieId===sid).slice(0,1).map(m=>m.id));return;}
     const dId=novoId();movs.push({...base,id:dId,data:g('f_data'),status:despStat});aplicarFotosPend(dId);
-    save();toast(despStat==='apagar'?'Despesa registrada · a pagar ✓':'Despesa registrada ✓');editId=null;go('consultar');mostraNaLista([dId]);return;}
+    esqueceDigitado();save();toast(despStat==='apagar'?'Despesa registrada · a pagar ✓':'Despesa registrada ✓');editId=null;go('consultar');mostraNaLista([dId]);return;}
   let val=+g('f_val')||0;
   if(tipoSel==='COMPRA'&&!editId){const c0=g('f_cat');if(!c0||c0==='__add__'){alert('Escolha o tipo de produto.');return;}}   /* [12/12, QA] sem tipo, essa é a primeira pergunta */
   if(val===0&&!confirm('O valor está R$ 0. Foi de graça / brinde? Toque OK pra salvar mesmo assim.'))return;
@@ -5624,18 +5811,22 @@ function salvar(){
     if(_linkPend['f_cod']){obj.codigoUrl=_linkPend['f_cod'];delete _linkPend['f_cod'];}
   } else {const cp=g('f_cp');if(!cp||cp==='__add__'){alert('O cliente é obrigatório na venda.');return;}
     const comum={obs:g('f_desc')||'',canal,taxa:canal==='App'?(+g('f_tax')||0):0,recDias:canal==='App'?(+g('f_recdias')||0):0,conta:(g('f_conta')&&g('f_conta')!=='__add__')?g('f_conta'):'',contraparte:cp,destino:'Vender'};
-    if(!editId&&vendaDe!=='avulsa'){const it=movs.find(m=>m.id===g('f_origem'));if(!it){alert('Escolha o item que você vendeu (ou use Avulsa).');return;}
+    if(!editId&&vendaDe!=='avulsa'){const mud=g('f_origem')?itemMudou(g('f_origem'),vendaDe==='colecao'?['Coleção']:['Em estoque','Pedido']):'';if(mud){recusaGravar(mud);return;}
+      const it=movs.find(m=>m.id===g('f_origem'));if(!it){alert('Escolha o item que você vendeu (ou toque em "Não está no app").');return;}
       const eraPedido=sitDe(it)==='Pedido';
-      if(eraPedido&&!confirm('🚚 Esse item está marcado como PEDIDO (a caminho, ainda não chegou).\n\nVender assim mesmo? A parte vendida sai do pedido direto como vendida — o que sobrar continua a caminho.'))return;
       const bpu=Math.max(1,+it.boosters||1),boo=(vendaUn==='boo'&&bpu>1);
-      const dispI=boo?(+it.qtd||1)*bpu:(+it.qtd||1),vUnitI=(+it.valor||0)/dispI,qv=Math.min(+g('f_qtd')||1,dispI);
+      const dispI=boo?(+it.qtd||1)*bpu:(+it.qtd||1),qv=+g('f_qtd')||1;
+      if(qv<1){alert('Quantidade inválida.');return;}
+      if(qv>dispI){recusaGravar('Você só tem '+dispI+(boo?' boosters':'')+' desse item.');return;}
+      if(eraPedido&&!confirm('🚚 Esse item está marcado como PEDIDO (a caminho, ainda não chegou).\n\nVender assim mesmo? A parte vendida sai do pedido direto como vendida — o que sobrar continua a caminho.'))return;
+      const vUnitI=(+it.valor||0)/dispI;
       const jg=it.jogo||'Pokémon',ct=boo?'Booster':(it.cat||''),cl=it.colecao||'',idi=it.idioma||'',cnd=it.condicao||'';
       const ex={dataVenda:g('f_data'),dataSaida:g('f_data')};
       _baixaVenda=()=>{const pedV=boo?baixarBoosters(it.id,qv,'Vendido',ex):baixarLote(it.id,qv,'Vendido',ex);
         if(pedV&&pedV.id!==it.id)pedV.vendaRef=obj.id;};   /* dono do pedaço gravado na hora (detector de órfãos fica determinístico) */
       Object.assign(obj,comum,{qtd:qv,jogo:jg,cat:ct,colecao:cl,idioma:idi,condicao:cnd,codigo:it.codigo||'',vendaDe:eraPedido?'pedido':vendaDe,origemId:it.id,custoOrigem:Math.round(vUnitI*qv*100)/100,vendaTipo:vendaDe==='colecao'?'colecao':'material'});
     } else {Object.assign(obj,comum,{jogo:g('f_jogo')||'Pokémon',cat:g('f_cat')||'',colecao:(g('f_col')&&g('f_col')!=='__add__')?g('f_col'):'',idioma:g('f_idi')||'',codigo:g('f_cod')||'',vendaTipo:e?.vendaTipo||'material'});}}
-  if(tipoSel==='VENDA'&&!editId&&!obj.origemId&&!confirm('✍ Venda AVULSA — sem escolher o item do estoque/coleção/pedido.\n\nAssim o app NÃO dá baixa no material e não calcula lucro. Use só se o material não está cadastrado no app.\n\nOK = salvar avulsa mesmo · Cancelar = voltar e escolher em "De onde sai a carta?"'))return;
+  if(tipoSel==='VENDA'&&!editId&&!obj.origemId&&!confirm('✍ Venda AVULSA — sem escolher o item do estoque/coleção/pedido.\n\nAssim o app NÃO dá baixa no material e não calcula lucro. Use só se o material não está cadastrado no app.\n\nOK = salvar avulsa mesmo · Cancelar = voltar e escolher em "Estoque" ou "Coleção".'))return;
   if(!editId&&(tipoSel==='COMPRA'||tipoSel==='VENDA')&&!avisaSemConta(obj.conta,tipoSel==='VENDA'?'Venda':'Compra'))return;
   if(tipoSel==='VENDA'&&!editId){const og=obj.origemId?movs.find(z=>z.id===obj.origemId):null;
     const temF=_fotosPend.length>0||(og&&(((+og.nFotos)||0)>0||og.fotoThumb));
@@ -5649,7 +5840,7 @@ function salvar(){
     save();diarioReg('editou',rotDe(movs[i]),movs[i].tipo);
     if(_fotosPend.length)aplicarFotosPend(movs[i].id);   /* [revisor F2c, G-edicao] a foto do leitor na EDICAO ia pro balde e morria no voltarDaEdicao (que zera _fotosPend) — com toast dizendo "guardada ✓". Agora a edicao consome o balde igual ao lancamento novo */
     editId=null;toast('Alteração salva');voltarDaEdicao();return;}
-  movs.push(obj);aplicarFotosPend(obj.id);save();diarioReg('lançou',rotDe(obj),obj.tipo);limpaRascunho();_lancarDirty=false;
+  lembraConta(tipoSel,obj.conta);esqueceDigitado();movs.push(obj);aplicarFotosPend(obj.id);save();diarioReg('lançou',rotDe(obj),obj.tipo);limpaRascunho();_lancarDirty=false;
   /* [revisão C 23/08, M6] venda iniciada numa LINHA da Consultar ("💰 vender" → _preSel) volta para a linha
      de onde saiu, como as edições; só o lançamento avulso fica no Lançar para "lançar o próximo". */
   if(_preSel){_preSel=null;toast('Salvo ✓');destaca([obj.id]);voltarDaEdicao();return;}
@@ -7030,7 +7221,12 @@ function imprimirFluxoGo(){['pagar','receber','saldo','pagas','extrato'].forEach
   imprimir();
   setTimeout(()=>{document.body.classList.remove('ptable');document.getElementById('printTable')?.remove();render();},400);}
 function abrir(id){const m=movs.find(x=>x.id===id);if(!m)return;navHist.push(snap());tipoSel=m.tipo;editId=id;tela='lancar';render();}
-function marcarPago(id){const m=movs.find(x=>x.id===id);if(m){m.status='pago';m.dataPagamento=hojeISO();save();diarioReg('marcou pago',rotDe(m),fmt(+m.valor||0));render();}}
+function marcarPago(id){const m=movs.find(x=>x.id===id);if(!m)return;
+  const nome=[m.cat,m.contraparte,m.obs].filter(Boolean).join(' · ')||'conta',v=fmt(+m.valor||0);
+  if(!confirm('Marcar como PAGA hoje?\n\n'+nome+'\n'+v+(m.conta?' · saiu de '+m.conta:'')))return;
+  const antes={};['status','dataPagamento'].forEach(k=>{if(k in m)antes[k]=m[k];});
+  m.status='pago';m.dataPagamento=hojeISO();save();diarioReg('marcou pago',rotDe(m),fmt(+m.valor||0));render();
+  ofereceDesfazer([{id:m.id,antes}],nome+' · '+v,{campos:['status','dataPagamento'],pref:'Pago',diario:'desfez o pagamento'});}
 function toggleExp(id){expandId=expandId===id?null:id;render();}
 function mudarSit(id){const m=movs.find(x=>x.id===id);if(!m||m.tipo!=='COMPRA')return;
   const ORD=['Em estoque','Pedido','Vendido','Coleção'];const px=ORD[(ORD.indexOf(sitDe(m))+1)%ORD.length];
@@ -7087,15 +7283,16 @@ function fechaDesfazer(){_desfaz=[];mostraDesfazer();}
 function fotoReg(m){return JSON.stringify(Object.keys(m).sort().map(k=>[k,m[k]]));}
 function rotChegada(m){return (+m.qtd||1)>1?m.cat+' · '+m.qtd+' un':(m.cat||'item');}
 function mostraDesfazer(){clearTimeout(_desfazT);const v=document.getElementById('desfBar');if(v)v.remove();const agora=performance.now();_desfaz=_desfaz.filter(u=>u.ate>agora);const u=_desfaz[_desfaz.length-1];if(!u)return;
-  const d=document.createElement('div');d.id='desfBar';d.innerHTML=`<span>Chegou: ${_eH(u.rot)}</span><button type="button" onclick="desfazChegada()">Desfazer</button>`;
+  const d=document.createElement('div');d.id='desfBar';d.innerHTML=`<span>${(u.op&&u.op.pref)||'Chegou'}: ${_eH(u.rot)}</span><button type="button" onclick="desfazChegada()">Desfazer</button>`;
   document.body.appendChild(d);_desfazT=setTimeout(mostraDesfazer,u.ate-agora+50);}
-function ofereceDesfazer(lista,rot){_desfaz.push({rot,ate:performance.now()+10000,itens:lista.map(x=>{const m=movs.find(y=>y.id===x.id)||{};return {id:x.id,antes:x.antes,depois:fotoReg(m)};})});mostraDesfazer();}
+function ofereceDesfazer(lista,rot,op){_desfaz=op&&op.pref?[]:_desfaz.filter(u=>!(u.op||{}).pref);_desfaz.push({rot,op:op||{},ate:performance.now()+10000,itens:lista.map(x=>{const m=movs.find(y=>y.id===x.id)||{};return {id:x.id,antes:x.antes,depois:fotoReg(m)};})});mostraDesfazer();}
 function desfazChegada(){const u=_desfaz.pop();mostraDesfazer();if(!u)return;
   const regs=u.itens.map(i=>movs.find(x=>x.id===i.id));
   if(regs.some(m=>!m)){toast('Esse item foi excluído em outro aparelho: não desfiz.',3000);return;}
   if(regs.some((m,n)=>fotoReg(m)!==u.itens[n].depois)){toast('Esse item já mudou depois disso (venda ou edição): não desfiz.',3500);return;}
-  regs.forEach((m,n)=>{const antes=u.itens[n].antes;CAMPOS_CHEGADA.forEach(k=>{if(k in antes)m[k]=antes[k];else delete m[k];});});
-  save();diarioReg('desfez a chegada',regs.length>1?u.rot:rotDe(regs[0]));toast('Desfeito: voltou como estava');render();if(document.getElementById('modal')&&regs[0].notaId)abrirNota(regs[0].notaId);}
+  const op=u.op||{};
+  regs.forEach((m,n)=>{const antes=u.itens[n].antes;(op.campos||CAMPOS_CHEGADA).forEach(k=>{if(k in antes)m[k]=antes[k];else delete m[k];});});
+  save();diarioReg(op.diario||'desfez a chegada',regs.length>1?u.rot:rotDe(regs[0]));toast('Desfeito: voltou como estava');render();if(document.getElementById('modal')&&regs[0].notaId)abrirNota(regs[0].notaId);}
 /* A NOTA INTEIRA (Felype 03/10/2026: "dei entrada numa nota com vários itens... agora não tenho a opção de tirar do a caminho e colocar em
    estoque ou coleção"): a compra avulsa tinha "✓ chegou" e "⭐ coleção" e a tela da nota não tinha nenhum dos dois. Só mexe no que ainda está
    'Pedido' (a caminho) — peça já separada pra coleção ou já vendida antes de chegar tem a confirmação própria (`chegouPeca`) e não é tocada. */
@@ -7110,32 +7307,32 @@ function separarNotaParaColecao(nid){const its=pedidosDaNota(nid);if(!its.length
   if(!confirm('Mandar pra COLEÇÃO tudo que está a caminho desta nota?\n\n'+resumoDaNota(its)+' ficam separados pra coleção: não serão vendidos e saem do estoque disponível. Continuam "aguardando chegada" até você confirmar a chegada de cada um.\n\nSe só parte vai pra coleção, cancele e use "⭐ p/ coleção" no item.'))return;
   its.forEach(m=>aplicaSeparacaoColecao(m.id,+m.qtd||1));
   save();diarioReg('separou nota a caminho p/ coleção',(its[0].notaNum?'nota '+its[0].notaNum+' — ':'')+nItens(its.length));toast('Nota separada pra coleção — '+nItens(its.length)+' ✓');fecharModal();abrirNota(nid);render();}
-let _abrirId=null,abertoItens=[],_abQtdA='',_abUnA='un',abItemSit='vender';
+let _abrirSit=null,_abSobra=null,_abMais=false,_abrirId=null,abertoItens=[],_abQtdA='',_abUnA='un',abItemSit='vender';
 /* [12/10/2026] carta avulsa não se abre (não tem nada dentro). Felype: "single card não tem como abrir... já devia ter resolvido" — o botão 🔓 aparecia em toda compra em estoque/coleção, inclusive Single/Carta, e a lista da tela Abrir também. */
 function ehAbrivel(m){return !!m&&m.cat!=='Single/Carta';}
 function abrivelDisp(){return movs.filter(m=>m.tipo==='COMPRA'&&(sitDe(m)==='Em estoque'||sitDe(m)==='Coleção')&&ehAbrivel(m));}
-function abrirTransf(id){const m=movs.find(x=>x.id===id);if(!m)return;if(!ehAbrivel(m)){toast('Carta avulsa não se abre — não tem nada dentro.');return;}_abrirId=id;abertoItens=[];_abQtdA='';_abUnA='un';abItemSit=sitDe(m)==='Coleção'?'colecao':'vender';renderAbrir();}
+function abrirTransf(id){const m=movs.find(x=>x.id===id);if(!m)return;if(!ehAbrivel(m)){toast('Carta avulsa não se abre — não tem nada dentro.');return;}_abrirId=id;_abrirSit={id,s:sitDe(m)};abertoItens=_abSobra||[];_abSobra=null;_abQtdA='';_abUnA='un';abItemSit=sitDe(m)==='Coleção'?'colecao':'vender';renderAbrir();}
 function togAbItemSit(v){abItemSit=v;document.querySelectorAll('#abitog .o').forEach(o=>o.classList.toggle('on',o.dataset.v===v));}
 function renderAbrir(){const m=movs.find(x=>x.id===_abrirId);if(!m)return;const old=document.getElementById('modal');if(old)old.remove();
   const sit=sitDe(m);const tot=+m.valor||0;
   const somaM=abertoItens.reduce((s,x)=>s+(+x.vm||0),0);
   const lin=abertoItens.length?abertoItens.map((x,i)=>{const c=somaM>0?tot*(+x.vm||0)/somaM:tot/abertoItens.length;
-    return `<div class="item" style="justify-content:space-between;align-items:center;padding:8px 12px"><div><b>${x.desc}</b>${x.cod?' <span style="color:var(--mut);font-size:10px">#'+x.cod+'</span>':''}${x.sitItem==='colecao'?' <span style="color:var(--amber);font-size:10px">⭐ vai pra coleção</span>':' <span style="color:var(--blue);font-size:10px">📦 vai pra vender</span>'}<div class="meta">${x.qtd} un · entra a <b style="color:var(--green)">${fmt(c)}</b>${(+x.vm>0)?' · vale '+fmt(+x.vm):''}</div></div><button class="x" onclick="abertoItens.splice(${i},1);renderAbrir()">remover</button></div>`;}).join('')
+    return `<div class="item" style="justify-content:space-between;align-items:center;padding:8px 12px"><div><b>${x.desc}</b>${x.cod?' <span style="color:var(--mut);font-size:10px">#'+x.cod+'</span>':''}${x.sitItem==='colecao'?' <span style="color:var(--amber);font-size:10px">⭐ vai pra coleção</span>':' <span style="color:var(--blue);font-size:10px">📦 vai pra vender</span>'}<div class="meta">${x.qtd} ${+x.qtd===1?'unidade':'unidades'} · entra a <b style="color:var(--green)">${fmt(c)}</b>${(+x.vm>0)?' · vale '+fmt(+x.vm):''}</div></div><button class="x" onclick="abertoItens.splice(${i},1);renderAbrir()">remover</button></div>`;}).join('')
     :'<div class="meta">Nada ainda — adicione o que saiu de dentro.</div>';
-  const hh=`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto">
-    <div class="sec" style="margin-top:0">🔓 Abrir — o que saiu de dentro?</div>
-    <div class="ctx">O que você abrir de <b>${(m.colecao?m.colecao+' · ':'')+(m.cat||'')}</b> (lote de <b>${fmt(tot)}</b>) deixa de existir e vira os itens abaixo — o custo da parte aberta é dividido entre eles (proporcional ao "vale"; sem valores, divide igual). Tudo continua na <b>${sit==='Coleção'?'coleção':'prateleira do estoque'}</b>.</div>
-    <div class="row2"><div><label style="margin-top:0">Abrir quanto?</label><input id="ab_qtdA" type="number" inputmode="numeric" min="1" value="${_abQtdA||((+m.qtd||1)>1?1:(+m.qtd||1))}" oninput="_abQtdA=this.value"></div>
-      <div><label style="margin-top:0">Em</label><select id="ab_unA" onchange="abUnAChange(this,'${m.id}')">${Math.max(1,+m.boosters||1)>1?`<option value="un" ${_abUnA!=='boo'?'selected':''}>unidades (tem ${+m.qtd||1})</option><option value="boo" ${_abUnA==='boo'?'selected':''}>boosters (tem ${(+m.qtd||1)*Math.max(1,+m.boosters||1)})</option>`:`<option value="un">unidades (tem ${+m.qtd||1})</option><option value="boo">🃏 boosters avulsos…</option>`}</select></div></div>
+  const hh=`<div id="modal" onclick="if(event.target.id==='modal')fecharModal()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end"><div class="limpoJan" style="background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;max-height:88vh;overflow:auto">
+    <div class="lq" style="margin-top:0">O que saiu de dentro?</div>
+    <details class="ib"><summary>ⓘ O que acontece</summary><div class="ctx">O que você abrir de <b>${(m.colecao?m.colecao+' · ':'')+(m.cat||'')}</b> (lote de <b>${fmt(tot)}</b>) deixa de existir e vira os itens abaixo — o custo da parte aberta é dividido entre eles (proporcional ao "vale"; sem valores, divide igual). Tudo continua na <b>${sit==='Coleção'?'coleção':'prateleira do estoque'}</b>.</div></details>
+    <div class="duo"><div><div class="lq">Abrir quantas?</div><div class="step"><button type="button" aria-label="menos um" onclick="LIMPO.q(-1,'ab_qtdA')">−</button><input id="ab_qtdA" type="number" inputmode="numeric" min="1" value="${_abQtdA||((+m.qtd||1)>1?1:(+m.qtd||1))}" oninput="_abQtdA=this.value"><button type="button" aria-label="mais um" onclick="LIMPO.q(1,'ab_qtdA')">+</button></div></div><div><div class="lq">Em</div><select id="ab_unA" onchange="abUnAChange(this,'${m.id}')">${Math.max(1,+m.boosters||1)>1?`<option value="un" ${_abUnA!=='boo'?'selected':''}>unidades (tem ${+m.qtd||1})</option><option value="boo" ${_abUnA==='boo'?'selected':''}>boosters (tem ${(+m.qtd||1)*Math.max(1,+m.boosters||1)})</option>`:`<option value="un">unidades (tem ${+m.qtd||1})</option><option value="boo">🃏 boosters avulsos…</option>`}</select></div></div>
     ${lin}
     <div class="card" style="background:var(--card2);margin:8px 0">
-      <div class="row2"><div><label style="margin-top:0">Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="escanearCod('ab_cod','','ab_desc','ab_vm','abCodHint')">📷 escanear</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="abrirLigaDoCampo('${(m.jogo||'Pokémon').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','ab_cod')">🔎 ver na Liga</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="colarLinkLiga('ab_cod','ab_desc','abCodHint')">🔗 colar link</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('ab_cod','∞')">∞</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block;color:var(--mut)" onclick="abrirPadroesCod()">❔ padrões</span></label><input id="ab_cod" placeholder="ex: 245/198 · JP/C: ver ❔" oninput="assistCod('ab_cod','ab_desc','ab_vm','abCodHint')"></div><div><label style="margin-top:0">Qtd</label><input id="ab_qtd" type="number" inputmode="numeric" value="1" min="1"></div></div>
-      <div class="meta" id="abCodHint" style="margin-bottom:6px"></div>
-      <div class="row2"><div><label>O que saiu</label><input id="ab_desc" placeholder="ex: SIR Marnie (ou deixe o código preencher)"></div><div><label>Tipo</label><select id="ab_cat">${selOpts(cats,'Single/Carta')}</select></div></div>
-      <label>Vale (mercado, R$ — opcional, só pro rateio)</label><input id="ab_vm" type="number" inputmode="decimal" placeholder="0,00">
-      <label style="margin-top:8px">Essa carta vai pra</label><div class="toggle" id="abitog"><div class="o ${abItemSit==='vender'?'on':''}" data-v="vender" onclick="togAbItemSit('vender')">📦 vender (estoque)</div><div class="o ${abItemSit==='colecao'?'on':''}" data-v="colecao" onclick="togAbItemSit('colecao')">⭐ coleção (sobra/não vou vender)</div></div>
-      <button class="btn g" style="margin-top:10px" onclick="addAbertoItem()">+ adicionar</button></div>
-    <button class="btn" onclick="transformarItem()">🔓 confirmar abertura · ${abertoItens.length} ${abertoItens.length===1?'item':'itens'}</button>
+      <div class="lq" style="margin-top:0">O que saiu?</div><input id="ab_desc" placeholder="ex: SIR Marnie">
+      <div class="lq">Quanto vale?</div><div class="moeda"><span>R$</span><input id="ab_vm" type="number" inputmode="decimal" placeholder="0,00"></div><div class="dica1">Em branco divide igual.</div>
+      <div class="duo"><div><div class="lq">Quantas?</div><div class="step"><button type="button" aria-label="menos um" onclick="LIMPO.q(-1,'ab_qtd')">−</button><input id="ab_qtd" type="number" inputmode="numeric" min="1" value="1"><button type="button" aria-label="mais um" onclick="LIMPO.q(1,'ab_qtd')">+</button></div></div><div><button type="button" class="btn g" style="margin:0;min-height:56px" onclick="escanearCod('ab_cod','','ab_desc','ab_vm','abCodHint')">📷 escanear</button></div></div>
+      <div class="meta" id="abCodHint"></div>
+      <div class="lq">Vai para</div><div class="toggle" id="abitog"><div class="o ${abItemSit==='vender'?'on':''}" data-v="vender" onclick="togAbItemSit('vender')">📦 vender (estoque)</div><div class="o ${abItemSit==='colecao'?'on':''}" data-v="colecao" onclick="togAbItemSit('colecao')">⭐ coleção (sobra/não vou vender)</div></div>
+      <details class="limpo-mais" style="margin-top:4px" ${_abMais?'open':''} ontoggle="_abMais=this.open"><summary>Mais opções <span class="s">código · tipo</span></summary><div><label style="margin-top:0">Código <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="abrirLigaDoCampo('${(m.jogo||'Pokémon').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','ab_cod')">🔎 ver na Liga</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block" onclick="colarLinkLiga('ab_cod','ab_desc','abCodHint')">🔗 colar link</span> <span class="lnk" style="font-size:16px;font-weight:800;border:1.5px solid var(--blue);border-radius:8px;padding:1px 12px;display:inline-block;line-height:1.45" title="inserir o símbolo do infinito (promo, ex. 032/∞)" onclick="insSimbolo('ab_cod','∞')">∞</span> <span class="lnk" style="font-size:12.5px;padding:3px 4px;display:inline-block;color:var(--mut)" onclick="abrirPadroesCod()">❔ padrões</span></label><input id="ab_cod" placeholder="ex: 245/198 · JP/C: ver ❔" oninput="assistCod('ab_cod','ab_desc','ab_vm','abCodHint')"></div><label>Tipo</label><select id="ab_cat">${selOpts(cats,'Single/Carta')}</select></details>
+      <button type="button" class="chip juntar" onclick="addAbertoItem()">+ Juntar</button></div>
+    <button class="btn"${abertoItens.length?'':' disabled'} onclick="transformarItem()">🔓 confirmar abertura · ${nItens(abertoItens.length)}</button>${abertoItens.length?'':'<div class="dica1">Toque em + Juntar para liberar.</div>'}
     <button class="btn g" style="margin-top:8px" onclick="fecharModal()">cancelar</button></div></div>`;
   document.body.insertAdjacentHTML('beforeend',hh);}
 /* Escolher "boosters avulsos" num lote sem o número preenchido pergunta na hora —
@@ -7448,7 +7645,10 @@ function colarLinkLiga(codId,descId,hintId){
   if(codEl)assistCod(codId,descId,codId==='ab_cod'?'ab_vm':(codId==='r_cod'?'r_val':''),hintId);}
 function addAbertoItem(){const g=id=>document.getElementById(id)?.value;const desc=(g('ab_desc')||'').trim();if(!desc){alert('Diga o que saiu (ex: nome da carta).');return;}
   const cat=g('ab_cat');abertoItens.push({desc,cat:(cat&&cat!=='__add__')?cat:'Single/Carta',cod:(g('ab_cod')||'').trim(),qtd:+g('ab_qtd')||1,vm:+g('ab_vm')||0,sitItem:abItemSit,linkUrl:_linkPend['ab_cod']||''});delete _linkPend['ab_cod'];renderAbrir();}
-function transformarItem(){const pai=movs.find(x=>x.id===_abrirId);if(!pai)return;
+function transformarItem(){const pai=movs.find(x=>x.id===_abrirId);
+  const mud=_abrirId?itemMudou(_abrirId,_abrirSit&&_abrirSit.id===_abrirId?[_abrirSit.s]:['Em estoque','Coleção']):'';
+  if(mud){_abSobra=abertoItens.length?abertoItens:null;_abrirId=null;abertoItens=[];fecharModal();alert(mud+' Nada foi gravado.');render();return;}
+  if(!pai)return;
   if(!abertoItens.length){alert('Adicione ao menos 1 item que saiu de dentro.');return;}
   const somaM=abertoItens.reduce((s,x)=>s+(+x.vm||0),0);
   const comVm=abertoItens.filter(x=>+x.vm>0).length;
@@ -7456,9 +7656,9 @@ function transformarItem(){const pai=movs.find(x=>x.id===_abrirId);if(!pai)retur
   const qtdT=+pai.qtd||1,bpuP=Math.max(1,+pai.boosters||1),valorT=+pai.valor||0;
   const unA=document.getElementById('ab_unA')?.value||'un',booA=(unA==='boo'&&bpuP>1);
   let qtdA=+document.getElementById('ab_qtdA')?.value||qtdT;
-  const maxA=booA?qtdT*bpuP:qtdT;if(qtdA<1)qtdA=1;if(qtdA>maxA)qtdA=maxA;
+  const maxA=booA?qtdT*bpuP:qtdT;if(qtdA<1)qtdA=1;if(qtdA>maxA){alert('Você só tem '+maxA+(booA?' boosters':'')+' desse item. Nada foi gravado.');_abQtdA='';renderAbrir();return;}
   const custoPrev=Math.round((booA?valorT*qtdA/(qtdT*bpuP):valorT*qtdA/qtdT)*100)/100;
-  if(!confirm('Abrir '+qtdA+(booA?' booster(s)':' unidade(s)')+' de '+((pai.colecao?pai.colecao+' · ':'')+(pai.cat||''))+' em '+abertoItens.length+' item(ns)? O custo dessa parte ('+fmt(custoPrev)+') é dividido entre eles.'))return;
+  if(!confirm('Abrir '+qtdA+(booA?' booster(s)':' unidade(s)')+' de '+((pai.colecao?pai.colecao+' · ':'')+(pai.cat||''))+' em '+nItens(abertoItens.length)+'? O custo dessa parte ('+fmt(custoPrev)+') é dividido entre eles.'))return;
   const hoje=hojeISO();
   let alvo;
   if(booA)alvo=baixarBoosters(pai.id,qtdA,'Aberto',{dataSaida:hoje});
@@ -7472,8 +7672,8 @@ function transformarItem(){const pai=movs.find(x=>x.id===_abrirId);if(!pai)retur
     const nv={id:novoId(),tipo:'COMPRA',origem:'ABERTURA',data:hoje,qtd:x.qtd,valor:c,vUnit:Math.round(c/(x.qtd||1)*100)/100,cat:x.cat,codigo:x.cod||'',colecao:pai.colecao||'',jogo:pai.jogo||'Pokémon',idioma:pai.idioma||'—',situacao:sitX,destino:sitX==='Coleção'?'Coleção':'Vender',destIni:sitX,contraparte:pai.contraparte||'',loteOrigem:alvo.id,valorMercado:+x.vm||0,taxa:0,pgTipo:'À vista',obs:x.desc+' (🔓 de '+(pai.cat||'item')+')'};
     if(x.linkUrl)nv.codigoUrl=x.linkUrl;
     movs.push(nv);});
-  alvo.obs=(alvo.obs?alvo.obs+' · ':'')+'🔓 aberto em '+abertoItens.length+' item(ns)';
-  const n=abertoItens.length;_abrirId=null;abertoItens=[];save();fecharModal();toast('Aberto ✓ — custo '+fmt(tot)+' distribuído em '+n+' item(ns)');render();}
+  alvo.obs=(alvo.obs?alvo.obs+' · ':'')+'🔓 aberto em '+nItens(abertoItens.length);
+  const n=abertoItens.length;_abrirId=null;abertoItens=[];save();fecharModal();toast('Aberto ✓ — custo '+fmt(tot)+' distribuído em '+nItens(n));render();}
 /* Status de sincronização visível — falha de save NUNCA pode ser silenciosa */
 let _syncErrAt=0;
 function setSync(st,msg){const el=document.getElementById('syncDot');if(!el)return;setTimeout(fixAlturaHeader,50);
@@ -7847,14 +8047,14 @@ window.addEventListener('resize',fixAlturaHeader);fixAlturaHeader();
    só, delegado — cobre todos os campos de todos os sub-formulários (compra, nota, venda,
    troca, despesa) sem depender de whitelist de ids. Limpa ao salvar e ao navegar (go). */
 (function(){const v=document.getElementById('view');if(!v)return;
-  const marca=()=>{if(tela==='lancar')_lancarDirty=true;};
+  const marca=ev=>{if(tela==='lancar'){_lancarDirty=true;const c=ev&&ev.target&&ev.target.closest&&ev.target.closest('.card[data-lanc]');if(c)c.dataset.sujo='1';}};
   v.addEventListener('input',marca);v.addEventListener('change',marca);})();
 /* Carimbo de versão — o build injeta a data; serve pra saber se o navegador está na versão atual */
-const BUILD_TAG='12/12 10h36';
+const BUILD_TAG='12/12 14h47';
 /* carimbo em MILISSEGUNDOS, gravado pelo publicar.sh junto com o de cima. Existe porque o
    carimbo legivel ("20/08 18h55") NAO tem ano nem ordem confiavel — e comparar por
    "e diferente?" fazia o app anunciar versao VELHA como novidade (ver checarVersao). */
-const BUILD_TS=1797082570656;
+const BUILD_TS=1797097657080;
 (function(){const b=document.getElementById('buildTag');if(b)b.textContent='· v '+BUILD_TAG;fixAlturaHeader();})();
 /* Auto-aviso de versão nova. O build grava versao.json ao lado do app; se ele diz um carimbo
    diferente do embutido aqui, mostra a barra "toque pra atualizar" (recarrega com query única).
